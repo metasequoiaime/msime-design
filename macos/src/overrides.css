@@ -1,0 +1,153 @@
+/* ===== 直接在单文件里维护的样式调整（覆盖上面打包进来的样式） ===== */
+
+/* 整体放大到 110%。
+   不能直接放大 html：下拉列表按触发器的屏幕坐标定位，再落到被放大的坐标系里会偏移。
+   所以只放大页面根节点；弹出的下拉列表挂在 body 下，不用 zoom（会让坐标换算出错），
+   直接把它的尺寸按 1.1 倍写出来。 */
+#root {
+  zoom: 1.1;
+}
+/* 标题栏保持 100%：抵消外层的 1.1 */
+.titlebar {
+  zoom: calc(1 / 1.1);
+}
+
+/* 输入框聚焦：原来是 2px 的主色描边，改成 1px、主色降到 60% 浓度 */
+.window {
+  --rs-outline-shadow: 0 0 0 1px color-mix(in srgb, var(--rs-color-border-primary) 60%, transparent) inset;
+}
+/* 列表文字与下拉框文字左对齐：边框 1 + 内边距 4.4 + 选项内边距 5.6 = 11 = 下拉框左内边距 10 × 1.1 */
+[role="listbox"] [class*="_scrollable_"] > [class*="_content_"] {
+  padding: 4.4px !important;
+}
+[role="listbox"] [role="option"] {
+  padding: 3.3px 5.6px !important;
+  border-radius: 4.4px;
+  font-size: 13.2px;
+  line-height: 19.8px;
+}
+
+/* 浮层滚动条：两端小圆角（2px），悬停时只加宽到 5px */
+[class*="_--scrollbar-"] > [class*="_thumb_"],
+[class*="_--scrollbar-"] > [class*="_thumb_"]::before {
+  border-radius: 2px;
+}
+[class*="_--scrollbar-y_"]:hover,
+[class*="_--scrollbar-y_"][class*="_--scrollbar-dragging_"] {
+  width: 5px;
+}
+[class*="_--scrollbar-x_"]:hover,
+[class*="_--scrollbar-x_"][class*="_--scrollbar-dragging_"] {
+  height: 5px;
+}
+
+/* 侧栏选项背景右侧多让出 4px（左 8、右 12），滚动条（偏移 2 + 最宽 5 = 7px）不再压到背景上 */
+.nav-item {
+  width: calc(100% - 20px);
+  margin: 2px 12px 2px 8px;
+}
+
+/* 词库顶部搜索框固定 360px、种子词库的名称输入框固定 260px（改在脚本里），按钮紧跟在输入框后面 */
+
+/* 下拉框的上下箭头：Reshaped 把图标尺寸写死为 16px（不读 chevron-size 变量），这里直接改成 12px；
+   离右边框 8px，文字右侧让出 8 + 12 + 6 = 26px */
+.window [aria-haspopup="listbox"] > [class*="_arrow_"] {
+  inset-inline-end: 8px;
+}
+.window [aria-haspopup="listbox"] > [class*="_arrow_"] > span {
+  width: 12px !important;
+  height: 12px !important;
+}
+.window [aria-haspopup="listbox"] {
+  padding-inline-end: 26px;
+}
+/* 输入框、多行文本框：文字右侧多留 4px */
+.window input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.window textarea {
+  padding-inline-end: 4px;
+}
+
+/* 下拉列表的选项不换行，放不下时末尾省略号；完整内容由悬停提示显示（见文末脚本） */
+[role="listbox"] [class*="_scrollable_"] > [class*="_content_"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+[role="listbox"] [role="option"] > div > [class*="_content_"] {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 自绘悬停提示 */
+#design-tip {
+  position: fixed;
+  position-anchor: --design-tip;
+  /* 提示文字与被截断的文字左对齐（减去内边距 9 + 边框 1），放不下时翻到上方 */
+  left: calc(anchor(left) - 10px);
+  top: calc(anchor(bottom) + 8px);
+  position-try-fallbacks: flip-block;
+  z-index: 2147483647;
+  max-width: 400px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--rs-color-border-neutral-faded);
+  background: var(--rs-color-background-elevation-overlay);
+  color: var(--rs-color-foreground-neutral);
+  box-shadow: var(--rs-shadow-overlay);
+  font-family: var(--rs-font-family-body);
+  font-size: 13.2px; /* 12px × 110% */
+  line-height: 1.5;
+  white-space: normal;
+  word-break: break-all;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+#design-tip.visible {
+  opacity: 1;
+}
+
+/* 词库表格「操作」列
+
+/* 词库表格「操作」列：编辑、删除做成纯文字按钮，无背景、无内边距，文字与表头「操作」左对齐 */
+.window .row-action.row-action {
+  --rs-button-p-h: 0px;
+  --rs-button-p-v: 0px;
+  --rs-button-background-color: transparent;
+  --rs-button-highlight-color: transparent;
+  min-width: 0;
+  min-height: 0;
+}
+.row-action:hover {
+  opacity: 0.75;
+}
+.row-action:active {
+  transform: none;
+}
+
+/* 深色模式下未选中单选框的圆圈：border-neutral（12% 白）几乎看不见，加深到 36% 白。
+   选中与禁用的规则选择器更具体，不受影响。 */
+[data-rs-color-mode=dark] ._decorator_1mcmt_1 {
+  --rs-radio-border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* 未选中单选框的圆圈加粗到 2px（深浅色都是）；选中时是实心主色，不受影响。 */
+._input_1mcmt_1:not(:checked) + ._decorator_1mcmt_1:before {
+  border-width: 2px;
+}
+
+/* 窗口尺寸与原生默认一致：4K（3840x2160、150%）屏上原生窗口看得见的部分是 1417x1144 物理像素，
+   即 944.7x762.7 DIP；这里在 1.1 倍缩放的 #root 里，所以写 859x693。 */
+.window {
+  width: 859px;
+  height: 693px;
+}
+
+/* 与原生皮肤页对齐：卡片圆角 8、预览区没有上分隔线也没有最小高度、代码路径块底色、外部皮肤操作按钮的胶囊高度 */
+.skin-card { border-radius: 8px; }
+.skin-stage { border-top: 0; min-height: 0; }
+.code-chip { background: var(--rs-color-background-elevation-base); }
+.skin-action-pill { height: 30px; padding: 0 10px; font-size: 11.5px; }
+.skin-card .pill { font-size: 11.5px; }

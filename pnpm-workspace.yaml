@@ -1,0 +1,3 @@
+# 允许运行安装脚本的依赖（esbuild 需要下载平台二进制）
+allowBuilds:
+  esbuild: true
