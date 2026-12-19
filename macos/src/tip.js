@@ -29,7 +29,7 @@
     }
     // 提示挂在 body 下，主题变量从 <html> 继承，深浅色自动跟随
     tip.textContent = text;
-    // 用 CSS 锚点定位贴到被截断的文字下方：页面根节点有 zoom，自己用 getBoundingClientRect 换算会偏
+    // 用 CSS 锚点定位贴到被截断的文字下方，避免按屏幕坐标换算产生偏差
     if (anchored) anchored.style.anchorName = "";
     anchored = anchor.matches('[role="option"]') ? anchor.querySelector('[class*="_content_"]') || anchor : anchor.firstElementChild || anchor;
     anchored.style.anchorName = "--design-tip";
