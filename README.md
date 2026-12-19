@@ -4,7 +4,7 @@
 
 ## 本地预览与构建
 
-工程使用 Vite 多页构建，源码在各平台目录下，`settings-design-reference.html` 是构建产物（单文件、可离线双击打开，已提交到仓库）。
+工程使用 Vite 多页构建，源码在各平台目录下；各平台目录里的 `settings-design-reference.html` / `keyboard-design-reference.html` 是构建产物（单文件、可离线双击打开，已提交到仓库）。
 
 ```bash
 pnpm install
@@ -12,13 +12,14 @@ pnpm run dev     # 实时预览：访问 http://localhost:5173/windows/index.htm
 pnpm run build   # 重新生成各平台的 settings-design-reference.html 单文件
 ```
 
-开发时修改 `<平台>/src/` 下的 main.js / theme.css / overrides.css / tip.js 或 `<平台>/index.html`，dev 服务器会热更新；改完运行 `pnpm run build` 同步产物。
+开发时修改 `<平台>/src/` 或 `<平台>/index.html`，dev 服务器会热更新；改完运行 `pnpm run build` 同步产物。
 
 ## 内容的组织
 
-- 各平台的设计参考稿放在对应平台目录下：源码在 `index.html` + `src/`，构建产物是 `settings-design-reference.html`。
+- 各平台的设计参考稿放在对应平台目录下：源码在 `index.html` + `src/`，构建产物是单文件参考稿（Windows / macOS 为 `settings-design-reference.html`，Android 为 `keyboard-design-reference.html`）。
 - 后续其他平台（macOS、Linux 等）的界面设计，以及输入法功能设计文档，都整理在本仓库。
-- **设计参考稿目前使用 [Reshaped](https://reshaped.so) 的组件与主题风格**：React 组件与 Reshaped 的 `slate` 主题样式内联打包在各自的单文件 HTML 里；Reshaped 只用于设计参考稿，不是产品依赖。
+- **Windows / macOS 参考稿使用 [Reshaped](https://reshaped.so) 的组件与主题风格**：React 组件与 Reshaped 的 `slate` 主题样式内联打包在各自的单文件 HTML 里；Reshaped 只用于设计参考稿，不是产品依赖。
+- **Android 键盘参考稿**按 msime-android 的 Gboard 1:1 规格与 Material You 配色还原，内嵌 Noto Sans SC 子集字体，无外部依赖。
 
 ## 目录
 
@@ -31,4 +32,11 @@ pnpm run build   # 重新生成各平台的 settings-design-reference.html 单�
 | `macos/settings-design-reference.html` | macOS 设置窗口的交互式设计参考稿构建产物，标题栏按 macOS 样式显示 |
 | [`macos/README.md`](macos/README.md) | macOS 参考稿的说明与维护约定 |
 | [`index.html`](index.html) | dev 预览总入口页 |
-| `android/` | Android 平台设计目录，目前为空，后续补充 |
+| [`android/index.html`](android/index.html)、`android/src/` | Android 键盘参考稿的 Vite 入口与源码 |
+| `android/keyboard-design-reference.html` | Android 键盘设计参考稿构建产物（深色 / 浅色可切换，411dp 宽 Gboard 规格） |
+| [`android/README.md`](android/README.md) | Android 键盘参考稿的说明与维护约定 |
+| [`windows/toolbar/index.html`](windows/toolbar/index.html) | Windows 悬浮工具栏默认设计稿源码（悬浮工具栏） |
+| `windows/floating-toolbar-design-reference.html` | Windows 悬浮工具栏默认设计稿构建产物 |
+| [`macos/toolbar/index.html`](macos/toolbar/index.html) | macOS 悬浮工具栏默认设计稿源码 |
+| `macos/floating-toolbar-design-reference.html` | macOS 悬浮工具栏默认设计稿构建产物 |
+| [`assets/fluent-icons/`](assets/fluent-icons/README.md) | 悬浮工具栏用到的 Segoe Fluent Icons 转 SVG 图标 |

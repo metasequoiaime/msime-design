@@ -13,3 +13,7 @@
 ### 维护
 
 - 其他 macOS 专属页面和交互设计继续放在本目录；跨平台共用的功能设计后续在仓库根 README 的索引中登记。
+
+## floating-toolbar-design-reference.html
+
+macOS 悬浮工具栏的默认设计稿（单文件 HTML，由 `toolbar/index.html` 构建）。布局与图标与 Windows 版一致（`assets/fluent-icons/` 的 Segoe Fluent Icons 转 SVG），采用 macOS 的纯色表面与纯色背景（深色 `#1c1c1e` / 浅色 `#e8e8ed`）、轻描边、SF / 苹方字体与圆角风格；图标槽位 22px、视觉图标 20px；支持明暗切换与点击状态图标切换状态。

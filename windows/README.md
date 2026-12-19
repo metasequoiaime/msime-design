@@ -27,3 +27,7 @@ Windows 设置窗口的交互式设计参考稿，**构建产物**，单文件 H
 - 新增或修改设置项时，同时更新 MSIME-Windows 的 `installer/default_config/config.default.toml`、`server/assets/config/config.toml`、`server/src/settings/settings_app.cpp` 的读写映射，以及这里的参考稿。
 - 新增或修改皮肤时，把 MSIME-Windows `skins/` 里的清单和素材更新后，同步更新本文件的皮肤数据与预览；参考稿必须能反映随包皮肤的实际名称、说明、版本和外观。
 - 设置窗口窗口尺寸、1.1 倍页面缩放、标题栏和控件规格统一在 `src/overrides.css` 与 `src/theme.css` 的自定义规则里，改尺寸时先和原生默认窗口大小核对。
+
+## floating-toolbar-design-reference.html
+
+Windows 悬浮工具栏的默认设计稿（单文件 HTML，由 `toolbar/index.html` 构建）。默认 6 项：输入状态（中/英/日）、全角/半角、中英文标点、简/繁、表情、设置；图标来自 `assets/fluent-icons/`（Segoe Fluent Icons 转 SVG），工具栏采用 Fluent 主题颜色、35px 高、8px 圆角；图标槽位 22px，视觉图标缩为 20px。页面支持明暗切换与点击状态图标切换状态。

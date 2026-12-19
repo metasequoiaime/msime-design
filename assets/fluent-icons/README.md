@@ -1,0 +1,24 @@
+# Segoe Fluent Icons → SVG
+
+悬浮工具栏用到的 Segoe Fluent Icons 字形已转为独立 SVG（`viewBox="0 0 2048 2048"`，`fill="currentColor"`，可直接内联或作为图片使用）。源字形取自 Windows 11 的 `C:\Windows\Fonts\SegoeIcons.ttf`（Segoe Fluent Icons），供设计参考稿离线复用，不依赖系统字体。
+
+| 文件 | 码位 | 用途 / 回退文字 |
+|---|---|---|
+| `status-ja.svg` | U+E7DE | 输入状态：日文（日） |
+| `status-cn.svg` | U+E982 | 输入状态：中文（中） |
+| `status-en.svg` | U+E983 | 输入状态：英文（英） |
+| `width-half.svg` | U+EC46 | 半角（半） |
+| `width-full.svg` | U+F138 | 全角（全） |
+| `punct-en.svg` | U+F110 | 英文标点（,） |
+| `punct-cn.svg` | U+F111 | 中文标点（。） |
+| `script-simp.svg` | U+E88D | 简体（简） |
+| `script-trad.svg` | U+E88C | 繁体（繁） |
+| `emoji.svg` | U+E76E | 表情（表） |
+| `keyboard.svg` | U+E765 | 屏幕键盘（键） |
+| `handwriting.svg` | U+EE56 | 手写（手） |
+| `settings.svg` | U+E713 | 设置（设） |
+
+设计稿位置：
+
+- `windows/toolbar/index.html` → 构建产物 `windows/floating-toolbar-design-reference.html`
+- `macos/toolbar/index.html` → 构建产物 `macos/floating-toolbar-design-reference.html`
