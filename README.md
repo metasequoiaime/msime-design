@@ -14,3 +14,6 @@
 |---|---|
 | [`windows/settings-design-reference.html`](windows/settings-design-reference.html) | Windows 设置窗口的交互式设计参考稿，直接双击用浏览器打开 |
 | [`windows/README.md`](windows/README.md) | Windows 参考稿的说明、预览参数与维护约定 |
+| [`macos/settings-design-reference.html`](macos/settings-design-reference.html) | macOS 设置窗口的交互式设计参考稿，标题栏按 macOS 样式显示 |
+| [`macos/README.md`](macos/README.md) | macOS 参考稿的说明与维护约定 |
+| `android/` | Android 平台设计目录，目前为空，后续补充 |
