@@ -594,10 +594,33 @@
       }
       .cand-demo-row {
         display: flex;
-        align-items: flex-start;
-        gap: 26px;
+        align-items: center;
+        gap: 34px;
         flex-wrap: wrap;
         justify-content: center;
+      }
+      .cand.horizontal {
+        width: 456px;
+        height: 56px;
+        padding: 4px 3px 3px;
+        display: block;
+      }
+      .cand.horizontal .cand-preedit {
+        height: 18px;
+        margin-bottom: 4px;
+      }
+      .cand.horizontal .cand-list {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        height: 24px;
+      }
+      .cand.horizontal .cand-row {
+        flex: none;
+        padding: 0 6px 0 7px;
+      }
+      .cand.horizontal .cand-row .word {
+        letter-spacing: 0.1px;
       }
       .cand-demo-item {
         display: flex;
@@ -1524,8 +1547,54 @@
       </section>
 
       <div class="section-gap"></div>
+      <section class="component" id="candidate">
+        <div class="component-head">
+          <div class="grow">
+            <h2>候选窗 <span class="size-pill">竖排 160 × 234 pt</span> <span class="size-pill">横向 456 × 56 pt</span></h2>
+            <p>Fluent 皮肤候选窗：顶部预编辑行与 24 pt 行高、6 pt 行圆角、左侧 3 pt 选中条；支持竖排逐行与横向单行两种排列。</p>
+          </div>
+        </div>
+        <div class="stage candidate-stage">
+          <div class="cand-demo-row">
+            <div class="cand-demo-item">
+              <div class="cand" role="img" aria-label="竖向候选窗">
+                <div class="cand-preedit"><span class="cand-caret"></span></div>
+                <div class="cand-list">
+                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
+                </div>
+              </div>
+              <span class="demo-caption">竖向 · 160 × 234</span>
+            </div>
+            <div class="cand-demo-item">
+              <div class="cand horizontal" role="img" aria-label="横向候选窗">
+                <div class="cand-preedit"><span class="cand-caret"></span></div>
+                <div class="cand-list">
+                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
+                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
+                </div>
+              </div>
+              <span class="demo-caption">横向（默认）· 456 × 56</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-gap"></div>
       <div class="panels-grid" style="grid-template-columns: 1fr;">
-        <div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; align-items: start;" class="quick-row">
+        <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start;" class="quick-row">
           <section class="component" id="toolbar">
             <div class="component-head">
               <div class="grow">
@@ -1562,30 +1631,6 @@
                     <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
                   </svg>
                 </span>
-              </div>
-            </div>
-          </section>
-
-          <section class="component" id="candidate">
-            <div class="component-head">
-              <div class="grow">
-                <h2>候选窗 <span class="size-pill">160 × 234 pt</span></h2>
-                <p>Fluent 皮肤竖排候选；顶部预编辑行，24 pt 行高、6 pt 行圆角与左侧 3 pt 选中条。</p>
-              </div>
-            </div>
-            <div class="stage candidate-stage">
-              <div class="cand" role="img" aria-label="候选窗">
-                <div class="cand-preedit"><span class="cand-caret"></span></div>
-                <div class="cand-list">
-                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
-                </div>
               </div>
             </div>
           </section>
