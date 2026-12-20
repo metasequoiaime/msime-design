@@ -27981,6 +27981,45 @@ var v2 = [
                 }),
               ],
             }),
+            R.jsxs(J, {
+              children: [
+                R.jsxs(V, {
+                  direction: `row`,
+                  align: `center`,
+                  gap: 4,
+                  children: [
+                    R.jsx(V, {
+                      grow: !0,
+                      children: R.jsx(ih, {
+                        title: `主题模式`,
+                        open: C,
+                        onToggle: () => w(!C),
+                      }),
+                    }),
+                    R.jsx(q, {
+                      name: `theme`,
+                      value: T,
+                      onChange: E,
+                      options: [`深色`, `浅色`, `跟随系统`],
+                    }),
+                  ],
+                }),
+                C &&
+                  R.jsxs(V, {
+                    paddingStart: 4.5,
+                    children: [
+                      R.jsx(hg, { title: `设置界面主题` }),
+                      R.jsx(hg, { title: `候选窗口主题` }),
+                      R.jsx(hg, { title: `悬浮工具栏主题` }),
+                      R.jsx(hg, { title: `菜单主题` }),
+                      R.jsx(hg, { title: `表情面板主题` }),
+                      R.jsx(hg, { title: `屏幕键盘主题` }),
+                      R.jsx(hg, { title: `手写识别板主题` }),
+                      R.jsx(hg, { title: `语音输入弹出条主题` }),
+                    ],
+                  }),
+              ],
+            }),
             R.jsx(J, {
               children: R.jsx(gg, {
                 children: [
@@ -28076,7 +28115,6 @@ var v2 = [
                   R.jsx(
                     Z,
                     {
-                      disabled: !0,
                       title: `候选译文字体`,
                       description: `候选词翻译与音标使用的字体，跟随主字体时与候选文字一致`,
                       control: R.jsx(q, {
@@ -28085,7 +28123,6 @@ var v2 = [
                         onChange: d,
                         options: [`跟随主字体`, ...ig],
                         width: 42,
-                        disabled: !0,
                       }),
                     },
                     `tfont`,
@@ -28093,7 +28130,6 @@ var v2 = [
                   R.jsx(
                     Z,
                     {
-                      disabled: !0,
                       title: `候选译文字号`,
                       description: `自动为候选窗字号的 78%`,
                       control: R.jsx(q, {
@@ -28101,7 +28137,6 @@ var v2 = [
                         value: f,
                         onChange: p,
                         options: [`自动`, ...ag(8, 72)],
-                        disabled: !0,
                       }),
                     },
                     `tsize`,
@@ -28160,45 +28195,6 @@ var v2 = [
                   ),
                 ],
               }),
-            }),
-            R.jsxs(J, {
-              children: [
-                R.jsxs(V, {
-                  direction: `row`,
-                  align: `center`,
-                  gap: 4,
-                  children: [
-                    R.jsx(V, {
-                      grow: !0,
-                      children: R.jsx(ih, {
-                        title: `主题模式`,
-                        open: C,
-                        onToggle: () => w(!C),
-                      }),
-                    }),
-                    R.jsx(q, {
-                      name: `theme`,
-                      value: T,
-                      onChange: E,
-                      options: [`深色`, `浅色`, `跟随系统`],
-                    }),
-                  ],
-                }),
-                C &&
-                  R.jsxs(V, {
-                    paddingStart: 4.5,
-                    children: [
-                      R.jsx(hg, { title: `设置界面主题` }),
-                      R.jsx(hg, { title: `候选窗口主题` }),
-                      R.jsx(hg, { title: `悬浮工具栏主题` }),
-                      R.jsx(hg, { title: `菜单主题` }),
-                      R.jsx(hg, { title: `表情面板主题` }),
-                      R.jsx(hg, { title: `屏幕键盘主题` }),
-                      R.jsx(hg, { title: `手写识别板主题` }),
-                      R.jsx(hg, { title: `语音输入弹出条主题` }),
-                    ],
-                  }),
-              ],
             }),
             R.jsx(J, {
               children: R.jsx(gg, {
