@@ -24978,6 +24978,17 @@ function c0(e) {
     ],
   });
 }
+// 原生实现里第一项随输入页的输入语言显示中文或日文；参考稿按默认的中文显示。
+function languageSwitchTargetSelect() {
+  let options = [`跟随默认语言（中文 ↔ 英语）`, `中文 ↔ 日文`],
+    [value, setValue] = _.useState(options[0]);
+  return R.jsx(q, {
+    name: `language-switch-target`,
+    value,
+    onChange: setValue,
+    options,
+  });
+}
 var l0 = {
   display: `inline-block`,
   minWidth: 28,
@@ -28881,8 +28892,8 @@ var v2 = [
             R.jsxs(i0, {
               children: [
                 R.jsx(a0, {
-                  title: `中英文切换`,
-                  description: `勾选启用对应快捷键；Ctrl+Space 由 Windows 系统管理，此处不控制`,
+                  title: `切换输入语言`,
+                  description: `以下快捷键共用同一个切换目标；Ctrl+Space 由 Windows 系统管理，此处不控制`,
                 }),
                 R.jsx(o0, {
                   children: [
@@ -28907,11 +28918,14 @@ var v2 = [
                     ),
                   ],
                 }),
-                R.jsx(o0, {
+                R.jsx(s0, {
                   children: [
                     R.jsx(
-                      tl,
-                      { name: `trilingual`, children: `允许中日英循环切换` },
+                      c0,
+                      {
+                        label: `切换目标`,
+                        right: R.jsx(languageSwitchTargetSelect, {}),
+                      },
                       `t`,
                     ),
                   ],
