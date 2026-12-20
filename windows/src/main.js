@@ -22081,8 +22081,9 @@ function designSelectWidth(options) {
     }
     maxWidth = Math.max(maxWidth, width);
   }
-  // 宽度 = 最长选项文字宽度 + 3 个字符（12px 字号，整体 1.1 倍缩放由 #root 处理）
-  return `${Math.ceil(maxWidth + fontSize * 3)}px`;
+  // 宽度 = 最长选项文字宽度 + 4 个字符（12px 字号，整体 1.1 倍缩放由 #root 处理）。
+  // 左右内边距、上下箭头和边框本身就占约 40px，只加 3 个字符（36px）会把文字末尾遮住。
+  return `${Math.ceil(maxWidth + fontSize * 4)}px`;
 }
 function q(e) {
   return R.jsx(V, {

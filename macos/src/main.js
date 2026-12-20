@@ -22080,8 +22080,8 @@ function designSelectWidth(options) {
     }
     maxWidth = Math.max(maxWidth, width);
   }
-  // 宽度 = 最长选项文字宽度 + 3 个字符（13px 字号）
-  return `${Math.ceil(maxWidth + 13 * 3)}px`;
+  // 宽度 = 最长选项文字宽度 + 4 个字符（13px 字号）；只加 3 个字符时文字末尾会被箭头遮住。
+  return `${Math.ceil(maxWidth + 13 * 4)}px`;
 }
 function q(e) {
   return R.jsx(V, {
