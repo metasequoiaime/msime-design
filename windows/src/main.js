@@ -28026,6 +28026,94 @@ var v2 = [
                   R.jsx(
                     Z,
                     {
+                      title: `候选项排列方式`,
+                      control: R.jsx(q, {
+                        name: `layout`,
+                        value: D,
+                        onChange: O,
+                        options: [`横向`, `纵向`],
+                      }),
+                    },
+                    `layout`,
+                  ),
+                  j &&
+                    R.jsx(
+                      Z,
+                      {
+                        disabled: k,
+                        title: `强制单行`,
+                        description: `候选窗口最宽可到当前屏幕宽度，超出屏幕才换行`,
+                        control: R.jsx(W, { name: `single`, disabled: k }),
+                      },
+                      `single`,
+                    ),
+                  j &&
+                    R.jsxs(
+                      V,
+                      {
+                        gap: 4,
+                        children: [
+                          R.jsx(Z, {
+                            title: `固定宽度`,
+                            description: `候选窗口宽度固定为屏幕宽度的一定比例，一行放不下的候选移到下一页`,
+                            control: R.jsx(W, {
+                              name: `fw`,
+                              checked: k,
+                              onChange: ({ checked: e }) => ee(e),
+                            }),
+                          }),
+                          k &&
+                            R.jsx(Z, {
+                              title: `窗口宽度`,
+                              description: `占当前屏幕宽度的比例，靠近刻度时自动吸附`,
+                              control: R.jsx(mg, {
+                                name: `fwr`,
+                                defaultValue: 0.25,
+                                screenPx: sg,
+                              }),
+                            }),
+                        ],
+                      },
+                      `fw`,
+                    ),
+                  !j &&
+                    R.jsxs(
+                      V,
+                      {
+                        gap: 4,
+                        children: [
+                          R.jsx(Z, {
+                            title: `固定高度`,
+                            description: `候选窗口高度固定为屏幕高度的一定比例，候选少时下方留空，放不下的候选移到下一页`,
+                            control: R.jsx(W, {
+                              name: `fh`,
+                              checked: A,
+                              onChange: ({ checked: e }) => te(e),
+                            }),
+                          }),
+                          A &&
+                            R.jsx(Z, {
+                              title: `窗口高度`,
+                              description: `占当前屏幕高度的比例，靠近刻度时自动吸附`,
+                              control: R.jsx(mg, {
+                                name: `fhr`,
+                                defaultValue: 0.375,
+                                screenPx: cg,
+                              }),
+                            }),
+                        ],
+                      },
+                      `fh`,
+                    ),
+                ],
+              }),
+            }),
+            R.jsx(J, {
+              children: R.jsx(gg, {
+                children: [
+                  R.jsx(
+                    Z,
+                    {
                       title: `候选窗口按文字收紧宽度`,
                       description: `窗口宽度严格按候选文字所需渲染，不保留最小宽度；皮肤自身开启时始终收紧`,
                       control: R.jsx(W, {
@@ -28193,94 +28281,6 @@ var v2 = [
                     },
                     `page`,
                   ),
-                ],
-              }),
-            }),
-            R.jsx(J, {
-              children: R.jsx(gg, {
-                children: [
-                  R.jsx(
-                    Z,
-                    {
-                      title: `候选项排列方式`,
-                      control: R.jsx(q, {
-                        name: `layout`,
-                        value: D,
-                        onChange: O,
-                        options: [`横向`, `纵向`],
-                      }),
-                    },
-                    `layout`,
-                  ),
-                  j &&
-                    R.jsx(
-                      Z,
-                      {
-                        disabled: k,
-                        title: `强制单行`,
-                        description: `候选窗口最宽可到当前屏幕宽度，超出屏幕才换行`,
-                        control: R.jsx(W, { name: `single`, disabled: k }),
-                      },
-                      `single`,
-                    ),
-                  j &&
-                    R.jsxs(
-                      V,
-                      {
-                        gap: 4,
-                        children: [
-                          R.jsx(Z, {
-                            title: `固定宽度`,
-                            description: `候选窗口宽度固定为屏幕宽度的一定比例，一行放不下的候选移到下一页`,
-                            control: R.jsx(W, {
-                              name: `fw`,
-                              checked: k,
-                              onChange: ({ checked: e }) => ee(e),
-                            }),
-                          }),
-                          k &&
-                            R.jsx(Z, {
-                              title: `窗口宽度`,
-                              description: `占当前屏幕宽度的比例，靠近刻度时自动吸附`,
-                              control: R.jsx(mg, {
-                                name: `fwr`,
-                                defaultValue: 0.25,
-                                screenPx: sg,
-                              }),
-                            }),
-                        ],
-                      },
-                      `fw`,
-                    ),
-                  !j &&
-                    R.jsxs(
-                      V,
-                      {
-                        gap: 4,
-                        children: [
-                          R.jsx(Z, {
-                            title: `固定高度`,
-                            description: `候选窗口高度固定为屏幕高度的一定比例，候选少时下方留空，放不下的候选移到下一页`,
-                            control: R.jsx(W, {
-                              name: `fh`,
-                              checked: A,
-                              onChange: ({ checked: e }) => te(e),
-                            }),
-                          }),
-                          A &&
-                            R.jsx(Z, {
-                              title: `窗口高度`,
-                              description: `占当前屏幕高度的比例，靠近刻度时自动吸附`,
-                              control: R.jsx(mg, {
-                                name: `fhr`,
-                                defaultValue: 0.375,
-                                screenPx: cg,
-                              }),
-                            }),
-                        ],
-                      },
-                      `fh`,
-                    ),
                 ],
               }),
             }),
