@@ -22061,9 +22061,31 @@ var eh = tp(Em),
   };
 th.node;
 var nh = tp(th);
+var designSelectMeasure = null;
+function designSelectWidth(options) {
+  if (!designSelectMeasure && document.body) {
+    designSelectMeasure = document.createElement(`span`);
+    designSelectMeasure.setAttribute(`aria-hidden`, `true`);
+    designSelectMeasure.style.cssText =
+      `position:absolute;visibility:hidden;pointer-events:none;white-space:pre;left:-9999px;top:-9999px;font-weight:400;font-size:13px;font-family:var(--rs-font-family-body);letter-spacing:var(--rs-letter-spacing-body-1);`;
+    document.body.appendChild(designSelectMeasure);
+  }
+  let maxWidth = 0;
+  for (const option of options) {
+    const label = typeof option === `string` ? option : String(option);
+    let width = label.length * 13;
+    if (designSelectMeasure) {
+      designSelectMeasure.textContent = label;
+      width = designSelectMeasure.getBoundingClientRect().width;
+    }
+    maxWidth = Math.max(maxWidth, width);
+  }
+  // 宽度 = 最长选项文字宽度 + 3 个字符（13px 字号）
+  return `${Math.ceil(maxWidth + 13 * 3)}px`;
+}
 function q(e) {
   return R.jsx(V, {
-    width: e.width ?? 32,
+    width: designSelectWidth(e.options),
     children: R.jsx(eu, {
       name: e.name,
       value: e.value,
@@ -22606,14 +22628,11 @@ function ng(e) {
   });
 }
 function rg(e) {
-  return R.jsx(eu, {
+  return R.jsx(q, {
     name: e.name,
-    size: `medium`,
     value: e.value,
-    onChange: ({ value: t }) => e.onChange(t),
-    children: e.options.map((e) =>
-      R.jsx(eu.Option, { value: e, children: e }, e),
-    ),
+    onChange: e.onChange,
+    options: e.options,
   });
 }
 var ig = [
@@ -26524,15 +26543,11 @@ function e2(e) {
       });
 }
 function t2(e) {
-  return R.jsx(V, {
-    width: `100%`,
-    children: R.jsx(q, {
-      name: e.name,
-      value: e.value,
-      onChange: e.onChange,
-      options: e.options,
-      width: `100%`,
-    }),
+  return R.jsx(q, {
+    name: e.name,
+    value: e.value,
+    onChange: e.onChange,
+    options: e.options,
   });
 }
 function n2() {
@@ -26629,7 +26644,7 @@ var i2 = {
   u2 = [
     {
       id: `x-asr-zh-en-streaming`,
-      title: `中英流式（X-ASR）`,
+      title: `中英流式 (X-ASR)`,
       description: `边说边出字，自带标点，中英夹杂识别好；内存占用最小`,
       size: `约 134 MB`,
       memory: `约 0.5 GB`,
@@ -26638,7 +26653,7 @@ var i2 = {
     },
     {
       id: `x-asr-zh-en-offline`,
-      title: `中英整句（X-ASR）`,
+      title: `中英整句 (X-ASR)`,
       description: `逐句识别：说完一句出一句，正在说的这句先显示草稿；比中英流式更准，自带标点，中英夹杂`,
       size: `约 137 MB`,
       memory: `约 0.6 GB`,
@@ -26647,7 +26662,7 @@ var i2 = {
     },
     {
       id: `sense-voice-small`,
-      title: `快速整句（SenseVoice）`,
+      title: `快速整句 (SenseVoice)`,
       description: `逐句识别：说完一句出一句，正在说的这句先显示草稿；速度最快，支持中、英、日、韩、粤语`,
       size: `约 163 MB`,
       memory: `约 0.9 GB`,
@@ -26656,7 +26671,7 @@ var i2 = {
     },
     {
       id: `fun-asr-nano`,
-      title: `高精度（Fun-ASR-Nano）`,
+      title: `高精度 (Fun-ASR-Nano)`,
       description: `大模型解码，专有名词与中英夹杂最准，速度较慢，说完后才整段出字，建议 16 GB 内存以上的电脑使用`,
       size: `约 842 MB`,
       memory: `约 1.5 GB`,
@@ -29206,7 +29221,7 @@ var v2 = [
                       gap: 2,
                       children: [
                         R.jsx(V, {
-                          width: `180px`,
+                          width: designSelectWidth(e_),
                           children: R.jsx(eu, {
                             name: `seed-format`,
                             value: o,
@@ -29245,7 +29260,7 @@ var v2 = [
                   borderColor: `neutral-faded`,
                   children: [
                     R.jsx(V, {
-                      width: `300px`,
+                      width: designSelectWidth(u.map(b)),
                       children: R.jsx(eu, {
                         name: `seed-source`,
                         value: String(f),

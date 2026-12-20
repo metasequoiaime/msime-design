@@ -22061,9 +22061,32 @@ var eh = tp(Em),
   };
 th.node;
 var nh = tp(th);
+var designSelectMeasure = null;
+function designSelectWidth(options) {
+  if (!designSelectMeasure && document.body) {
+    designSelectMeasure = document.createElement(`span`);
+    designSelectMeasure.setAttribute(`aria-hidden`, `true`);
+    designSelectMeasure.style.cssText =
+      `position:absolute;visibility:hidden;pointer-events:none;white-space:pre;left:-9999px;top:-9999px;font-weight:var(--rs-font-weight-regular);font-size:12px;font-family:var(--rs-font-family-body);letter-spacing:normal;`;
+    document.body.appendChild(designSelectMeasure);
+  }
+  const fontSize = 12;
+  let maxWidth = 0;
+  for (const option of options) {
+    const label = typeof option === `string` ? option : String(option);
+    let width = label.length * fontSize;
+    if (designSelectMeasure) {
+      designSelectMeasure.textContent = label;
+      width = designSelectMeasure.getBoundingClientRect().width;
+    }
+    maxWidth = Math.max(maxWidth, width);
+  }
+  // 宽度 = 最长选项文字宽度 + 3 个字符（12px 字号，整体 1.1 倍缩放由 #root 处理）
+  return `${Math.ceil(maxWidth + fontSize * 3)}px`;
+}
 function q(e) {
   return R.jsx(V, {
-    width: e.width ?? 32,
+    width: designSelectWidth(e.options),
     children: R.jsx(eu, {
       name: e.name,
       value: e.value,
@@ -22606,14 +22629,11 @@ function ng(e) {
   });
 }
 function rg(e) {
-  return R.jsx(eu, {
+  return R.jsx(q, {
     name: e.name,
-    size: `medium`,
     value: e.value,
-    onChange: ({ value: t }) => e.onChange(t),
-    children: e.options.map((e) =>
-      R.jsx(eu.Option, { value: e, children: e }, e),
-    ),
+    onChange: e.onChange,
+    options: e.options,
   });
 }
 var ig = [
@@ -26524,15 +26544,11 @@ function e2(e) {
       });
 }
 function t2(e) {
-  return R.jsx(V, {
-    width: `100%`,
-    children: R.jsx(q, {
-      name: e.name,
-      value: e.value,
-      onChange: e.onChange,
-      options: e.options,
-      width: `100%`,
-    }),
+  return R.jsx(q, {
+    name: e.name,
+    value: e.value,
+    onChange: e.onChange,
+    options: e.options,
   });
 }
 function n2() {
@@ -29206,7 +29222,7 @@ var v2 = [
                       gap: 2,
                       children: [
                         R.jsx(V, {
-                          width: `180px`,
+                          width: designSelectWidth(e_),
                           children: R.jsx(eu, {
                             name: `seed-format`,
                             value: o,
@@ -29245,7 +29261,7 @@ var v2 = [
                   borderColor: `neutral-faded`,
                   children: [
                     R.jsx(V, {
-                      width: `300px`,
+                      width: designSelectWidth(u.map(b)),
                       children: R.jsx(eu, {
                         name: `seed-source`,
                         value: String(f),
