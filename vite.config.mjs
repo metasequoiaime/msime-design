@@ -6,7 +6,8 @@ import { defineConfig } from "vite";
 // 各设计参考稿入口；构建时每个入口都会重新生成对应目录下的单文件参考稿。
 const pages = [
   { name: "windows", entry: "windows/index.html", artifact: "windows/settings-design-reference.html" },
-  { name: "macos", entry: "macos/index.html", artifact: "macos/settings-design-reference.html" },
+  { name: "macos", entry: "macos/index.html", artifact: "macos/all-design-reference.html" },
+  { name: "macos-settings", entry: "macos/settings/index.html", artifact: "macos/settings-design-reference.html" },
   { name: "android", entry: "android/index.html", artifact: "android/keyboard-design-reference.html" },
   {
     name: "windows-toolbar",
