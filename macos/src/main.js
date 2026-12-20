@@ -26820,7 +26820,12 @@ function h2() {
             children: [
               R.jsx(H, { variant: `outline`, disabled: r, children: `下载` }),
               !r && R.jsx(H, { variant: `outline`, children: `导入` }),
-              r && R.jsx(H, { variant: `outline`, children: `删除` }),
+              r &&
+                R.jsx(H, {
+                  variant: `outline`,
+                  color: `critical`,
+                  children: `删除`,
+                }),
             ],
           }),
         ],

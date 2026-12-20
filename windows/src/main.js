@@ -26645,7 +26645,7 @@ var i2 = {
   u2 = [
     {
       id: `x-asr-zh-en-streaming`,
-      title: `中英流式（X-ASR）`,
+      title: `中英流式 (X-ASR)`,
       description: `边说边出字，自带标点，中英夹杂识别好；内存占用最小`,
       size: `约 134 MB`,
       memory: `约 0.5 GB`,
@@ -26654,7 +26654,7 @@ var i2 = {
     },
     {
       id: `x-asr-zh-en-offline`,
-      title: `中英整句（X-ASR）`,
+      title: `中英整句 (X-ASR)`,
       description: `逐句识别：说完一句出一句，正在说的这句先显示草稿；比中英流式更准，自带标点，中英夹杂`,
       size: `约 137 MB`,
       memory: `约 0.6 GB`,
@@ -26663,7 +26663,7 @@ var i2 = {
     },
     {
       id: `sense-voice-small`,
-      title: `快速整句（SenseVoice）`,
+      title: `快速整句 (SenseVoice)`,
       description: `逐句识别：说完一句出一句，正在说的这句先显示草稿；速度最快，支持中、英、日、韩、粤语`,
       size: `约 163 MB`,
       memory: `约 0.9 GB`,
@@ -26672,7 +26672,7 @@ var i2 = {
     },
     {
       id: `fun-asr-nano`,
-      title: `高精度（Fun-ASR-Nano）`,
+      title: `高精度 (Fun-ASR-Nano)`,
       description: `大模型解码，专有名词与中英夹杂最准，速度较慢，说完后才整段出字，建议 16 GB 内存以上的电脑使用`,
       size: `约 842 MB`,
       memory: `约 1.5 GB`,
@@ -26821,7 +26821,12 @@ function h2() {
             children: [
               R.jsx(H, { variant: `outline`, disabled: r, children: `下载` }),
               !r && R.jsx(H, { variant: `outline`, children: `导入` }),
-              r && R.jsx(H, { variant: `outline`, children: `删除` }),
+              r &&
+                R.jsx(H, {
+                  variant: `outline`,
+                  color: `critical`,
+                  children: `删除`,
+                }),
             ],
           }),
         ],
