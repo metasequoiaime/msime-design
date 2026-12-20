@@ -387,7 +387,7 @@
         width: 44px; height: 44px; border-radius: 14px;
         background: var(--accent-soft); color: var(--accent);
       }
-      .platform-icon svg { width: 22px; height: 22px; }
+      .platform-icon svg, .platform-icon img { width: 22px; height: 22px; display: block; }
       .platform-title { font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.35; }
       .platform-sub { font-size: 13px; color: var(--muted); margin-top: 1px; }
       .platform-desc { margin: 0; font-size: 15px; line-height: 1.75; color: var(--body); }
@@ -651,6 +651,31 @@
             </p>
             <div class="platform-foot">
               <code>macos/floating-toolbar-design-reference.html</code>
+              <span class="go">打开参考稿 →</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section class="container section" aria-labelledby="icons-title">
+        <p class="eyebrow">应用图标</p>
+        <h2 id="icons-title">应用图标参考稿</h2>
+        <p class="section-lead">水杉设置应用图标：暗色 / 白色圆角底板、设置界面左上角几何 Logo 与 320–24px 尺寸对照，源码与 SVG 资产统一收录在 <code>icons/</code> 与 <code>assets/</code>。</p>
+
+        <div class="platforms-2">
+          <a class="platform-card" href="./icons/index.html">
+            <div class="platform-head">
+              <span class="platform-icon" aria-hidden="true"><img src="./assets/msime-app-icon.svg" alt="" width="22" height="22" /></span>
+              <div>
+                <div class="platform-title">水杉应用图标</div>
+                <div class="platform-sub">暗色底板 · 白色底板 · 品牌 Logo</div>
+              </div>
+            </div>
+            <p class="platform-desc">
+              设置应用的默认图标（暗色底板 #252525）及其白色底板方案，完整展示 1024 原始构图、多尺寸预览与配色 token。
+            </p>
+            <div class="platform-foot">
+              <code>icons/app-icon-design-reference.html</code>
               <span class="go">打开参考稿 →</span>
             </div>
           </a>

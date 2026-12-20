@@ -4,7 +4,7 @@
 
 ## 本地预览与构建
 
-工程使用 Vite 多页构建，源码在各平台目录下；各平台目录里的 `settings-design-reference.html` / `keyboard-design-reference.html` 是构建产物（单文件、可离线双击打开，已提交到仓库）。
+工程使用 Vite 多页构建，源码在各平台目录下；各目录里的 `settings-design-reference.html` / `keyboard-design-reference.html` / `app-icon-design-reference.html` 是构建产物（单文件、可离线双击打开，已提交到仓库）。
 
 ```bash
 pnpm install
@@ -40,3 +40,7 @@ pnpm run build   # 重新生成各平台的 settings-design-reference.html 单�
 | [`macos/toolbar/index.html`](macos/toolbar/index.html) | macOS 悬浮工具栏默认设计稿源码 |
 | `macos/floating-toolbar-design-reference.html` | macOS 悬浮工具栏默认设计稿构建产物 |
 | [`assets/fluent-icons/`](assets/fluent-icons/README.md) | 悬浮工具栏用到的 Segoe Fluent Icons 转 SVG 图标 |
+| [`icons/index.html`](icons/index.html) | 水杉设置应用图标参考稿源码（暗色 / 白色底板、品牌 Logo 与尺寸对照） |
+| `icons/app-icon-design-reference.html` | 应用图标参考稿构建产物（`assets/msime-app-icon.svg` 等） |
+| [`assets/msime-app-icon.svg`](assets/msime-app-icon.svg) | 设置应用图标（暗色底板 `#252525`） |
+| [`assets/msime-app-icon-light.svg`](assets/msime-app-icon-light.svg) | 设置应用图标（白色底板 `#FFFFFF`） |

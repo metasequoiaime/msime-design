@@ -18,6 +18,11 @@ const pages = [
     entry: "macos/toolbar/index.html",
     artifact: "macos/floating-toolbar-design-reference.html",
   },
+  {
+    name: "icons",
+    entry: "icons/index.html",
+    artifact: "icons/app-icon-design-reference.html",
+  },
 ];
 const root = fileURLToPath(new URL(".", import.meta.url));
 

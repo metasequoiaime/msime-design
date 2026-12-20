@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>水杉输入法 · 图标设计参考稿</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQyMiIgaGVpZ2h0PSIxNDIyIiB2aWV3Qm94PSIyNjMgNzggODk2IDEyNjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTMxMSAzNTAuMDE2QzMxMSAzMjcuMDcyIDMyNi42MTUgMzA3LjA5NiAzNDguODczIDMwMS41MzJMMTA0OC44NyAxMjYuNTMyQzEwODAuNDMgMTE4LjY0MiAxMTExIDE0Mi41MSAxMTExIDE3NS4wMzlWMTA3MS45NkMxMTExIDEwOTQuOSAxMDk1LjM5IDExMTQuOSAxMDczLjEzIDExMjAuNDdMMzczLjEyNyAxMjk1LjQ3QzM0MS41NjkgMTMwMy4zNiAzMTEgMTI3OS41MiAzMTEgMTI0N0MzMTEgMTE0Ny4wNiAzMTEgOTUwLjkyMiAzMTEgODExQzMxMSA2NTguMjI0IDMxMSA0MzguNDMxIDMxMSAzNTAuMDE2WiIgZmlsbD0iI0Q0RjJFNyIvPjxwYXRoIGQ9Ik00MjggMzcxTDEwMjguNzUgMjAwLjM5M1Y1NDEuNjA3TDQyOCAzNzFaIiBmaWxsPSIjQTFDMzUzIi8+PHBhdGggZD0iTTQyOCA4MzFMMTAyOC43NSA2NjAuMzkzVjEwMDEuNjFMNDI4IDgzMVoiIGZpbGw9IiNDMDI5MDMiIGZpbGwtb3BhY2l0eT0iMC44Ii8+PHBhdGggZD0iTTk4MyA2MDRMMzgyLjI1IDc3NC42MDdMMzgyLjI1IDQzMy4zOTNMOTgzIDYwNFoiIGZpbGw9IiMwMEEyM0EiLz48cGF0aCBkPSJNOTgzIDEwNjJMMzgyLjI1IDEyMzIuNjFMMzgyLjI1IDg5MS4zOTNMOTgzIDEwNjJaIiBmaWxsPSIjNzQ3QzVCIiBmaWxsLW9wYWNpdHk9IjAuNSIvPjwvc3ZnPgo=" />
+    <script>
+      document.documentElement.dataset.theme =
+        new URLSearchParams(location.search).get("mode") === "light" ? "light" : "dark";
+    </script>
+    <style>
+/* 水杉输入法应用图标参考稿 */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+  --page-dark: #1c1c1e;
+  --page-light: #e8e8ed;
+  --panel-dark: #2c2c2e;
+  --panel-light: #ffffff;
+  --line-dark: rgba(255, 255, 255, 0.14);
+  --line-light: rgba(0, 0, 0, 0.1);
+  --text-dark: #f5f5f7;
+  --text-light: #1d1d1f;
+  --muted-dark: #9e9e9e;
+  --muted-light: #71717a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html, html[data-theme="dark"] { background: var(--page-dark); }
+html[data-theme="light"], html[data-theme="light"] body { background: var(--page-light); }
+body {
+  min-height: 100vh;
+  background: var(--page-dark);
+  color: var(--text-dark);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .2s ease, color .2s ease;
+}
+html[data-theme="light"] body { background: var(--page-light); color: var(--text-light); }
+button { font: inherit; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; }
+.brand img { width: 26px; height: 26px; display: block; }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: #2f2f2f;
+  color: #f1f0f3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #474747, 0 1px 2px rgba(0, 0, 0, .3);
+}
+.theme-toggle:hover { background: #3a3a3a; }
+.theme-toggle:active { background: #454545; }
+html[data-theme="light"] .theme-toggle {
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: inset 0 0 0 1px #e4e4e7, 0 1px 2px rgba(0, 0, 0, .05);
+}
+html[data-theme="light"] .theme-toggle:hover { background: #f4f4f5; }
+html[data-theme="light"] .theme-toggle:active { background: #e9e9eb; }
+
+.page { max-width: 1080px; margin: 0 auto; padding: 36px 24px 64px; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.header h1 { margin: 0; font-size: 30px; line-height: 1.2; letter-spacing: -.02em; }
+.header p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted-dark); max-width: 620px; }
+html[data-theme="light"] .header p { color: var(--muted-light); }
+.badge {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-dark);
+  color: var(--muted-dark);
+  font-size: 12px;
+  white-space: nowrap;
+}
+html[data-theme="light"] .badge { border-color: var(--line-light); color: var(--muted-light); }
+
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  gap: 20px;
+}
+.card {
+  border-radius: 18px;
+  border: 1px solid var(--line-dark);
+  background: var(--panel-dark);
+  padding: 22px;
+}
+html[data-theme="light"] .card { border-color: var(--line-light); background: var(--panel-light); }
+.card h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.card .sub { margin: 4px 0 24px; font-size: 12px; color: var(--muted-dark); line-height: 1.5; }
+html[data-theme="light"] .card .sub { color: var(--muted-light); }
+
+.hero-icon {
+  display: grid;
+  place-items: center;
+  min-height: 390px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(127, 224, 142, .12), transparent 42%),
+    #161618;
+}
+html[data-theme="light"] .hero-icon { background: #eef0f3; }
+.hero-icon svg { width: 320px; height: 320px; filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .28)); }
+
+.sizes { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; padding: 8px 0 18px; }
+.size-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.size-item svg { display: block; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .24)); }
+.size-item span { font-size: 11px; color: var(--muted-dark); font-variant-numeric: tabular-nums; }
+html[data-theme="light"] .size-item span { color: var(--muted-light); }
+
+.variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.variant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px 18px;
+  border-radius: 14px;
+  background: #161618;
+  border: 1px solid var(--line-dark);
+}
+html[data-theme="light"] .variant { background: #eef0f3; border-color: var(--line-light); }
+.variant svg { width: 132px; height: 132px; }
+.variant strong { font-size: 12.5px; font-weight: 600; }
+.variant code { font-size: 11px; color: var(--muted-dark); }
+html[data-theme="light"] .variant code { color: var(--muted-light); }
+
+.mark-preview {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0 4px;
+}
+.mark-preview .mark-box {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+  background: #161618;
+  border: 1px solid var(--line-dark);
+}
+html[data-theme="light"] .mark-preview .mark-box { background: #eef0f3; border-color: var(--line-light); }
+.mark-preview svg { width: 74px; height: 74px; }
+.mark-copy { font-size: 12px; line-height: 1.7; color: var(--muted-dark); }
+html[data-theme="light"] .mark-copy { color: var(--muted-light); }
+.mark-copy strong { display: block; color: inherit; font-size: 13px; color: var(--text-dark); margin-bottom: 2px; }
+html[data-theme="light"] .mark-copy strong { color: var(--text-light); }
+
+.tokens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line-dark);
+  font-size: 11px;
+  color: var(--muted-dark);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+html[data-theme="light"] .token { border-color: var(--line-light); color: var(--muted-light); }
+.token i { width: 12px; height: 12px; border-radius: 4px; display: block; border: 1px solid rgba(128, 128, 128, .35); }
+
+.footnote { margin-top: 22px; font-size: 12px; color: var(--muted-dark); line-height: 1.7; }
+html[data-theme="light"] .footnote { color: var(--muted-light); }
+.footnote code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+@media (max-width: 760px) {
+  .showcase { grid-template-columns: 1fr; }
+  .hero-icon { min-height: 300px; }
+  .hero-icon svg { width: 240px; height: 240px; }
+  .header { align-items: flex-start; flex-direction: column; }
+}
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand"><img src="../assets/msime-logo.svg" alt="" />水杉输入法 · 图标参考稿</span>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换明暗背景">切换背景</button>
+    </header>
+
+    <main class="page">
+      <div class="header">
+        <div>
+          <h1>应用图标</h1>
+          <p>水杉输入法设置应用图标，1024 × 1024，白色/暗色圆角方形底板，中间为设置界面左上角使用的几何 Logo。</p>
+        </div>
+        <span class="badge">SVG · 1024 × 1024</span>
+      </div>
+
+      <div class="showcase">
+        <section class="card">
+          <h2>默认应用图标</h2>
+          <p class="sub">暗色圆角底板 <code>#252525</code>，描边 <code>#3A3A3A</code>，几何 Logo 高度 620 / 1024。</p>
+          <div class="hero-icon">
+            <svg viewBox="0 0 1024 1024" aria-label="水杉输入法应用图标">
+              <use href="#app-icon-dark" />
+            </svg>
+          </div>
+          <div class="sizes">
+            <div class="size-item"><svg width="160" height="160" viewBox="0 0 1024 1024"><use href="#app-icon-dark" /></svg><span>160</span></div>
+            <div class="size-item"><svg width="96" height="96" viewBox="0 0 1024 1024"><use href="#app-icon-dark" /></svg><span>96</span></div>
+            <div class="size-item"><svg width="64" height="64" viewBox="0 0 1024 1024"><use href="#app-icon-dark" /></svg><span>64</span></div>
+            <div class="size-item"><svg width="40" height="40" viewBox="0 0 1024 1024"><use href="#app-icon-dark" /></svg><span>40</span></div>
+            <div class="size-item"><svg width="24" height="24" viewBox="0 0 1024 1024"><use href="#app-icon-dark" /></svg><span>24</span></div>
+          </div>
+          <div class="tokens">
+            <span class="token"><i style="background:#252525"></i>背景 #252525</span>
+            <span class="token"><i style="background:#3A3A3A"></i>描边 #3A3A3A</span>
+            <span class="token"><i style="background:#D4F2E7"></i>Logo #D4F2E7</span>
+            <span class="token"><i style="background:#A1C353"></i>#A1C353</span>
+            <span class="token"><i style="background:#00A23A"></i>#00A23A</span>
+            <span class="token"><i style="background:#C02903"></i>#C02903</span>
+            <span class="token"><i style="background:#747C5B"></i>#747C5B</span>
+          </div>
+        </section>
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <section class="card">
+            <h2>明暗底板对照</h2>
+            <p class="sub">同一构图的白色底版本，用于浅色或需要更高对比度的场景。</p>
+            <div class="variants">
+              <div class="variant">
+                <svg viewBox="0 0 1024 1024"><use href="#app-icon-dark" /></svg>
+                <strong>暗色底板</strong>
+                <code>msime-app-icon.svg</code>
+              </div>
+              <div class="variant">
+                <svg viewBox="0 0 1024 1024"><use href="#app-icon-light" /></svg>
+                <strong>白色底板</strong>
+                <code>msime-app-icon-light.svg</code>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>品牌 Logo</h2>
+            <p class="sub">不带应用底板的基础图形，用于侧栏、菜单栏和图标内部。</p>
+            <div class="mark-preview">
+              <div class="mark-box">
+                <svg viewBox="263 78 896 1266"><use href="#brand-logo" /></svg>
+              </div>
+              <div class="mark-copy">
+                <strong>水杉几何 Logo</strong>
+                设置页左上角、关于页与菜单栏共用；应用图标在其外加圆角底板和留白。<br />
+                <code>assets/msime-logo.svg</code>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <p class="footnote">
+        源码：<code>icons/index.html</code>；图形资产：<code>assets/msime-app-icon.svg</code>、<code>assets/msime-app-icon-light.svg</code>、<code>assets/msime-logo.svg</code>。
+        产品侧设置的图标由 <code>msime-app-icon.svg</code>（暗色底板）生成 <code>msime.icns</code>。
+      </p>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000000" flood-opacity="0.18"/>
+        </filter>
+        <symbol id="app-icon-dark" viewBox="0 0 1024 1024">
+          <rect x="56" y="56" width="912" height="912" rx="208" fill="#252525" stroke="#3A3A3A" stroke-width="4" filter="url(#shadow)"/>
+          <svg x="300" y="202" width="424" height="620" viewBox="311 126 800 1169" preserveAspectRatio="xMidYMid meet">
+            <use href="#brand-logo-paths"/>
+          </svg>
+        </symbol>
+        <symbol id="app-icon-light" viewBox="0 0 1024 1024">
+          <rect x="56" y="56" width="912" height="912" rx="208" fill="#FFFFFF" stroke="#DDE2E7" stroke-width="4" filter="url(#shadow)"/>
+          <svg x="300" y="202" width="424" height="620" viewBox="311 126 800 1169" preserveAspectRatio="xMidYMid meet">
+            <use href="#brand-logo-paths"/>
+          </svg>
+        </symbol>
+        <g id="brand-logo-paths">
+          <path d="M311 350.016C311 327.072 326.615 307.096 348.873 301.532L1048.87 126.532C1080.43 118.642 1111 142.51 1111 175.039V1071.96C1111 1094.9 1095.39 1114.9 1073.13 1120.47L373.127 1295.47C341.569 1303.36 311 1279.52 311 1247C311 1147.06 311 950.922 311 811C311 658.224 311 438.431 311 350.016Z" fill="#D4F2E7"/>
+          <path d="M428 371L1028.75 200.393V541.607L428 371Z" fill="#A1C353"/>
+          <path d="M428 831L1028.75 660.393V1001.61L428 831Z" fill="#C02903" fill-opacity="0.8"/>
+          <path d="M983 604L382.25 774.607L382.25 433.393L983 604Z" fill="#00A23A"/>
+          <path d="M983 1062L382.25 1232.61L382.25 891.393L983 1062Z" fill="#747C5B" fill-opacity="0.5"/>
+        </g>
+        <symbol id="brand-logo" viewBox="311 126 800 1169">
+          <use href="#brand-logo-paths"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const setTheme = (theme) => {
+        root.dataset.theme = theme;
+        toggle.textContent = theme === "dark" ? "浅色背景" : "深色背景";
+        toggle.setAttribute("aria-label", theme === "dark" ? "切换到浅色背景" : "切换到深色背景");
+        const url = new URL(location.href);
+        url.searchParams.set("mode", theme);
+        history.replaceState(null, "", url);
+      };
+      setTheme(root.dataset.theme === "light" ? "light" : "dark");
+      toggle.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+    </script>
+  </body>
+</html>
