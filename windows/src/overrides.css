@@ -151,3 +151,9 @@
 .code-chip { background: var(--rs-color-background-elevation-base); }
 .skin-action-pill { height: 30px; padding: 0 10px; font-size: 11.5px; }
 .skin-card .pill { font-size: 11.5px; }
+
+/* 与原生 DropdownMenu 对齐：所有弹出的下拉菜单最多显示 6 项，多出的滚动。
+   菜单本身不随页面 1.1 倍缩放而行会：4.4px 内边距 + 6 × 26.4px 行 + 5 × 1px 间距 + 4.4px 内边距 ≈ 172px。
+   Reshaped 的滚动区只在外层限高时裁掉内容，里面真正滚动的那层也要限到同样高度。 */
+[role="listbox"] { --menu-max-height: 172px; max-height: var(--menu-max-height); }
+[role="listbox"] [class*="_scrollable_"] { max-height: var(--menu-max-height); }
