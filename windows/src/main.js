@@ -23487,7 +23487,8 @@ function wg(e) {
                                 verticalAlign: `center`,
                                 children: R.jsxs(V, {
                                   direction: `row`,
-                                  gap: 4,
+                                  wrap: !1,
+                                  className: `row-actions`,
                                   children: [
                                     R.jsx(H, {
                                       size: `small`,
@@ -26495,19 +26496,21 @@ function fy() {
                   R.jsx(G.Cell, {
                     children: R.jsxs(V, {
                       direction: `row`,
-                      gap: 1,
                       wrap: !1,
+                      className: `row-actions`,
                       children: [
                         R.jsx(H, {
                           size: `small`,
                           variant: `ghost`,
                           color: `primary`,
+                          className: `row-action`,
                           children: `编辑`,
                         }),
                         R.jsx(H, {
                           size: `small`,
                           variant: `ghost`,
                           color: `critical`,
+                          className: `row-action`,
                           children: `删除`,
                         }),
                       ],

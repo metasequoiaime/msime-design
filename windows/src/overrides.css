@@ -109,19 +109,20 @@
   opacity: 1;
 }
 
-/* 词库表格「操作」列
-
-/* 词库表格「操作」列：编辑、删除做成纯文字按钮，无背景、无内边距，文字与表头「操作」左对齐 */
-.window .row-action.row-action {
-  --rs-button-p-h: 0px;
-  --rs-button-p-v: 0px;
-  --rs-button-background-color: transparent;
-  --rs-button-highlight-color: transparent;
-  min-width: 0;
-  min-height: 0;
+/* 词库与快捷短语表格「操作」列：编辑、删除是一对紧凑的小幽灵按钮——22px 高、左右各 5px 内边距、
+   4px 圆角，两个按钮之间隔 2px（两组字之间约一个字宽）。整组左移一个内边距，让「编辑」两字与
+   表头「操作」左对齐；悬停时铺各自颜色的浅底。 */
+.window .row-actions {
+  gap: 2px;
+  margin-inline-start: -5px;
 }
-.row-action:hover {
-  opacity: 0.75;
+.window .row-action.row-action {
+  --rs-button-p-h: 5px;
+  --rs-button-p-v: 0px;
+  min-width: 0;
+  min-height: 22px;
+  height: 22px;
+  border-radius: 4px;
 }
 .row-action:active {
   transform: none;
