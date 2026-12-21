@@ -5,6 +5,13 @@
   let tip = null;
   let anchored = null;
   const truncatedTextOf = (target) => {
+    const item = target.closest(".search-item");
+    if (item) {
+      const title = item.querySelector(".search-item-title");
+      return title && title.scrollWidth > title.clientWidth + 1
+        ? title.textContent
+        : null;
+    }
     const option = target.closest('[role="option"]');
     if (option) {
       const el = option.querySelector('[class*="_content_"]');
@@ -31,17 +38,24 @@
     tip.textContent = text;
     // 用 CSS 锚点定位贴到被截断的文字下方，避免按屏幕坐标换算产生偏差
     if (anchored) anchored.style.anchorName = "";
-    anchored = anchor.matches('[role="option"]') ? anchor.querySelector('[class*="_content_"]') || anchor : anchor.firstElementChild || anchor;
+    anchored = anchor.matches(".search-item")
+      ? anchor.querySelector(".search-item-title") || anchor
+      : anchor.matches('[role="option"]')
+        ? anchor.querySelector('[class*="_content_"]') || anchor
+        : anchor.firstElementChild || anchor;
     anchored.style.anchorName = "--design-tip";
     tip.classList.add("visible");
   };
   document.addEventListener("mouseover", (e) => {
-    const anchor = e.target.closest('[role="option"], [aria-haspopup="listbox"]');
+    const searchItem = e.target.closest(".search-item");
+    const anchor =
+      searchItem || e.target.closest('[role="option"], [aria-haspopup="listbox"]');
     if (!anchor) return hide();
     const text = truncatedTextOf(e.target);
     hide();
-    if (text) timer = setTimeout(() => show(anchor, text), DELAY);
+    if (text) timer = setTimeout(() => show(anchor, text), searchItem ? 500 : DELAY);
   });
   document.addEventListener("mousedown", hide, true);
+  document.addEventListener("input", hide, true);
   document.addEventListener("scroll", hide, true);
 })();
