@@ -22756,30 +22756,277 @@ function dg() {
     ],
   });
 }
+function colorNormalizeHex(value) {
+  if (typeof value !== `string`) return ``;
+  let text = value.trim().toLowerCase();
+  if (text.startsWith(`#`)) text = text.slice(1);
+  if (/^[0-9a-f]{3}$/.test(text))
+    text = text
+      .split(``)
+      .map((char) => char + char)
+      .join(``);
+  return /^[0-9a-f]{6}$/.test(text) ? `#${text}` : ``;
+}
+function colorParseHex(value) {
+  const hex = colorNormalizeHex(value) || `#e9e8e8`;
+  const num = parseInt(hex.slice(1), 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+function colorRgbToHsv({ r, g, b }) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  return { h, s: max === 0 ? 0 : d / max, v: max };
+}
+function colorHsvToHex(h, s, v) {
+  h = ((h % 360) + 360) % 360;
+  s = Math.min(1, Math.max(0, s));
+  v = Math.min(1, Math.max(0, v));
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const channel = (n) =>
+    Math.round((n + m) * 255)
+      .toString(16)
+      .padStart(2, `0`);
+  return `#${channel(r)}${channel(g)}${channel(b)}`;
+}
 function fg(e) {
+  const initialHex = colorNormalizeHex(e.color) || `#e9e8e8`;
+  let [open, setOpen] = _.useState(!1),
+    [placeUp, setPlaceUp] = _.useState(!1),
+    [hsv, setHsv] = _.useState(() => colorRgbToHsv(colorParseHex(initialHex))),
+    [hexDraft, setHexDraft] = _.useState(initialHex.toUpperCase()),
+    fieldRef = _.useRef(null),
+    lastHexRef = _.useRef(initialHex),
+    planeDraggingRef = _.useRef(!1),
+    hueDraggingRef = _.useRef(!1);
+  _.useEffect(() => {
+    const hex = colorNormalizeHex(e.color);
+    if (!hex || hex === lastHexRef.current) return;
+    lastHexRef.current = hex;
+    const next = colorRgbToHsv(colorParseHex(hex));
+    setHsv((prev) => ({
+      h: next.s === 0 || next.v === 0 ? prev.h : next.h,
+      s: next.s,
+      v: next.v,
+    }));
+    setHexDraft(hex.toUpperCase());
+  }, [e.color]);
+  _.useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event) => {
+      if (fieldRef.current && !fieldRef.current.contains(event.target))
+        setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === `Escape`) setOpen(false);
+    };
+    document.addEventListener(`mousedown`, onPointerDown);
+    document.addEventListener(`keydown`, onKeyDown);
+    return () => {
+      document.removeEventListener(`mousedown`, onPointerDown);
+      document.removeEventListener(`keydown`, onKeyDown);
+    };
+  }, [open]);
+  const applyHsv = (next) => {
+    setHsv(next);
+    const hex = colorHsvToHex(next.h, next.s, next.v);
+    lastHexRef.current = hex;
+    setHexDraft(hex.toUpperCase());
+    if (e.onChange) e.onChange(hex);
+  };
+  const applyHex = (hex) => {
+    const next = colorRgbToHsv(colorParseHex(hex));
+    setHsv((prev) => ({
+      h: next.s === 0 || next.v === 0 ? prev.h : next.h,
+      s: next.s,
+      v: next.v,
+    }));
+    lastHexRef.current = hex;
+    if (e.onChange) e.onChange(hex);
+  };
+  const toggleOpen = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    const field = fieldRef.current;
+    if (field) {
+      const rect = field.getBoundingClientRect();
+      const scroller = field.closest(`.scroll`);
+      const bottom = scroller
+        ? scroller.getBoundingClientRect().bottom
+        : window.innerHeight;
+      setPlaceUp(bottom - rect.bottom < 196);
+    }
+    setOpen(true);
+  };
+  const updatePlane = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const s = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const v =
+      1 - Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    applyHsv({ ...hsv, s, v });
+  };
+  const onPlaneDown = (event) => {
+    event.preventDefault();
+    if (event.currentTarget.setPointerCapture)
+      event.currentTarget.setPointerCapture(event.pointerId);
+    planeDraggingRef.current = true;
+    updatePlane(event);
+  };
+  const onPlaneMove = (event) => {
+    if (planeDraggingRef.current) updatePlane(event);
+  };
+  const onPlaneUp = (event) => {
+    planeDraggingRef.current = false;
+    if (event.currentTarget.releasePointerCapture) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {}
+    }
+  };
+  const updateHue = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(
+      1,
+      Math.max(0, (event.clientX - rect.left) / rect.width),
+    );
+    applyHsv({ ...hsv, h: ratio * 360 });
+  };
+  const onHueDown = (event) => {
+    event.preventDefault();
+    if (event.currentTarget.setPointerCapture)
+      event.currentTarget.setPointerCapture(event.pointerId);
+    hueDraggingRef.current = true;
+    updateHue(event);
+  };
+  const onHueMove = (event) => {
+    if (hueDraggingRef.current) updateHue(event);
+  };
+  const onHueUp = (event) => {
+    hueDraggingRef.current = false;
+    if (event.currentTarget.releasePointerCapture) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {}
+    }
+  };
+  const currentHex = colorHsvToHex(hsv.h, hsv.s, hsv.v);
+  const propHex = colorNormalizeHex(e.color) || currentHex;
   return R.jsxs(V, {
     direction: `row`,
     align: `center`,
     gap: 2.5,
     children: [
       R.jsx(`div`, {
-        style: {
-          width: 36,
-          height: 28,
-          boxSizing: `border-box`,
-          border: `1px solid var(--rs-color-border-neutral)`,
-          borderRadius: 6,
-          padding: `4px 2px`,
-          cursor: `pointer`,
-        },
-        children: R.jsx(`div`, {
-          style: {
-            width: `100%`,
-            height: `100%`,
-            background: e.color,
-            border: `1px solid #777`,
-          },
-        }),
+        className: `color-field`,
+        ref: fieldRef,
+        children: [
+          R.jsx(`button`, {
+            type: `button`,
+            className: `color-swatch`,
+            "aria-label": `选择颜色`,
+            "aria-expanded": open,
+            onClick: toggleOpen,
+            children: R.jsx(`span`, {
+              className: `color-swatch-chip`,
+              style: { background: propHex },
+            }),
+          }),
+          open &&
+            R.jsx(`div`, {
+              className: `color-picker${placeUp ? ` up` : ``}`,
+              role: `dialog`,
+              "aria-label": `选择颜色`,
+              children: [
+                R.jsx(`div`, {
+                  className: `color-plane`,
+                  "aria-label": `饱和度和亮度`,
+                  style: {
+                    background: `linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, rgba(255, 255, 255, 0)), hsl(${Math.round(hsv.h)} 100% 50%)`,
+                  },
+                  onPointerDown: onPlaneDown,
+                  onPointerMove: onPlaneMove,
+                  onPointerUp: onPlaneUp,
+                  onPointerCancel: onPlaneUp,
+                  children: R.jsx(`span`, {
+                    className: `color-plane-thumb`,
+                    style: {
+                      left: `${hsv.s * 100}%`,
+                      top: `${(1 - hsv.v) * 100}%`,
+                    },
+                  }),
+                }),
+                R.jsx(`div`, {
+                  className: `color-hue`,
+                  "aria-label": `色相`,
+                  onPointerDown: onHueDown,
+                  onPointerMove: onHueMove,
+                  onPointerUp: onHueUp,
+                  onPointerCancel: onHueUp,
+                  children: R.jsx(`span`, {
+                    className: `color-hue-thumb`,
+                    style: {
+                      left: `${(hsv.h / 360) * 100}%`,
+                      background: `hsl(${Math.round(hsv.h)} 100% 50%)`,
+                    },
+                  }),
+                }),
+                R.jsxs(`div`, {
+                  className: `color-picker-foot`,
+                  children: [
+                    R.jsx(`span`, {
+                      className: `color-picker-preview`,
+                      style: { background: currentHex },
+                    }),
+                    R.jsx(`input`, {
+                      className: `color-hex`,
+                      "aria-label": `十六进制颜色值`,
+                      value: hexDraft,
+                      spellCheck: false,
+                      maxLength: 7,
+                      onChange: (event) => {
+                        const raw = event.target.value;
+                        setHexDraft(raw);
+                        const hex = colorNormalizeHex(raw);
+                        if (hex) applyHex(hex);
+                      },
+                      onBlur: () => {
+                        const hex =
+                          colorNormalizeHex(hexDraft) || lastHexRef.current;
+                        setHexDraft(hex.toUpperCase());
+                      },
+                      onKeyDown: (event) => {
+                        if (event.key === `Enter`) event.currentTarget.blur();
+                      },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+        ],
       }),
       R.jsx(H, {
         size: `small`,
@@ -27970,7 +28217,8 @@ var v2 = [
       title: `外观`,
       icon: `appearance.svg`,
       component: function () {
-        let [e, t] = _.useState(!1),
+        let { colorMode: pageColorMode } = da(),
+          [e, t] = _.useState(!1),
           [n, r] = _.useState(`机器人`),
           [i, a] = _.useState(`Segoe UI`),
           [o, s] = _.useState(`18`),
@@ -27989,7 +28237,7 @@ var v2 = [
           j = D === `横向`,
           [M, ne] = _.useState(`原始按键`),
           [re, ie] = _.useState(`拼音分词`),
-          ae = `#e9e8e8`;
+          ae = pageColorMode === `dark` ? `#e9e8e8` : `#1a1a1a`;
         return R.jsxs(V, {
           gap: 3,
           children: [
@@ -28264,6 +28512,7 @@ var v2 = [
                         resetText: `跟随主题`,
                         automatic: m === `auto`,
                         onReset: () => h(`auto`),
+                        onChange: (color) => h(color),
                       }),
                     },
                     `ccolor`,
@@ -28277,6 +28526,7 @@ var v2 = [
                         resetText: `跟随候选文字`,
                         automatic: g === `auto`,
                         onReset: () => v(`auto`),
+                        onChange: (color) => v(color),
                       }),
                     },
                     `fcolor`,
