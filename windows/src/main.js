@@ -22762,17 +22762,58 @@ function colorNormalizeHex(value) {
   if (typeof value !== `string`) return ``;
   let text = value.trim().toLowerCase();
   if (text.startsWith(`#`)) text = text.slice(1);
-  if (/^[0-9a-f]{3}$/.test(text))
+  if (/^[0-9a-f]{3}$/.test(text) || /^[0-9a-f]{4}$/.test(text))
     text = text
       .split(``)
       .map((char) => char + char)
       .join(``);
-  return /^[0-9a-f]{6}$/.test(text) ? `#${text}` : ``;
+  return /^[0-9a-f]{6}([0-9a-f]{2})?$/.test(text) ? `#${text}` : ``;
 }
-function colorParseHex(value) {
-  const hex = colorNormalizeHex(value) || `#e9e8e8`;
-  const num = parseInt(hex.slice(1), 16);
-  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+function colorParse(value) {
+  if (typeof value !== `string`) return null;
+  const text = value.trim();
+  const match = text.match(
+    /^rgba?\(\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i,
+  );
+  if (match) {
+    const channel = (n) => Math.min(255, Math.max(0, Math.round(parseFloat(n))));
+    const r = channel(match[1]);
+    const g = channel(match[2]);
+    const b = channel(match[3]);
+    let a = 1;
+    if (match[4] !== undefined) {
+      a = match[4].endsWith(`%`)
+        ? parseFloat(match[4]) / 100
+        : parseFloat(match[4]);
+      a = Number.isFinite(a) ? Math.min(1, Math.max(0, a)) : 1;
+    }
+    return { r, g, b, a };
+  }
+  const hex = colorNormalizeHex(text);
+  if (!hex) return null;
+  const digits = hex.slice(1);
+  return {
+    r: parseInt(digits.slice(0, 2), 16),
+    g: parseInt(digits.slice(2, 4), 16),
+    b: parseInt(digits.slice(4, 6), 16),
+    a: digits.length === 8 ? parseInt(digits.slice(6, 8), 16) / 255 : 1,
+  };
+}
+function colorFormatAlpha(a) {
+  return String(Math.round(Math.min(1, Math.max(0, a)) * 100) / 100);
+}
+function colorFormatHex(r, g, b) {
+  const channel = (n) =>
+    Math.min(255, Math.max(0, Math.round(n)))
+      .toString(16)
+      .padStart(2, `0`);
+  return `#${channel(r)}${channel(g)}${channel(b)}`;
+}
+function colorFormatRgba(r, g, b, a) {
+  return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${colorFormatAlpha(a)})`;
+}
+function colorToCss(r, g, b, a) {
+  return a >= 0.999 ? colorFormatHex(r, g, b) : colorFormatRgba(r, g, b, a);
 }
 function colorRgbToHsv({ r, g, b }) {
   const rn = r / 255;
@@ -22791,7 +22832,7 @@ function colorRgbToHsv({ r, g, b }) {
   }
   return { h, s: max === 0 ? 0 : d / max, v: max };
 }
-function colorHsvToHex(h, s, v) {
+function colorHsvToRgb(h, s, v) {
   h = ((h % 360) + 360) % 360;
   s = Math.min(1, Math.max(0, s));
   v = Math.min(1, Math.max(0, v));
@@ -22807,82 +22848,161 @@ function colorHsvToHex(h, s, v) {
   else if (h < 240) [r, g, b] = [0, x, c];
   else if (h < 300) [r, g, b] = [x, 0, c];
   else [r, g, b] = [c, 0, x];
-  const channel = (n) =>
-    Math.round((n + m) * 255)
-      .toString(16)
-      .padStart(2, `0`);
-  return `#${channel(r)}${channel(g)}${channel(b)}`;
+  return {
+    r: Math.round((r + m) * 255),
+    g: Math.round((g + m) * 255),
+    b: Math.round((b + m) * 255),
+  };
+}
+function colorDraftText(hsv, alpha, format) {
+  const rgb = colorHsvToRgb(hsv.h, hsv.s, hsv.v);
+  return format === `hex`
+    ? colorFormatHex(rgb.r, rgb.g, rgb.b).toUpperCase()
+    : colorFormatRgba(rgb.r, rgb.g, rgb.b, alpha);
 }
 function fg(e) {
-  const initialHex = colorNormalizeHex(e.color) || `#e9e8e8`;
-  let [open, setOpen] = _.useState(!1),
-    [placeUp, setPlaceUp] = _.useState(!1),
-    [hsv, setHsv] = _.useState(() => colorRgbToHsv(colorParseHex(initialHex))),
-    [hexDraft, setHexDraft] = _.useState(initialHex.toUpperCase()),
+  const initial = colorParse(e.color) || { r: 233, g: 232, b: 232, a: 1 };
+  let [pickerPos, setPickerPos] = _.useState(null),
+    [format, setFormat] = _.useState(`hex`),
+    [hsv, setHsv] = _.useState(() => colorRgbToHsv(initial)),
+    [alpha, setAlpha] = _.useState(initial.a),
+    [draft, setDraft] = _.useState(() =>
+      colorDraftText(colorRgbToHsv(initial), initial.a, `hex`),
+    ),
     fieldRef = _.useRef(null),
-    lastHexRef = _.useRef(initialHex),
+    lastValueRef = _.useRef(colorToCss(initial.r, initial.g, initial.b, initial.a)),
     planeDraggingRef = _.useRef(!1),
-    hueDraggingRef = _.useRef(!1);
+    hueDraggingRef = _.useRef(!1),
+    alphaDraggingRef = _.useRef(!1);
+  const open = !!pickerPos;
+  const positionPicker = () => {
+    const field = fieldRef.current;
+    if (!field) return null;
+    const root = document.getElementById(`root`);
+    const zoom =
+      (root && parseFloat(getComputedStyle(root).zoom || `1`)) || 1;
+    const rect = field.getBoundingClientRect();
+    const win = field.closest(`.window`);
+    const bounds = win
+      ? win.getBoundingClientRect()
+      : {
+          top: 8,
+          bottom: window.innerHeight - 8,
+          left: 8,
+          right: window.innerWidth - 8,
+        };
+    const width = 224 * zoom;
+    const height = 190 * zoom;
+    const gap = 6 * zoom;
+    let left = rect.right - width;
+    left = Math.max(
+      bounds.left + 8,
+      Math.min(left, bounds.right - width - 8),
+    );
+    let top = rect.bottom + gap;
+    let up = false;
+    if (top + height > bounds.bottom - 8) {
+      const above = rect.top - gap - height;
+      if (
+        above >= bounds.top + 8 ||
+        rect.top - bounds.top > bounds.bottom - rect.bottom
+      ) {
+        top = above;
+        up = true;
+      } else {
+        top = bounds.bottom - 8 - height;
+      }
+    }
+    top = Math.max(bounds.top + 8, top);
+    return { left: left / zoom, top: top / zoom, up };
+  };
   _.useEffect(() => {
-    const hex = colorNormalizeHex(e.color);
-    if (!hex || hex === lastHexRef.current) return;
-    lastHexRef.current = hex;
-    const next = colorRgbToHsv(colorParseHex(hex));
-    setHsv((prev) => ({
-      h: next.s === 0 || next.v === 0 ? prev.h : next.h,
+    const parsed = colorParse(e.color);
+    if (!parsed) return;
+    const css = colorToCss(parsed.r, parsed.g, parsed.b, parsed.a);
+    if (css === lastValueRef.current) return;
+    lastValueRef.current = css;
+    const next = colorRgbToHsv(parsed);
+    const merged = {
+      h: next.s === 0 || next.v === 0 ? hsv.h : next.h,
       s: next.s,
       v: next.v,
-    }));
-    setHexDraft(hex.toUpperCase());
+    };
+    setHsv(merged);
+    setAlpha(parsed.a);
+    setDraft(colorDraftText(merged, parsed.a, format));
   }, [e.color]);
   _.useEffect(() => {
     if (!open) return;
     const onPointerDown = (event) => {
       if (fieldRef.current && !fieldRef.current.contains(event.target))
-        setOpen(false);
+        setPickerPos(null);
     };
     const onKeyDown = (event) => {
-      if (event.key === `Escape`) setOpen(false);
+      if (event.key === `Escape`) setPickerPos(null);
+    };
+    const reposition = () => {
+      const next = positionPicker();
+      if (next) setPickerPos(next);
     };
     document.addEventListener(`mousedown`, onPointerDown);
     document.addEventListener(`keydown`, onKeyDown);
+    window.addEventListener(`resize`, reposition);
+    document.addEventListener(`scroll`, reposition, true);
     return () => {
       document.removeEventListener(`mousedown`, onPointerDown);
       document.removeEventListener(`keydown`, onKeyDown);
+      window.removeEventListener(`resize`, reposition);
+      document.removeEventListener(`scroll`, reposition, true);
     };
   }, [open]);
+  const emitState = (nextHsv, nextAlpha, nextFormat) => {
+    const rgb = colorHsvToRgb(nextHsv.h, nextHsv.s, nextHsv.v);
+    const css = colorToCss(rgb.r, rgb.g, rgb.b, nextAlpha);
+    lastValueRef.current = css;
+    setDraft(colorDraftText(nextHsv, nextAlpha, nextFormat));
+    if (e.onChange) e.onChange(css);
+  };
   const applyHsv = (next) => {
     setHsv(next);
-    const hex = colorHsvToHex(next.h, next.s, next.v);
-    lastHexRef.current = hex;
-    setHexDraft(hex.toUpperCase());
-    if (e.onChange) e.onChange(hex);
+    emitState(next, alpha, format);
   };
-  const applyHex = (hex) => {
-    const next = colorRgbToHsv(colorParseHex(hex));
-    setHsv((prev) => ({
-      h: next.s === 0 || next.v === 0 ? prev.h : next.h,
+  const applyAlpha = (value) => {
+    const nextAlpha = Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
+    setAlpha(nextAlpha);
+    emitState(hsv, nextAlpha, format);
+  };
+  const applyInput = (raw) => {
+    setDraft(raw);
+    const parsed = colorParse(raw);
+    if (!parsed) return;
+    const next = colorRgbToHsv(parsed);
+    const merged = {
+      h: next.s === 0 || next.v === 0 ? hsv.h : next.h,
       s: next.s,
       v: next.v,
-    }));
-    lastHexRef.current = hex;
-    if (e.onChange) e.onChange(hex);
+    };
+    const nextFormat = /^\s*rgba?\(/i.test(raw) ? `rgba` : `hex`;
+    setHsv(merged);
+    setAlpha(parsed.a);
+    if (nextFormat !== format) setFormat(nextFormat);
+    setDraft(colorDraftText(merged, parsed.a, nextFormat));
+    const rgb = colorHsvToRgb(merged.h, merged.s, merged.v);
+    const css = colorToCss(rgb.r, rgb.g, rgb.b, parsed.a);
+    lastValueRef.current = css;
+    if (e.onChange) e.onChange(css);
   };
   const toggleOpen = () => {
     if (open) {
-      setOpen(false);
+      setPickerPos(null);
       return;
     }
-    const field = fieldRef.current;
-    if (field) {
-      const rect = field.getBoundingClientRect();
-      const scroller = field.closest(`.scroll`);
-      const bottom = scroller
-        ? scroller.getBoundingClientRect().bottom
-        : window.innerHeight;
-      setPlaceUp(bottom - rect.bottom < 196);
-    }
-    setOpen(true);
+    setPickerPos(positionPicker());
+  };
+  const switchFormat = (nextFormat) => {
+    if (nextFormat === format) return;
+    setFormat(nextFormat);
+    setDraft(colorDraftText(hsv, alpha, nextFormat));
   };
   const updatePlane = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -22935,8 +23055,35 @@ function fg(e) {
       } catch {}
     }
   };
-  const currentHex = colorHsvToHex(hsv.h, hsv.s, hsv.v);
-  const propHex = colorNormalizeHex(e.color) || currentHex;
+  const updateAlpha = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(
+      1,
+      Math.max(0, (event.clientX - rect.left) / rect.width),
+    );
+    applyAlpha(ratio);
+  };
+  const onAlphaDown = (event) => {
+    event.preventDefault();
+    if (event.currentTarget.setPointerCapture)
+      event.currentTarget.setPointerCapture(event.pointerId);
+    alphaDraggingRef.current = true;
+    updateAlpha(event);
+  };
+  const onAlphaMove = (event) => {
+    if (alphaDraggingRef.current) updateAlpha(event);
+  };
+  const onAlphaUp = (event) => {
+    alphaDraggingRef.current = false;
+    if (event.currentTarget.releasePointerCapture) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {}
+    }
+  };
+  const rgb = colorHsvToRgb(hsv.h, hsv.s, hsv.v);
+  const opaque = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  const transparent = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`;
   return R.jsxs(V, {
     direction: `row`,
     align: `center`,
@@ -22954,14 +23101,15 @@ function fg(e) {
             onClick: toggleOpen,
             children: R.jsx(`span`, {
               className: `color-swatch-chip`,
-              style: { background: propHex },
+              style: { background: e.color },
             }),
           }),
           open &&
             R.jsx(`div`, {
-              className: `color-picker${placeUp ? ` up` : ``}`,
+              className: `color-picker${pickerPos.up ? ` up` : ``}`,
               role: `dialog`,
               "aria-label": `选择颜色`,
+              style: { left: `${pickerPos.left}px`, top: `${pickerPos.top}px` },
               children: [
                 R.jsx(`div`, {
                   className: `color-plane`,
@@ -22997,29 +23145,73 @@ function fg(e) {
                   }),
                 }),
                 R.jsxs(`div`, {
+                  className: `color-alpha-row`,
+                  children: [
+                    R.jsx(`div`, {
+                      className: `color-alpha`,
+                      "aria-label": `不透明度`,
+                      style: {
+                        backgroundImage: `linear-gradient(to right, ${transparent}, ${opaque}), repeating-conic-gradient(rgba(127, 127, 127, 0.25) 0% 25%, transparent 0% 50%)`,
+                        backgroundSize: `auto, 8px 8px`,
+                        backgroundPosition: `0 0, 50% 50%`,
+                      },
+                      onPointerDown: onAlphaDown,
+                      onPointerMove: onAlphaMove,
+                      onPointerUp: onAlphaUp,
+                      onPointerCancel: onAlphaUp,
+                      children: R.jsx(`span`, {
+                        className: `color-alpha-thumb`,
+                        style: {
+                          left: `${alpha * 100}%`,
+                          background: opaque,
+                        },
+                      }),
+                    }),
+                    R.jsx(`span`, {
+                      className: `color-alpha-value`,
+                      children: `${Math.round(alpha * 100)}%`,
+                    }),
+                  ],
+                }),
+                R.jsxs(`div`, {
                   className: `color-picker-foot`,
                   children: [
-                    R.jsx(`span`, {
-                      className: `color-picker-preview`,
-                      style: { background: currentHex },
+                    R.jsx(`div`, {
+                      className: `color-format`,
+                      role: `group`,
+                      "aria-label": `颜色格式`,
+                      children: [
+                        R.jsx(`button`, {
+                          type: `button`,
+                          className:
+                            format === `hex`
+                              ? `color-format-btn active`
+                              : `color-format-btn`,
+                          "aria-pressed": format === `hex`,
+                          onClick: () => switchFormat(`hex`),
+                          children: `HEX`,
+                        }),
+                        R.jsx(`button`, {
+                          type: `button`,
+                          className:
+                            format === `rgba`
+                              ? `color-format-btn active`
+                              : `color-format-btn`,
+                          "aria-pressed": format === `rgba`,
+                          onClick: () => switchFormat(`rgba`),
+                          children: `RGBA`,
+                        }),
+                      ],
                     }),
                     R.jsx(`input`, {
-                      className: `color-hex`,
-                      "aria-label": `十六进制颜色值`,
-                      value: hexDraft,
+                      className: `color-code`,
+                      "aria-label": `颜色值`,
+                      value: draft,
                       spellCheck: false,
-                      maxLength: 7,
-                      onChange: (event) => {
-                        const raw = event.target.value;
-                        setHexDraft(raw);
-                        const hex = colorNormalizeHex(raw);
-                        if (hex) applyHex(hex);
-                      },
-                      onBlur: () => {
-                        const hex =
-                          colorNormalizeHex(hexDraft) || lastHexRef.current;
-                        setHexDraft(hex.toUpperCase());
-                      },
+                      autoComplete: `off`,
+                      maxLength: 30,
+                      onChange: (event) => applyInput(event.target.value),
+                      onBlur: () => setDraft(colorDraftText(hsv, alpha, format)),
                       onKeyDown: (event) => {
                         if (event.key === `Enter`) event.currentTarget.blur();
                       },
