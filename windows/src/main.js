@@ -23225,7 +23225,6 @@ function fg(e) {
       R.jsx(H, {
         size: `small`,
         variant: `outline`,
-        highlighted: e.automatic,
         onClick: e.onReset,
         children: e.resetText,
       }),
