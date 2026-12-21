@@ -32210,12 +32210,12 @@ function S2(e) {
 
   let f = c.component;
   return R.jsxs(V, {
-    className: `stage`,
+    className: b2.get(`embed`) ? `stage embed` : `stage`,
     backgroundColor: `neutral-faded`,
     direction: `column`,
-    gap: 4,
+    gap: b2.get(`embed`) ? 0 : 4,
     children: [
-      R.jsxs(V, {
+      !b2.get(`embed`) && R.jsxs(V, {
         direction: `row`,
         gap: 3,
         align: `center`,

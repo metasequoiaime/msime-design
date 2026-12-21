@@ -557,3 +557,16 @@
     animation: none;
   }
 }
+
+/* 统一组件参考稿以 iframe 嵌入：去掉外层预览条和留白，窗口按 859×693 设计尺寸铺满。 */
+.stage.embed {
+  padding: 0;
+  gap: 0;
+  background: transparent !important;
+}
+.stage.embed .window {
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+[data-rs-color-mode="dark"] .stage.embed .window {
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.32);
+}
