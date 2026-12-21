@@ -22114,6 +22114,7 @@ function ih(e) {
     className: `expander`,
     "aria-expanded": e.open,
     onClick: e.onToggle,
+    "data-setting-title": typeof e.title === `string` ? e.title : ``,
     children: [
       t !== `plain` && n,
       R.jsx(z, {
@@ -22138,6 +22139,10 @@ function Y(e) {
     variant: `body-1`,
     weight: `bold`,
     color: e.disabled ? `disabled` : void 0,
+    attributes: {
+      "data-setting-title":
+        typeof e.children === `string` ? e.children : ``,
+    },
     children: e.children,
   });
 }
@@ -22146,6 +22151,10 @@ function ah(e) {
     variant: `body-2`,
     weight: `bold`,
     color: e.disabled ? `disabled` : void 0,
+    attributes: {
+      "data-setting-title":
+        typeof e.children === `string` ? e.children : ``,
+    },
     children: e.children,
   });
 }
@@ -22161,6 +22170,11 @@ function Z(e) {
     direction: `row`,
     align: `center`,
     gap: 4,
+    attributes: {
+      "data-setting-title": typeof e.title === `string` ? e.title : ``,
+      "data-setting-description":
+        typeof e.description === `string` ? e.description : ``,
+    },
     children: [
       R.jsxs(V, {
         grow: !0,
@@ -24926,6 +24940,11 @@ function a0(e) {
     paddingInline: 5,
     paddingTop: 5,
     paddingBottom: 4,
+    attributes: {
+      "data-setting-title": typeof e.title === `string` ? e.title : ``,
+      "data-setting-description":
+        typeof e.description === `string` ? e.description : ``,
+    },
     children: [
       R.jsxs(V, {
         grow: !0,
@@ -24964,6 +24983,9 @@ function c0(e) {
     paddingInline: 5,
     paddingBlock: 2.5,
     minHeight: `56px`,
+    attributes: {
+      "data-setting-title": typeof e.label === `string` ? e.label : ``,
+    },
     children: [
       R.jsx(V, {
         shrink: !0,
@@ -31421,6 +31443,67 @@ id: `skin`,
     { title: `其他`, items: [{ id: `advanced`, icon: ym }] },
   ],
   b2 = new URLSearchParams(location.search);
+var searchPageIcons = new Map();
+y2.forEach((group) =>
+  group.items.forEach((item) => searchPageIcons.set(item.id, item.icon)),
+);
+function searchFoldChar(char) {
+  const code = char.charCodeAt(0);
+  if (code >= 65 && code <= 90)
+    return String.fromCharCode(code - 65 + 97);
+  if (code >= 0xff01 && code <= 0xff5e)
+    return searchFoldChar(String.fromCharCode(code - 0xff01 + 0x21));
+  return char;
+}
+function searchMatchSpan(text, query) {
+  if (!query) return -1;
+  let textIndex = 0;
+  let first = -1;
+  let last = -1;
+  for (let queryIndex = 0; queryIndex < query.length; queryIndex++) {
+    const wanted = searchFoldChar(query[queryIndex]);
+    let found = false;
+    while (textIndex < text.length) {
+      if (searchFoldChar(text[textIndex]) === wanted) {
+        if (first < 0) first = textIndex;
+        last = textIndex;
+        textIndex++;
+        found = true;
+        break;
+      }
+      textIndex++;
+    }
+    if (!found) return -1;
+  }
+  return last - first - query.length + 1;
+}
+function searchSettings(entries, query, limit = 12) {
+  const hits = [];
+  if (!query || !limit) return hits;
+  const scored = [];
+  entries.forEach((entry, order) => {
+    const titleSpan = searchMatchSpan(entry.title, query);
+    if (titleSpan >= 0) {
+      scored.push({ order, inTitle: 1, span: titleSpan, entry });
+      return;
+    }
+    const descriptionSpan = searchMatchSpan(entry.description || ``, query);
+    if (descriptionSpan >= 0)
+      scored.push({ order, inTitle: 0, span: descriptionSpan, entry });
+  });
+  scored.sort((a, b) =>
+    a.inTitle !== b.inTitle
+      ? b.inTitle - a.inTitle
+      : a.span !== b.span
+        ? a.span - b.span
+        : a.order - b.order,
+  );
+  for (const hit of scored) {
+    if (hits.length >= limit) break;
+    hits.push(hit.entry);
+  }
+  return hits;
+}
 function x2(e) {
   return e.platform === `macos`
     ? R.jsxs(`div`, {
@@ -31496,7 +31579,17 @@ function x2(e) {
 function S2(e) {
   let [t, n] = _.useState(b2.get(`page`) ?? `input`),
     [r, i] = _.useState(``),
+    [searchFocused, setSearchFocused] = _.useState(!1),
+    [searchDismissed, setSearchDismissed] = _.useState(!1),
+    [activeResult, setActiveResult] = _.useState(-1),
+    [jumpTarget, setJumpTarget] = _.useState(null),
+    [searchEntries, setSearchEntries] = _.useState(null),
+    [searchIndexReady, setSearchIndexReady] = _.useState(!1),
+    searchWrapRef = _.useRef(null),
+    searchIndexHostRef = _.useRef(null),
+    searchListRef = _.useRef(null),
     { colorMode: a, invertColorMode: o } = da(),
+    query = r.trim(),
     s = _.useMemo(
       () =>
         y2
@@ -31504,26 +31597,102 @@ function S2(e) {
             title: e.title,
             items: e.items
               .map((e) => ({ ...e, page: v2.find((t) => t.id === e.id) }))
-              .filter((e) => e.page.title.includes(r.trim())),
+              .filter((e) => e.page),
           }))
           .filter((e) => e.items.length > 0),
-      [r],
+      [],
     ),
+    searchResults = _.useMemo(
+      () => (query && searchEntries ? searchSettings(searchEntries, query) : []),
+      [query, searchEntries],
+    ),
+    searchOpen = !!query && !searchDismissed,
     c = v2.find((e) => e.id === t) ?? v2[0],
     l = _.useRef(null),
     [u, d] = _.useState({ y: 0, visible: !1, animate: !1 });
+
   (_.useLayoutEffect(() => {
-    let e = l.current?.querySelector(`.nav-item.selected`);
-    d((t) =>
-      e
-        ? {
-            y: e.offsetTop + e.offsetHeight / 2,
-            visible: !0,
-            animate: t.visible,
-          }
-        : { ...t, visible: !1 },
-    );
-  }, [c.id, s]),
+    if (searchIndexReady || !searchIndexHostRef.current) return;
+    const entries = [];
+    const seen = new Set();
+    searchIndexHostRef.current
+      .querySelectorAll(`[data-index-page]`)
+      .forEach((pageEl) => {
+        const pageId = pageEl.getAttribute(`data-index-page`);
+        pageEl.querySelectorAll(`[data-setting-title]`).forEach((rowEl) => {
+          if (rowEl.parentElement?.closest(`[data-setting-title]`)) return;
+          const title = rowEl.getAttribute(`data-setting-title`);
+          if (!title) return;
+          const description =
+            rowEl.getAttribute(`data-setting-description`) || ``;
+          const key = `${pageId}\0${title}\0${description}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          entries.push({ pageId, title, description });
+        });
+      });
+    setSearchEntries(entries);
+    setSearchIndexReady(!0);
+  }, [searchIndexReady]),
+    _.useEffect(() => {
+      const onPointerDown = (event) => {
+        if (searchWrapRef.current && searchWrapRef.current.contains(event.target))
+          return;
+        setSearchDismissed(!0);
+      };
+      document.addEventListener(`mousedown`, onPointerDown);
+      return () => document.removeEventListener(`mousedown`, onPointerDown);
+    }, []),
+    _.useEffect(() => {
+      if (!searchOpen || activeResult < 0 || !searchListRef.current) return;
+      const list = searchListRef.current;
+      const el = list.children[activeResult];
+      if (!el) return;
+      const top = el.offsetTop;
+      const bottom = top + el.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight)
+        list.scrollTop = bottom - list.clientHeight;
+    }, [activeResult, searchOpen, searchResults]),
+    _.useEffect(() => {
+      if (!jumpTarget) return;
+      const frame = requestAnimationFrame(() => {
+        const rows = document.querySelectorAll(`.content [data-setting-title]`);
+        let target = null;
+        let sameTitle = null;
+        rows.forEach((row) => {
+          if (row.getAttribute(`data-setting-title`) !== jumpTarget.title) return;
+          if (
+            row.getAttribute(`data-setting-description`) ===
+            (jumpTarget.description || ``)
+          )
+            target = row;
+          if (!sameTitle) sameTitle = row;
+        });
+        target = target || sameTitle;
+        if (target) {
+          target.scrollIntoView({ block: `center` });
+          target.classList.remove(`search-hit`);
+          void target.offsetWidth;
+          target.classList.add(`search-hit`);
+          window.setTimeout(() => target.classList.remove(`search-hit`), 1600);
+        }
+        setJumpTarget(null);
+      });
+      return () => cancelAnimationFrame(frame);
+    }, [jumpTarget, t]),
+    _.useLayoutEffect(() => {
+      let e = l.current?.querySelector(`.nav-item.selected`);
+      d((t) =>
+        e
+          ? {
+              y: e.offsetTop + e.offsetHeight / 2,
+              visible: !0,
+              animate: t.visible,
+            }
+          : { ...t, visible: !1 },
+      );
+    }, [c.id, s]),
     _.useEffect(() => {
       let e = b2.get(`open`);
       if (e === null) return;
@@ -31534,6 +31703,67 @@ function S2(e) {
       }, 300);
       return () => clearTimeout(t);
     }, []));
+
+  const activateSearchResult = (entry) => {
+    if (!entry) return;
+    setSearchDismissed(!0);
+    setActiveResult(-1);
+    n(entry.pageId);
+    setJumpTarget(entry);
+  };
+  const clearSearch = (event) => {
+    event.preventDefault();
+    i(``);
+    setActiveResult(-1);
+    setSearchDismissed(!1);
+    const input = searchWrapRef.current?.querySelector(`input`);
+    if (input) input.focus();
+  };
+  const handleSearchKeyDown = (event) => {
+    if (event.key === `Escape`) {
+      if (searchOpen) {
+        event.preventDefault();
+        setSearchDismissed(!0);
+        return;
+      }
+      if (r) {
+        event.preventDefault();
+        i(``);
+        setActiveResult(-1);
+        return;
+      }
+      event.preventDefault();
+      event.currentTarget.querySelector(`input`)?.blur();
+      return;
+    }
+    if (event.key === `ArrowDown` || event.key === `ArrowUp`) {
+      if (!query) return;
+      event.preventDefault();
+      if (!searchOpen) setSearchDismissed(!1);
+      if (!searchResults.length) return;
+      const count = searchResults.length;
+      setActiveResult((prev) =>
+        event.key === `ArrowDown`
+          ? prev < 0
+            ? 0
+            : (prev + 1) % count
+          : prev <= 0
+            ? count - 1
+            : prev - 1,
+      );
+      return;
+    }
+    if (event.key === `Enter` && query) {
+      event.preventDefault();
+      if (!searchResults.length) return;
+      const index =
+        activeResult >= 0 && activeResult < searchResults.length
+          ? activeResult
+          : 0;
+      activateSearchResult(searchResults[index]);
+    }
+  };
+
   let f = c.component;
   return R.jsxs(V, {
     className: `stage`,
@@ -31563,6 +31793,23 @@ function S2(e) {
         className: b2.get(`sb`) ? `window debug-sb` : `window`,
         style: b2.get(`full`) ? { height: `auto` } : void 0,
         children: [
+          !searchIndexReady &&
+            R.jsx(`div`, {
+              ref: searchIndexHostRef,
+              className: `search-index-source`,
+              "aria-hidden": `true`,
+              children: v2.map((page) => {
+                let Page = page.component;
+                return R.jsx(
+                  `div`,
+                  {
+                    "data-index-page": page.id,
+                    children: R.jsx(Page, {}),
+                  },
+                  page.id,
+                );
+              }),
+            }),
           R.jsx(x2, { platform: `windows` }),
           R.jsxs(`div`, {
             className: `body`,
@@ -31584,20 +31831,103 @@ function S2(e) {
                       }),
                     ],
                   }),
-                  R.jsx(`div`, {
-                    className: `sidebar-search`,
-                    children: R.jsx(rc, {
-                      name: `search`,
-                      size: `small`,
-                      startSlot: R.jsx(_m, {
-                        size: 13,
-                        strokeWidth: 1.5,
-                        className: `search-glyph`,
+                  R.jsxs(`div`, {
+                    className: `sidebar-search${searchFocused && r ? ` has-clear` : ``}`,
+                    ref: searchWrapRef,
+                    onKeyDown: handleSearchKeyDown,
+                    children: [
+                      R.jsx(rc, {
+                        name: `search`,
+                        size: `small`,
+                        startSlot: R.jsx(_m, {
+                          size: 13,
+                          strokeWidth: 1.5,
+                          className: `search-glyph`,
+                        }),
+                        placeholder: `搜索设置`,
+                        value: r,
+                        onChange: ({ value: e }) => {
+                          i(e);
+                          setSearchDismissed(!1);
+                          setActiveResult(-1);
+                        },
+                        inputAttributes: {
+                          onFocus: () => {
+                            setSearchFocused(!0);
+                            if (r.trim()) setSearchDismissed(!1);
+                          },
+                          onBlur: () => setSearchFocused(!1),
+                        },
                       }),
-                      placeholder: `搜索设置`,
-                      value: r,
-                      onChange: ({ value: e }) => i(e),
-                    }),
+                      searchFocused && r
+                        ? R.jsx(`button`, {
+                            type: `button`,
+                            className: `search-clear`,
+                            "aria-label": `清除搜索`,
+                            tabIndex: -1,
+                            onMouseDown: (e) => e.preventDefault(),
+                            onClick: clearSearch,
+                            children: R.jsx(`svg`, {
+                              width: 10,
+                              height: 10,
+                              viewBox: `0 0 10 10`,
+                              fill: `none`,
+                              "aria-hidden": `true`,
+                              children: R.jsx(`path`, {
+                                d: `M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5`,
+                                stroke: `currentColor`,
+                                strokeWidth: 1.3,
+                                strokeLinecap: `round`,
+                              }),
+                            }),
+                          })
+                        : null,
+                      searchOpen
+                        ? R.jsx(`div`, {
+                            className: `search-popup`,
+                            children: R.jsx(`div`, {
+                              className: `search-list`,
+                              ref: searchListRef,
+                              children: searchResults.length
+                                ? searchResults.map((entry, idx) => {
+                                    const Icon = searchPageIcons.get(
+                                      entry.pageId,
+                                    );
+                                    return R.jsxs(
+                                      `button`,
+                                      {
+                                        type: `button`,
+                                        className: `search-item${idx === activeResult ? ` active` : ``}`,
+                                        onMouseDown: (e) => e.preventDefault(),
+                                        onClick: () =>
+                                          activateSearchResult(entry),
+                                        children: [
+                                          R.jsx(`span`, {
+                                            className: `search-item-icon`,
+                                            children: Icon
+                                              ? R.jsx(Icon, {
+                                                  size: 16,
+                                                  strokeWidth: 1.75,
+                                                })
+                                              : null,
+                                          }),
+                                          R.jsx(`span`, {
+                                            className: `search-item-title`,
+                                            children: entry.title,
+                                          }),
+                                        ],
+                                      },
+                                      idx,
+                                    );
+                                  })
+                                : R.jsx(`div`, {
+                                    className: `search-empty`,
+                                    children: `找不到相关设置`,
+                                  }),
+                            }),
+                          })
+                        : null,
+                    ],
                   }),
                   R.jsx(eo, {
                     className: `scroll`,

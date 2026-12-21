@@ -99,7 +99,7 @@
   font-family: var(--rs-font-family-body);
   font-size: 13.2px; /* 12px × 110% */
   line-height: 1.5;
-  white-space: normal;
+  white-space: pre-line;
   word-break: break-all;
   pointer-events: none;
   opacity: 0;
@@ -157,3 +157,179 @@
    Reshaped 的滚动区只在外层限高时裁掉内容，里面真正滚动的那层也要限到同样高度。 */
 [role="listbox"] { --menu-max-height: 172px; max-height: var(--menu-max-height); }
 [role="listbox"] [class*="_scrollable_"] { max-height: var(--menu-max-height); }
+/* ===== 设置搜索：结果浮层与跳转高亮（对齐原生 native_settings_window.cpp 的 SearchPopup） ===== */
+.sidebar-search {
+  position: relative;
+  z-index: 30;
+}
+.sidebar-search.has-clear input {
+  padding-inline-end: 26px !important;
+}
+.search-index-source {
+  display: none;
+}
+.search-clear {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--rs-color-foreground-neutral-faded);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+.search-clear:hover {
+  background: var(--rs-color-background-neutral-faded);
+}
+.search-clear:active {
+  background: var(--rs-color-background-neutral);
+}
+.search-popup {
+  position: absolute;
+  left: 8px;
+  top: calc(100% - 4px);
+  z-index: 40;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  padding: 4px;
+  border: 1px solid var(--rs-color-border-neutral-faded);
+  border-radius: 6px;
+  background: var(--rs-color-background-elevation-overlay);
+  box-shadow: var(--rs-shadow-overlay);
+  transform-origin: top left;
+  animation: search-popup-in 140ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+@keyframes search-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.search-list {
+  position: relative;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rs-color-foreground-neutral-faded) transparent;
+}
+.search-list::-webkit-scrollbar {
+  width: 4px;
+}
+.search-list::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: var(--rs-color-foreground-neutral-faded);
+}
+.search-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.search-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 30px;
+  margin: 1px 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.search-item:hover,
+.search-item.active {
+  background: var(--rs-color-background-neutral-faded);
+}
+.search-item:active {
+  background: var(--rs-color-background-neutral);
+}
+.search-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 1.5px;
+  background: var(--rs-color-background-primary);
+  transform: translateY(-50%);
+}
+.search-item:focus-visible {
+  outline: 1px solid var(--rs-color-border-primary);
+  outline-offset: -1px;
+}
+.search-item-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  opacity: 0.9;
+}
+.search-item-title {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--rs-font-size-body-2);
+  line-height: var(--rs-line-height-body-2);
+  color: var(--rs-color-foreground-neutral);
+}
+.search-empty {
+  margin: 6px 8px;
+  font-size: var(--rs-font-size-caption-1);
+  line-height: var(--rs-line-height-caption-1);
+  color: var(--rs-color-foreground-neutral-faded);
+}
+/* 跳转后设置行的强调色脉冲，与原生 SearchHighlight 对齐 */
+.content [data-setting-title] {
+  position: relative;
+}
+.content [data-setting-title].search-hit::after {
+  content: "";
+  position: absolute;
+  inset: -4px -12px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--rs-color-border-primary) 60%, transparent);
+  background: color-mix(in srgb, var(--rs-color-background-primary) 12%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  animation: search-hit-pulse 700ms ease-in-out 2;
+}
+@keyframes search-hit-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-popup {
+    animation: none;
+  }
+  .content [data-setting-title].search-hit::after {
+    animation: none;
+    opacity: 1;
+  }
+}
