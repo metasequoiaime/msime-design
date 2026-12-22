@@ -750,7 +750,7 @@
       /* ---------- 面板通用 ---------- */
       .panels-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 520px minmax(0, 1fr);
         gap: 22px;
         align-items: stretch;
       }
@@ -763,8 +763,17 @@
       .panels-grid > .component > .stage {
         flex: 1;
       }
+      .panels-grid.emoji-row > .component > .stage {
+        align-items: flex-start;
+      }
       .panels-grid .component {
         padding: 20px 20px 22px;
+      }
+      #symbols {
+        padding: 20px 11px 22px;
+      }
+      #symbols .symbol-stage {
+        padding: 22px 8px 24px;
       }
 
       /* ---------- 表情与符号面板 ---------- */
@@ -1202,6 +1211,242 @@
       .em-clip-del svg {
         width: 12px;
         height: 12px;
+      }
+      .symbol-frame {
+        width: 760px;
+        max-width: 100%;
+      }
+      .symbol-design {
+        width: 100%;
+      }
+      .sym-layout {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .sym-sidebar {
+        width: 154px;
+        flex: none;
+        box-sizing: border-box;
+        border-right: 1px solid var(--surface-border);
+        background: var(--surface-2);
+        padding: 6px 6px 8px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .sym-sidebar-title {
+        height: 22px;
+        padding: 0 6px;
+        display: flex;
+        align-items: center;
+        flex: none;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .sym-cat-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) transparent;
+      }
+      .sym-cat-list::-webkit-scrollbar,
+      .sym-grid-wrap::-webkit-scrollbar {
+        width: 5px;
+      }
+      .sym-cat-list::-webkit-scrollbar-thumb,
+      .sym-grid-wrap::-webkit-scrollbar-thumb {
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--muted) 60%, transparent);
+      }
+      .sym-cat {
+        height: 26px;
+        padding: 0 6px;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        color: var(--ink-2);
+        font-size: 11px;
+        text-align: left;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .sym-cat:hover {
+        background: var(--control-hover);
+        color: var(--ink);
+      }
+      .sym-cat.selected {
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+      .sym-cat-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex: none;
+        background: var(--muted);
+      }
+      .sym-cat-name {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sym-cat-count {
+        font-size: 9.5px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        flex: none;
+      }
+      .sym-cat.selected .sym-cat-count {
+        color: var(--accent-ink);
+        opacity: 0.85;
+      }
+      .sym-main {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .sym-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px 10px;
+        flex: none;
+      }
+      .sym-toolbar .em-search {
+        flex: 1;
+        min-width: 0;
+        height: 32px;
+      }
+      .sym-mode {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        height: 32px;
+        box-sizing: border-box;
+        border-radius: 7px;
+        border: 1px solid var(--surface-border);
+        background: var(--surface-2);
+        flex: none;
+      }
+      .sym-mode-btn {
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+        white-space: nowrap;
+        transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+      }
+      .sym-mode-btn:hover {
+        color: var(--ink);
+      }
+      .sym-mode-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+        box-shadow: inset 0 0 0 1px var(--accent-border);
+      }
+      .sym-grid-wrap {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 12px 10px;
+      }
+      .sym-grid {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .sym-card {
+        position: relative;
+        height: 70px;
+        border-radius: 8px;
+        border: 1px solid var(--surface-border);
+        background: var(--surface-2);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: background 0.1s ease, border-color 0.1s ease, transform 0.1s ease;
+      }
+      .sym-card:hover {
+        background: var(--control-hover);
+        border-color: var(--control-border);
+      }
+      .sym-card:active {
+        transform: scale(0.97);
+      }
+      .sym-card.selected,
+      .sym-card.picked {
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        box-shadow: inset 0 0 0 1px var(--accent-border);
+        color: var(--accent-ink);
+      }
+      .sym-card.picked::after {
+        content: "✓";
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-family: var(--font-ui);
+        font-size: 8px;
+        font-weight: 700;
+        line-height: 12px;
+        text-align: center;
+      }
+      .sym-glyph {
+        font-size: 23px;
+        line-height: 1;
+        font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+      }
+      .sym-meta {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+      .sym-card:hover .sym-meta,
+      .sym-card.selected .sym-meta,
+      .sym-card.picked .sym-meta {
+        color: currentColor;
+        opacity: 0.72;
+      }
+      .sym-meta svg {
+        width: 9px;
+        height: 9px;
+        flex: none;
+        opacity: 0.65;
+      }
+      .sym-empty {
+        padding: 64px 12px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
       }
       .em-toast {
         position: absolute;
@@ -1754,6 +1999,9 @@
         .detail-grid {
           grid-template-columns: minmax(0, 440px);
         }
+        .symbol-frame {
+          width: 100%;
+        }
         .quick-row {
           grid-template-columns: minmax(0, 1fr);
         }
@@ -2120,67 +2368,39 @@
         <section class="component" id="symbols">
           <div class="component-head">
             <div class="grow">
-              <h2>符号面板 <span class="size-pill">440 × 500</span></h2>
-              <p>从表情面板中独立出的符号面板：紧凑搜索框、常用 / 箭头 / 数学 / 标点 / 货币 / 序号 / 形状 / 更多分页，8 列符号网格，支持分类切换、搜索过滤与点击复制。</p>
+              <h2>符号面板 <span class="size-pill">760 × 500</span></h2>
+              <p>宽版符号选择面板：左侧分类侧边栏（全部 / 星星 / 爱心 / 闪光 / 数学 / 箭头等 15 类，带数量与色点），右侧搜索框、单击复制 / 多选组合切换与 8 列符号卡片网格；卡片显示符号与 Unicode 码位，支持点击复制与多选组合。</p>
             </div>
           </div>
-          <div class="stage emoji-stage">
-            <div class="emoji-frame">
-              <div class="emoji-design" id="symbolPanel" role="region" aria-label="符号面板">
+          <div class="stage emoji-stage symbol-stage">
+            <div class="emoji-frame symbol-frame">
+              <div class="emoji-design symbol-design" id="symbolPanel" role="region" aria-label="符号面板">
                 <div class="em-header">
                   <span class="em-title">符号</span>
                   <button type="button" class="em-close" aria-label="关闭">
                     <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M2.6 2.6 11.4 11.4M11.4 2.6 2.6 11.4"/></svg>
                   </button>
                 </div>
-                <div class="em-search-row">
-                    <label class="em-search">
-                      <svg viewBox="0 0 2048 2048" fill="currentColor" aria-hidden="true"><path d="M1920 1856Q1920 1882 1901 1901Q1882 1920 1856 1920Q1830 1920 1811 1901L1282 1372Q1188 1451 1071.5 1493.5Q955 1536 832 1536Q735 1536 645 1511Q555 1486 477 1440Q399 1394 334.5 1329.5Q270 1265 224 1187Q178 1109 153 1019Q128 929 128 832Q128 735 153 645Q178 555 224 477Q270 399 334.5 334.5Q399 270 477 224Q555 178 645 153Q735 128 832 128Q929 128 1019 153Q1109 178 1187 224Q1265 270 1329.5 334.5Q1394 399 1440 477Q1486 555 1511 645Q1536 735 1536 832Q1536 955 1493.5 1071.5Q1451 1188 1372 1282L1901 1811Q1920 1830 1920 1856ZM1408 832Q1408 753 1387.5 679.5Q1367 606 1329.5 542Q1292 478 1239 425Q1186 372 1122 334.5Q1058 297 984.5 276.5Q911 256 832 256Q713 256 608 301.5Q503 347 425 425Q347 503 301.5 608Q256 713 256 832Q256 952 301 1057Q346 1162 424 1240Q502 1318 607 1363Q712 1408 832 1408Q951 1408 1056 1362.5Q1161 1317 1239 1239Q1317 1161 1362.5 1056Q1408 951 1408 832Z"/></svg>
-                      <input type="text" placeholder="搜索符号" autocomplete="off" />
-                    </label>
-                  </div>
-                <div class="em-tabs sym-tabs" role="tablist" aria-label="符号分类">
-                    <button type="button" class="em-tab selected" data-tab="common" title="常用符号">常用</button>
-                    <button type="button" class="em-tab" data-tab="arrows" title="箭头符号">箭头</button>
-                    <button type="button" class="em-tab" data-tab="math" title="数学符号">数学</button>
-                    <button type="button" class="em-tab" data-tab="punct" title="标点符号">标点</button>
-                    <button type="button" class="em-tab" data-tab="currency" title="货币符号">货币</button>
-                    <button type="button" class="em-tab" data-tab="numbers" title="序号符号">序号</button>
-                    <button type="button" class="em-tab" data-tab="shapes" title="形状符号">形状</button>
-                    <button type="button" class="em-tab" data-tab="more" title="更多符号">更多</button>
-                </div>
-                <div class="em-content">
-                  <div class="em-pane active" data-pane="common">
-                    <div class="em-section-title"><span>常用符号</span></div>
-                    <div class="em-symbol-grid" data-group="common"></div>
-                  </div>
-                  <div class="em-pane" data-pane="arrows">
-                    <div class="em-section-title"><span>箭头与线条</span></div>
-                    <div class="em-symbol-grid" data-group="arrows"></div>
-                  </div>
-                  <div class="em-pane" data-pane="math">
-                    <div class="em-section-title"><span>数学符号</span></div>
-                    <div class="em-symbol-grid" data-group="math"></div>
-                  </div>
-                  <div class="em-pane" data-pane="punct">
-                    <div class="em-section-title"><span>标点符号</span></div>
-                    <div class="em-symbol-grid" data-group="punct"></div>
-                  </div>
-                  <div class="em-pane" data-pane="currency">
-                    <div class="em-section-title"><span>货币与单位</span></div>
-                    <div class="em-symbol-grid" data-group="currency"></div>
-                  </div>
-                  <div class="em-pane" data-pane="numbers">
-                    <div class="em-section-title"><span>序号与数字</span></div>
-                    <div class="em-symbol-grid" data-group="numbers"></div>
-                  </div>
-                  <div class="em-pane" data-pane="shapes">
-                    <div class="em-section-title"><span>形状与装饰</span></div>
-                    <div class="em-symbol-grid" data-group="shapes"></div>
-                  </div>
-                  <div class="em-pane" data-pane="more">
-                    <div class="em-section-title"><span>字母与其他</span></div>
-                    <div class="em-symbol-grid" data-group="more"></div>
+                <div class="sym-layout">
+                  <aside class="sym-sidebar" aria-label="符号分类">
+                    <div class="sym-sidebar-title">分类</div>
+                    <div class="sym-cat-list" id="symCatList" role="tablist" aria-label="符号分类"></div>
+                  </aside>
+                  <div class="sym-main">
+                    <div class="sym-toolbar">
+                      <label class="em-search sym-search">
+                        <svg viewBox="0 0 2048 2048" fill="currentColor" aria-hidden="true"><path d="M1920 1856Q1920 1882 1901 1901Q1882 1920 1856 1920Q1830 1920 1811 1901L1282 1372Q1188 1451 1071.5 1493.5Q955 1536 832 1536Q735 1536 645 1511Q555 1486 477 1440Q399 1394 334.5 1329.5Q270 1265 224 1187Q178 1109 153 1019Q128 929 128 832Q128 735 153 645Q178 555 224 477Q270 399 334.5 334.5Q399 270 477 224Q555 178 645 153Q735 128 832 128Q929 128 1019 153Q1109 178 1187 224Q1265 270 1329.5 334.5Q1394 399 1440 477Q1486 555 1511 645Q1536 735 1536 832Q1536 955 1493.5 1071.5Q1451 1188 1372 1282L1901 1811Q1920 1830 1920 1856ZM1408 832Q1408 753 1387.5 679.5Q1367 606 1329.5 542Q1292 478 1239 425Q1186 372 1122 334.5Q1058 297 984.5 276.5Q911 256 832 256Q713 256 608 301.5Q503 347 425 425Q347 503 301.5 608Q256 713 256 832Q256 952 301 1057Q346 1162 424 1240Q502 1318 607 1363Q712 1408 832 1408Q951 1408 1056 1362.5Q1161 1317 1239 1239Q1317 1161 1362.5 1056Q1408 951 1408 832Z"/></svg>
+                        <input type="text" placeholder="搜索符号（例如 星星、爱心、箭头、U+2605）" autocomplete="off" />
+                      </label>
+                      <div class="sym-mode" role="group" aria-label="复制模式">
+                        <button type="button" class="sym-mode-btn active" data-mode="single">单击复制</button>
+                        <button type="button" class="sym-mode-btn" data-mode="multi">多选组合</button>
+                      </div>
+                    </div>
+                    <div class="sym-grid-wrap">
+                      <div class="sym-grid" id="symGrid" role="listbox" aria-label="符号列表"></div>
+                      <div class="sym-empty" id="symEmpty" hidden>没有找到匹配的符号</div>
+                    </div>
                   </div>
                 </div>
                 <div class="em-toast" role="status" aria-live="polite"></div>
@@ -2697,86 +2917,587 @@
             ["(づ｡◕‿‿◕｡)づ", "抱抱"], ["(｡•̀ᴗ-)✧", "比心"], ["(ノಠ益ಠ)ノ", "生气"], ["(•̀ᴗ•́)و", "奋斗"]
           ]
         };
-        const symbolGroups = {
-          common: [
-            ["→", "箭头 右"], ["←", "箭头 左"], ["↑", "箭头 上"], ["↓", "箭头 下"],
-            ["↔", "箭头 左右"], ["★", "星 实心"], ["☆", "星 空心"], ["♥", "心 实心"],
-            ["♡", "心 空心"], ["※", "米 注"], ["§", "段落"], ["℃", "温度 摄氏"],
-            ["℉", "温度 华氏"], ["¥", "人民币"], ["€", "欧元"], ["£", "英镑"],
-            ["×", "乘"], ["÷", "除"], ["±", "正负"], ["≈", "约等于"],
-            ["≠", "不等于"], ["≤", "小于等于"], ["≥", "大于等于"], ["∞", "无穷"],
-            ["∴", "所以"], ["∵", "因为"], ["∈", "属于"], ["∉", "不属于"],
-            ["√", "根号"], ["∑", "求和"], ["‰", "千分号"], ["№", "编号"]
+        const symCategories = [
+          {
+                    "id": "all",
+                    "name": "全部",
+                    "count": 442,
+                    "color": "#e6b450"
+          },
+          {
+                    "id": "star",
+                    "name": "星星",
+                    "count": 46,
+                    "color": "#f6c453"
+          },
+          {
+                    "id": "heart",
+                    "name": "爱心",
+                    "count": 29,
+                    "color": "#e8639a"
+          },
+          {
+                    "id": "sparkle",
+                    "name": "闪光",
+                    "count": 56,
+                    "color": "#9b7cf6"
+          },
+          {
+                    "id": "aesthetic",
+                    "name": "唯美",
+                    "count": 88,
+                    "color": "#f48fb1"
+          },
+          {
+                    "id": "arrow",
+                    "name": "箭头",
+                    "count": 54,
+                    "color": "#6f8cff"
+          },
+          {
+                    "id": "check",
+                    "name": "勾选符号",
+                    "count": 31,
+                    "color": "#4fca8b"
+          },
+          {
+                    "id": "math",
+                    "name": "数学",
+                    "count": 92,
+                    "color": "#4dd0c4"
+          },
+          {
+                    "id": "currency",
+                    "name": "货币",
+                    "count": 28,
+                    "color": "#4fc98a"
+          },
+          {
+                    "id": "punct",
+                    "name": "标点与项目符号",
+                    "count": 47,
+                    "color": "#8e9bb3"
+          },
+          {
+                    "id": "brackets",
+                    "name": "括号与边框",
+                    "count": 34,
+                    "color": "#7b8cff"
+          },
+          {
+                    "id": "lines",
+                    "name": "线条与分隔线",
+                    "count": 30,
+                    "color": "#6f8cff"
+          },
+          {
+                    "id": "music",
+                    "name": "音乐与音频",
+                    "count": 15,
+                    "color": "#ef7a5a"
+          },
+          {
+                    "id": "nature",
+                    "name": "日月与自然",
+                    "count": 24,
+                    "color": "#f3c14b"
+          },
+          {
+                    "id": "games",
+                    "name": "象棋、扑克与骰子",
+                    "count": 25,
+                    "color": "#e06c75"
+          }
+];
+        const symData = {
+          "star": [
+                    "★",
+                    "☆",
+                    "✦",
+                    "✧",
+                    "✩",
+                    "✪",
+                    "✫",
+                    "✬",
+                    "✭",
+                    "✮",
+                    "✯",
+                    "✰",
+                    "✴",
+                    "✵",
+                    "✶",
+                    "✷",
+                    "✸",
+                    "✹",
+                    "✺",
+                    "✻",
+                    "✼",
+                    "✽",
+                    "✾",
+                    "✿",
+                    "❀",
+                    "❁",
+                    "❂",
+                    "❃",
+                    "❈",
+                    "❉",
+                    "❊",
+                    "❋",
+                    "⋆",
+                    "⭑",
+                    "⭒",
+                    "⭔",
+                    "◉",
+                    "◎",
+                    "●",
+                    "○"
           ],
-          arrows: [
-            ["↖", "箭头 左上"], ["↗", "箭头 右上"], ["↘", "箭头 右下"], ["↙", "箭头 左下"],
-            ["↕", "箭头 上下"], ["↚", "箭头 禁止左"], ["↛", "箭头 禁止右"], ["↞", "箭头 双左"],
-            ["↠", "箭头 双右"], ["↤", "箭头 左杠"], ["↦", "箭头 右杠"], ["↩", "箭头 回车 左"],
-            ["↪", "箭头 回车 右"], ["↯", "箭头 闪电"], ["↰", "箭头 上转左"], ["↱", "箭头 上转右"],
-            ["↲", "箭头 下转左"], ["↳", "箭头 下转右"], ["↴", "箭头 右转下"], ["↵", "箭头 回车"],
-            ["↶", "箭头 撤销"], ["↷", "箭头 重做"], ["⇄", "箭头 交换"], ["⇅", "箭头 上下交换"],
-            ["⇆", "箭头 左右交换"], ["⇧", "箭头 Shift"], ["⇩", "箭头 下空心"], ["⇦", "箭头 左空心"],
-            ["⇨", "箭头 右空心"], ["➜", "箭头 圆头"], ["➤", "箭头 三角"], ["➔", "箭头 粗"]
+          "heart": [
+                    "♥",
+                    "♡",
+                    "❤",
+                    "❥",
+                    "❦",
+                    "❧",
+                    "☙",
+                    "ღ",
+                    "ෆ",
+                    "♱",
+                    "♰",
+                    "♁",
+                    "☥",
+                    "☨",
+                    "☩",
+                    "☫",
+                    "☬",
+                    "☭",
+                    "☮",
+                    "☯",
+                    "☰",
+                    "☱",
+                    "☲",
+                    "☳",
+                    "☴",
+                    "☵",
+                    "☶",
+                    "☷",
+                    "♺",
+                    "♻"
           ],
-          math: [
-            ["+", "加 正"], ["−", "减 负"], ["×", "乘"], ["÷", "除"],
-            ["=", "等于"], ["≠", "不等于"], ["≈", "约等于"], ["±", "正负"],
-            ["∓", "负正"], ["<", "小于"], [">", "大于"], ["≤", "小于等于"],
-            ["≥", "大于等于"], ["∞", "无穷"], ["∑", "求和"], ["∏", "求积"],
-            ["∫", "积分"], ["∂", "偏导"], ["√", "根号"], ["∛", "立方根"],
-            ["∜", "四次根"], ["∝", "正比"], ["∴", "所以"], ["∵", "因为"],
-            ["∈", "属于"], ["∉", "不属于"], ["∩", "交集"], ["∪", "并集"],
-            ["⊂", "子集"], ["⊃", "超集"], ["⊆", "包含于"], ["⊇", "包含"]
+          "sparkle": [
+                    "✨",
+                    "❇",
+                    "❈",
+                    "❉",
+                    "❊",
+                    "❋",
+                    "✺",
+                    "✹",
+                    "✸",
+                    "✷",
+                    "✶",
+                    "✵",
+                    "✴",
+                    "✳",
+                    "✲",
+                    "✱",
+                    "✰",
+                    "✯",
+                    "✮",
+                    "✭",
+                    "✬",
+                    "✫",
+                    "✪",
+                    "✩",
+                    "✧",
+                    "✦",
+                    "⋆",
+                    "✢",
+                    "✣",
+                    "✤",
+                    "✥",
+                    "✻",
+                    "✼",
+                    "✽",
+                    "✾",
+                    "✿",
+                    "❀",
+                    "❁",
+                    "❂"
           ],
-          punct: [
-            ["，", "逗号 中文"], ["。", "句号 中文"], ["、", "顿号"], ["；", "分号"],
-            ["：", "冒号"], ["？", "问号"], ["！", "感叹号"], ["“", "引号 左"],
-            ["”", "引号 右"], ["‘", "单引号 左"], ["’", "单引号 右"], ["（", "括号 左"],
-            ["）", "括号 右"], ["【", "方括号 左"], ["】", "方括号 右"], ["《", "书名号 左"],
-            ["》", "书名号 右"], ["「", "直角引号 左"], ["」", "直角引号 右"], ["『", "双直角引号 左"],
-            ["』", "双直角引号 右"], ["…", "省略号"], ["—", "破折号"], ["·", "间隔号"],
-            ["‥", "双点省略"], ["※", "米 注"], ["‼", "双感叹号"], ["⁇", "双问号"]
+          "aesthetic": [
+                    "❀",
+                    "✿",
+                    "❁",
+                    "❃",
+                    "❋",
+                    "✽",
+                    "✾",
+                    "✤",
+                    "❖",
+                    "◈",
+                    "❥",
+                    "ღ",
+                    "ෆ",
+                    "♱",
+                    "♰",
+                    "෴",
+                    "✧",
+                    "⊹",
+                    "˚",
+                    "✩",
+                    "✪",
+                    "✫",
+                    "✬",
+                    "✭",
+                    "✮",
+                    "✯",
+                    "✦",
+                    "❉",
+                    "❊",
+                    "✺",
+                    "✢",
+                    "✣",
+                    "✥"
           ],
-          currency: [
-            ["$", "美元 货币"], ["¢", "美分 货币"], ["£", "英镑 货币"], ["¥", "人民币 日元"],
-            ["€", "欧元 货币"], ["₩", "韩元 货币"], ["₽", "卢布 货币"], ["₹", "卢比 货币"],
-            ["₿", "比特币 货币"], ["¤", "通用货币"], ["₱", "比索 货币"], ["₦", "奈拉 货币"],
-            ["₪", "谢克尔 货币"], ["₫", "越南盾 货币"], ["₭", "基普 货币"], ["₴", "格里夫纳 货币"],
-            ["©", "版权"], ["®", "注册商标"], ["™", "商标"], ["℡", "电话"],
-            ["℃", "摄氏度 温度"], ["℉", "华氏度 温度"], ["°", "度 温度"], ["′", "分 角分"],
-            ["″", "秒 角秒"], ["‰", "千分号"], ["‱", "万分号"], ["§", "章节"]
+          "arrow": [
+                    "→",
+                    "←",
+                    "↑",
+                    "↓",
+                    "↔",
+                    "↕",
+                    "↖",
+                    "↗",
+                    "↘",
+                    "↙",
+                    "↚",
+                    "↛",
+                    "↞",
+                    "↠",
+                    "↤",
+                    "↦",
+                    "↩",
+                    "↪",
+                    "↯",
+                    "↰",
+                    "↱",
+                    "↲",
+                    "↳",
+                    "↴",
+                    "↵",
+                    "↶",
+                    "↷",
+                    "⇄",
+                    "⇅",
+                    "⇆",
+                    "⇧",
+                    "⇩",
+                    "⇦",
+                    "⇨",
+                    "➜",
+                    "➤",
+                    "➔",
+                    "⇒",
+                    "⇐",
+                    "⇔"
           ],
-          numbers: [
-            ["①", "序号 1"], ["②", "序号 2"], ["③", "序号 3"], ["④", "序号 4"],
-            ["⑤", "序号 5"], ["⑥", "序号 6"], ["⑦", "序号 7"], ["⑧", "序号 8"],
-            ["⑨", "序号 9"], ["⑩", "序号 10"], ["Ⅰ", "罗马数字 1"], ["Ⅱ", "罗马数字 2"],
-            ["Ⅲ", "罗马数字 3"], ["Ⅳ", "罗马数字 4"], ["Ⅴ", "罗马数字 5"], ["Ⅵ", "罗马数字 6"],
-            ["Ⅶ", "罗马数字 7"], ["Ⅷ", "罗马数字 8"], ["Ⅸ", "罗马数字 9"], ["Ⅹ", "罗马数字 10"],
-            ["Ⅺ", "罗马数字 11"], ["Ⅻ", "罗马数字 12"], ["ⅰ", "小写罗马 1"], ["ⅱ", "小写罗马 2"],
-            ["ⅲ", "小写罗马 3"], ["ⅳ", "小写罗马 4"], ["ⅴ", "小写罗马 5"], ["ⅵ", "小写罗马 6"],
-            ["ⅶ", "小写罗马 7"], ["ⅷ", "小写罗马 8"], ["ⅸ", "小写罗马 9"], ["ⅹ", "小写罗马 10"]
+          "check": [
+                    "✓",
+                    "✔",
+                    "✗",
+                    "✘",
+                    "☑",
+                    "☒",
+                    "☐",
+                    "⚑",
+                    "⚐",
+                    "✕",
+                    "✖",
+                    "⨯",
+                    "⊗",
+                    "⊙",
+                    "⊘",
+                    "⍻",
+                    "✎",
+                    "✏",
+                    "✐",
+                    "✑",
+                    "✒"
           ],
-          shapes: [
-            ["★", "星 实心"], ["☆", "星 空心"], ["✦", "星 四角"], ["✧", "星 四角空心"],
-            ["✨", "闪光 星星"], ["✩", "星 空心"], ["✪", "星 圆"], ["✫", "星 方"],
-            ["✬", "星 圆角"], ["✭", "星 外框"], ["✮", "星 粗"], ["✯", "星 风车"],
-            ["✰", "星 光"], ["❖", "菱形 装饰"], ["◈", "菱形 双"], ["◉", "圆 双"],
-            ["○", "圆 空心"], ["●", "圆 实心"], ["◎", "圆 靶心"], ["◐", "圆 半"],
-            ["◑", "圆 半右"], ["◒", "圆 下半"], ["◓", "圆 上半"], ["▲", "三角 上"],
-            ["△", "三角 上空心"], ["▶", "三角 右"], ["▷", "三角 右空心"], ["▼", "三角 下"],
-            ["▽", "三角 下空心"], ["◀", "三角 左"], ["◁", "三角 左空心"], ["■", "方块 实心"]
+          "math": [
+                    "⋆",
+                    "∗",
+                    "⋇",
+                    "∙",
+                    "∘",
+                    "∞",
+                    "⇒",
+                    "⇐",
+                    "⇔",
+                    "⟶",
+                    "⟵",
+                    "⟷",
+                    "↦",
+                    "×",
+                    "√",
+                    "∅",
+                    "⊗",
+                    "⊕",
+                    "⊖",
+                    "−",
+                    "±",
+                    "∓",
+                    "÷",
+                    "≠",
+                    "≈",
+                    "≡",
+                    "≤",
+                    "≥",
+                    "≪",
+                    "≫",
+                    "∝",
+                    "∑",
+                    "∏",
+                    "∫",
+                    "∬",
+                    "∮",
+                    "∂",
+                    "∇",
+                    "△",
+                    "∛",
+                    "∀",
+                    "∃",
+                    "∈",
+                    "∉",
+                    "∩",
+                    "∪",
+                    "⊂",
+                    "⊃"
           ],
-          more: [
-            ["α", "希腊 阿尔法"], ["β", "希腊 贝塔"], ["γ", "希腊 伽马"], ["δ", "希腊 德尔塔"],
-            ["ε", "希腊 艾普西龙"], ["ζ", "希腊 泽塔"], ["η", "希腊 伊塔"], ["θ", "希腊 西塔"],
-            ["ι", "希腊 约塔"], ["κ", "希腊 卡帕"], ["λ", "希腊 拉姆达"], ["μ", "希腊 缪"],
-            ["ν", "希腊 纽"], ["ξ", "希腊 克西"], ["ο", "希腊 奥密克戎"], ["π", "希腊 派"],
-            ["ρ", "希腊 柔"], ["σ", "希腊 西格玛"], ["τ", "希腊 陶"], ["υ", "希腊 宇普西龙"],
-            ["φ", "希腊 斐"], ["χ", "希腊 希"], ["ψ", "希腊 普西"], ["ω", "希腊 欧米伽"],
-            ["千", "中文 数字"], ["万", "中文 数字"], ["亿", "中文 数字"], ["兆", "中文 数字"],
-            ["零", "中文 数字"], ["壹", "中文 大写数字"], ["贰", "中文 大写数字"], ["叁", "中文 大写数字"]
+          "currency": [
+                    "$",
+                    "¢",
+                    "£",
+                    "¥",
+                    "€",
+                    "₩",
+                    "₽",
+                    "₹",
+                    "₿",
+                    "¤",
+                    "₱",
+                    "₦",
+                    "₪",
+                    "₫",
+                    "₭",
+                    "₴",
+                    "©",
+                    "®",
+                    "™",
+                    "℡",
+                    "℃",
+                    "℉",
+                    "°",
+                    "′",
+                    "″",
+                    "‰",
+                    "‱",
+                    "§"
+          ],
+          "punct": [
+                    "•",
+                    "·",
+                    "…",
+                    "—",
+                    "–",
+                    "§",
+                    "¶",
+                    "†",
+                    "‡",
+                    "※",
+                    "‼",
+                    "⁇",
+                    "⁈",
+                    "⁉",
+                    "‣",
+                    "⁃",
+                    "◦",
+                    "▪",
+                    "▫",
+                    "▸",
+                    "▹",
+                    "►",
+                    "▻",
+                    "◄",
+                    "◅",
+                    "◆",
+                    "◇",
+                    "◊",
+                    "◌",
+                    "◍",
+                    "◐",
+                    "◑",
+                    "◒",
+                    "◓"
+          ],
+          "brackets": [
+                    "（",
+                    "）",
+                    "[",
+                    "]",
+                    "{",
+                    "}",
+                    "【",
+                    "】",
+                    "《",
+                    "》",
+                    "「",
+                    "」",
+                    "『",
+                    "』",
+                    "〈",
+                    "〉",
+                    "⟦",
+                    "⟧",
+                    "⟨",
+                    "⟩",
+                    "⌈",
+                    "⌉",
+                    "⌊",
+                    "⌋",
+                    "﹙",
+                    "﹚",
+                    "﹝",
+                    "﹞",
+                    "⁅",
+                    "⁆"
+          ],
+          "lines": [
+                    "─",
+                    "━",
+                    "│",
+                    "┃",
+                    "┄",
+                    "┅",
+                    "┆",
+                    "┇",
+                    "┈",
+                    "┉",
+                    "┊",
+                    "┋",
+                    "┌",
+                    "┐",
+                    "└",
+                    "┘",
+                    "├",
+                    "┤",
+                    "┬",
+                    "┴",
+                    "┼",
+                    "═",
+                    "║",
+                    "╔",
+                    "╗",
+                    "╚",
+                    "╝",
+                    "╠",
+                    "╣",
+                    "╦",
+                    "╩",
+                    "╬"
+          ],
+          "music": [
+                    "♩",
+                    "♪",
+                    "♫",
+                    "♬",
+                    "♭",
+                    "♮",
+                    "♯",
+                    "𝄞",
+                    "𝄢",
+                    "𝄫",
+                    "𝄬",
+                    "𝄴",
+                    "🔔",
+                    "🔕",
+                    "🎼",
+                    "🎹",
+                    "🎷",
+                    "🎸",
+                    "🎺",
+                    "🎻",
+                    "🥁",
+                    "🎤",
+                    "🎧",
+                    "📻"
+          ],
+          "nature": [
+                    "☀",
+                    "☁",
+                    "☂",
+                    "☃",
+                    "☄",
+                    "☽",
+                    "☾",
+                    "☿",
+                    "♀",
+                    "♂",
+                    "♁",
+                    "♃",
+                    "♄",
+                    "♅",
+                    "♆",
+                    "♇",
+                    "☘",
+                    "✿",
+                    "❀",
+                    "❁",
+                    "❄",
+                    "❅",
+                    "❆",
+                    "☔",
+                    "⚡",
+                    "🌙",
+                    "⭐",
+                    "🌞",
+                    "🍀",
+                    "🌿"
+          ],
+          "games": [
+                    "♔",
+                    "♕",
+                    "♖",
+                    "♗",
+                    "♘",
+                    "♙",
+                    "♚",
+                    "♛",
+                    "♜",
+                    "♝",
+                    "♞",
+                    "♟",
+                    "♠",
+                    "♡",
+                    "♢",
+                    "♣",
+                    "♤",
+                    "♥",
+                    "♦",
+                    "♧",
+                    "⚀",
+                    "⚁",
+                    "⚂",
+                    "⚃",
+                    "⚄",
+                    "⚅",
+                    "🎲",
+                    "🎴",
+                    "🀄",
+                    "🃏"
           ]
-        };
+};
         function fillEmojiGroup(selector, data, cls) {
           const grid = document.querySelector(selector);
           if (!grid) return;
@@ -2788,16 +3509,13 @@
         fillEmojiGroup('#emojiPanel [data-group="recent"]', emojiData.slice(8, 24), "em-emoji-cell");
         fillEmojiGroup('#emojiPanel [data-group="kaomoji"]', kaomojiData, "em-kaomoji-cell");
         fillEmojiGroup('#emojiPanel [data-group="kaomojiAll"]', kaomojiData, "em-kaomoji-cell");
-        Object.entries(symbolGroups).forEach(([group, data]) => {
-          fillEmojiGroup(`#symbolPanel [data-group="${group}"]`, data, "em-symbol-cell");
-        });
         Object.entries(emojiCategoryData).forEach(([group, data]) => {
           fillEmojiGroup(`#emojiDetailPanel [data-group="cat-${group}"]`, data, "em-emoji-cell");
         });
         Object.entries(kaomojiDetailData).forEach(([group, data]) => {
           fillEmojiGroup(`#kaomojiDetailPanel [data-group="${group}"]`, data, "em-kaomoji-cell");
         });
-        document.querySelectorAll(".emoji-design").forEach((panel) => {
+        document.querySelectorAll(".emoji-design:not(#symbolPanel)").forEach((panel) => {
           const activeCells = panel.querySelectorAll(".em-pane.active .em-emoji-cell, .em-pane.active .em-kaomoji-cell, .em-pane.active .em-symbol-cell");
           if (activeCells[0]) activeCells[0].classList.add("selected");
           const firstKaomoji = panel.querySelector("#kaomojiDetailPanel .em-kaomoji-cell");
@@ -2827,7 +3545,7 @@
             cell.hidden = !!q && !hay.includes(q);
           });
         }
-        document.querySelectorAll(".emoji-design").forEach((panel) => {
+        document.querySelectorAll(".emoji-design:not(#symbolPanel)").forEach((panel) => {
           const input = panel.querySelector(".em-search input");
           input?.addEventListener("input", () => applyPanelSearch(panel));
           panel.addEventListener("click", (event) => {
@@ -2863,6 +3581,108 @@
             }
           });
         });
+
+        /* ---------- 宽版符号面板（左侧分类） ---------- */
+        const symPanel = document.getElementById("symbolPanel");
+        if (symPanel) {
+          const symGrid = document.getElementById("symGrid");
+          const symEmpty = document.getElementById("symEmpty");
+          const symCatList = document.getElementById("symCatList");
+          const symSearchInput = symPanel.querySelector(".sym-search input");
+          const symCopyIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7" height="7" rx="1.2"/><path d="M10.5 5.5V4.2A1.2 1.2 0 0 0 9.3 3H4.2A1.2 1.2 0 0 0 3 4.2v5.1a1.2 1.2 0 0 0 1.2 1.2h1.3"/></svg>';
+          let symActive = "math";
+          let symMode = "single";
+          const symPicked = new Set();
+          function symCodeOf(symbol) {
+            const cp = symbol.codePointAt(0);
+            return `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
+          }
+          function symAllSymbols() {
+            const seen = new Set();
+            const out = [];
+            symCategories.forEach((cat) => {
+              if (cat.id === "all") return;
+              (symData[cat.id] || []).forEach((symbol) => {
+                if (!seen.has(symbol)) { seen.add(symbol); out.push(symbol); }
+              });
+            });
+            return out;
+          }
+          function renderSymCats() {
+            symCatList.innerHTML = symCategories.map((cat) =>
+              `<button type="button" class="sym-cat${cat.id === symActive ? " selected" : ""}" data-cat="${cat.id}" role="tab" aria-selected="${cat.id === symActive}"><span class="sym-cat-dot" style="background:${cat.color}"></span><span class="sym-cat-name">${cat.name}</span><span class="sym-cat-count">${cat.count}</span></button>`
+            ).join("");
+          }
+          function renderSymGrid() {
+            const q = symSearchInput?.value.trim().toLowerCase() || "";
+            let symbols = [];
+            if (q) {
+              const seen = new Set();
+              symCategories.forEach((cat) => {
+                if (cat.id === "all") return;
+                (symData[cat.id] || []).forEach((symbol) => {
+                  const code = symCodeOf(symbol);
+                  const hay = `${cat.name} ${symbol} ${code}`.toLowerCase();
+                  if (hay.includes(q) && !seen.has(symbol)) { seen.add(symbol); symbols.push(symbol); }
+                });
+              });
+            } else if (symActive === "all") {
+              symbols = symAllSymbols();
+            } else {
+              symbols = symData[symActive] || [];
+            }
+            symGrid.innerHTML = symbols.map((symbol) => {
+              const code = symCodeOf(symbol);
+              const picked = symPicked.has(symbol);
+              return `<button type="button" class="sym-card${picked ? " picked" : ""}" data-symbol="${symbol}" data-code="${code}" role="option" aria-selected="${picked}" title="${symbol} ${code}"><span class="sym-glyph">${symbol}</span><span class="sym-meta">${symCopyIcon}<span>${code}</span></span></button>`;
+            }).join("");
+            symEmpty.hidden = symbols.length > 0;
+            symGrid.hidden = symbols.length === 0;
+          }
+          renderSymCats();
+          renderSymGrid();
+          symCatList.addEventListener("click", (event) => {
+            const cat = event.target.closest(".sym-cat");
+            if (!cat) return;
+            symActive = cat.dataset.cat;
+            if (symSearchInput) symSearchInput.value = "";
+            symCatList.querySelectorAll(".sym-cat").forEach((el) => {
+              const selected = el === cat;
+              el.classList.toggle("selected", selected);
+              el.setAttribute("aria-selected", String(selected));
+            });
+            renderSymGrid();
+          });
+          symSearchInput?.addEventListener("input", renderSymGrid);
+          symPanel.addEventListener("click", (event) => {
+            const modeBtn = event.target.closest(".sym-mode-btn");
+            if (modeBtn) {
+              symMode = modeBtn.dataset.mode;
+              symPanel.querySelectorAll(".sym-mode-btn").forEach((el) => el.classList.toggle("active", el === modeBtn));
+              if (symMode === "single") {
+                symPicked.clear();
+                symGrid.querySelectorAll(".picked").forEach((el) => el.classList.remove("picked"));
+              }
+              showPanelToast(symPanel, symMode === "multi" ? "多选组合模式" : "单击复制模式");
+              return;
+            }
+            const card = event.target.closest(".sym-card");
+            if (!card) return;
+            const symbol = card.dataset.symbol;
+            if (symMode === "multi") {
+              if (symPicked.has(symbol)) symPicked.delete(symbol);
+              else symPicked.add(symbol);
+              card.classList.toggle("picked", symPicked.has(symbol));
+              card.setAttribute("aria-selected", String(symPicked.has(symbol)));
+              showPanelToast(symPanel, symPicked.size ? `已选 ${symPicked.size} 个符号` : "已取消选择");
+              return;
+            }
+            symGrid.querySelectorAll(".selected").forEach((el) => el.classList.remove("selected"));
+            card.classList.add("selected");
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(symbol).catch(() => {});
+            showPanelToast(symPanel, `已复制 ${symbol} · ${card.dataset.code}`);
+          });
+        }
 
         /* ---------- 屏幕键盘 ---------- */
         const kbRows = [
