@@ -17,27 +17,27 @@
         color-scheme: light;
         --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC",
           "Helvetica Neue", "Noto Sans SC", sans-serif;
-        --page-bg: #f5f5f7;
-        --page-grid: rgba(60, 60, 67, 0.045);
+        --page-bg: #f3f3f6;
+        --page-grid: rgba(24, 24, 30, 0.055);
         --surface: #ffffff;
-        --surface-2: #f7f7fa;
-        --surface-border: rgba(0, 0, 0, 0.09);
-        --ink: #1d1d1f;
-        --ink-2: #55555c;
-        --muted: #86868b;
-        --pill: rgba(60, 60, 67, 0.08);
-        --accent: #6b69d6;
+        --surface-2: #f7f7f9;
+        --surface-border: rgba(20, 20, 26, 0.09);
+        --ink: #1c1c21;
+        --ink-2: #55555f;
+        --muted: #85858f;
+        --pill: rgba(20, 20, 26, 0.055);
+        --accent: oklch(55% 0.24 262.67);
+        --accent-ink: oklch(52% 0.24 262.67);
+        --accent-soft: oklch(96.5% 0.025 262.67);
+        --accent-border: color-mix(in srgb, oklch(55% 0.24 262.67) 42%, transparent);
         --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.05);
-        --shadow-preview: 0 18px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
-        --stage: #e9e9ee;
-        --topbar: rgba(245, 245, 247, 0.82);
-        --accent-ink: #5b59cc;
-        --accent-soft: rgba(107, 105, 214, 0.10);
-        --accent-border: rgba(107, 105, 214, 0.42);
+        --shadow-preview: 0 18px 44px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+        --stage: #ececf0;
+        --topbar: rgba(243, 243, 246, 0.86);
         --control-bg: #ffffff;
         --control-hover: #f1f1f4;
         --control-press: #e7e7ec;
-        --control-border: rgba(0, 0, 0, 0.10);
+        --control-border: rgba(20, 20, 26, 0.1);
 
         /* 候选窗（Fluent 浅色） */
         --cand-bg: #ffffff;
@@ -56,63 +56,63 @@
         --tb-handle: #6b69d6;
         --tb-hover: rgba(0, 0, 0, 0.08);
 
-        /* 面板：键盘 / 手写 / 语音 */
-        --kb-bg: #eceef2;
-        --kb-text: #202124;
-        --kb-header: #555861;
-        --kb-key: #ffffff;
-        --kb-hover: #e1e4ea;
-        --kb-active: #d7d0e0;
+        /* 面板：键盘 / 手写 / 语音（统一 Reshaped slate 默认配色） */
+        --kb-bg: #e9e9ef;
+        --kb-text: var(--ink);
+        --kb-header: var(--muted);
+        --kb-key: var(--control-bg);
+        --kb-hover: var(--control-hover);
+        --kb-active: var(--accent-soft);
 
-        --hw-bg: #f7f7fa;
-        --hw-text: #202027;
-        --hw-muted: #686873;
-        --hw-surface: #ffffff;
-        --hw-hover: #f0e8f2;
-        --hw-border: #c8c8d0;
-        --hw-accent: #7a3e91;
+        --hw-bg: var(--surface);
+        --hw-text: var(--ink);
+        --hw-muted: var(--muted);
+        --hw-surface: var(--control-bg);
+        --hw-hover: var(--control-hover);
+        --hw-border: var(--control-border);
+        --hw-accent: var(--accent);
 
         /* 语音浮层与结果卡片 */
-        --voice-bg: rgba(250, 250, 252, 0.9);
-        --voice-border: rgba(51, 51, 61, 0.22);
-        --voice-bars: #592e6b;
-        --voice-action: #dbdee3;
+        --voice-bg: rgba(250, 250, 252, 0.94);
+        --voice-border: rgba(24, 24, 30, 0.14);
+        --voice-bars: var(--accent);
+        --voice-action: rgba(24, 24, 30, 0.07);
 
-        --card-bg: #ffffff;
-        --card-border: rgba(0, 0, 0, 0.09);
-        --card-text: #171920;
-        --card-secondary: #616773;
-        --card-header: #878d97;
-        --card-hover: #f1f2f4;
-        --card-accent: #2f6a58;
-        --card-primary: #1b1d21;
-        --card-primary-hover: #2a2d32;
-        --card-on-primary: #ffffff;
+        --card-bg: var(--surface);
+        --card-border: var(--surface-border);
+        --card-text: var(--ink);
+        --card-secondary: var(--muted);
+        --card-header: var(--muted);
+        --card-hover: var(--control-hover);
+        --card-accent: var(--accent-ink);
+        --card-primary: var(--ink);
+        --card-primary-hover: var(--ink-2);
+        --card-on-primary: var(--surface);
       }
 
       [data-theme="dark"] {
         color-scheme: dark;
-        --page-bg: #101012;
-        --page-grid: rgba(255, 255, 255, 0.035);
-        --surface: #1b1b1e;
-        --surface-2: #202024;
+        --page-bg: #141416;
+        --page-grid: rgba(255, 255, 255, 0.05);
+        --surface: #1e1e21;
+        --surface-2: #25252a;
         --surface-border: rgba(255, 255, 255, 0.09);
-        --ink: #f5f5f7;
-        --ink-2: #b7b7c0;
-        --muted: #8b8b95;
-        --pill: rgba(255, 255, 255, 0.09);
-        --accent: #9a98f0;
-        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.26);
-        --shadow-preview: 0 22px 56px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.3);
-        --stage: #121214;
-        --topbar: rgba(16, 16, 18, 0.8);
-        --accent-ink: #b3b1fa;
-        --accent-soft: rgba(154, 152, 240, 0.16);
-        --accent-border: rgba(154, 152, 240, 0.45);
-        --control-bg: #25252a;
+        --ink: #f1f1f4;
+        --ink-2: #b3b3bd;
+        --muted: #85858f;
+        --pill: rgba(255, 255, 255, 0.085);
+        --accent: oklch(64.98% 0.192 262.67);
+        --accent-ink: oklch(75% 0.204 262.67);
+        --accent-soft: oklch(24% 0.02 262.67);
+        --accent-border: color-mix(in srgb, oklch(64.98% 0.192 262.67) 42%, transparent);
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.28);
+        --shadow-preview: 0 20px 50px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.36);
+        --stage: #17171a;
+        --topbar: rgba(20, 20, 22, 0.86);
+        --control-bg: #26262b;
         --control-hover: #2f2f36;
         --control-press: #383842;
-        --control-border: rgba(255, 255, 255, 0.10);
+        --control-border: rgba(255, 255, 255, 0.1);
 
         --cand-bg: #202020;
         --cand-border: rgba(155, 155, 155, 0.18);
@@ -129,36 +129,11 @@
         --tb-handle: #6b69d6;
         --tb-hover: rgba(255, 255, 255, 0.10);
 
-        --kb-bg: #17181d;
-        --kb-text: #f1f1f3;
-        --kb-header: #d7d8dd;
-        --kb-key: #2b2d34;
-        --kb-hover: #41434d;
-        --kb-active: #535866;
+        --kb-bg: #18181b;
 
-        --hw-bg: #202027;
-        --hw-text: #f5f5f7;
-        --hw-muted: #b8b8c0;
-        --hw-surface: #292a31;
-        --hw-hover: #3b3240;
-        --hw-border: #45454f;
-        --hw-accent: #d88bde;
-
-        --voice-bg: rgba(18, 20, 26, 0.9);
-        --voice-border: rgba(230, 237, 255, 0.2);
-        --voice-bars: #ffffff;
-        --voice-action: #2e3036;
-
-        --card-bg: #191a20;
-        --card-border: rgba(255, 255, 255, 0.1);
-        --card-text: #f1f2f4;
-        --card-secondary: #b3b8c1;
-        --card-header: #878e99;
-        --card-hover: #2e3138;
-        --card-accent: #9ccdbc;
-        --card-primary: #f1f2f4;
-        --card-primary-hover: #e2e4e9;
-        --card-on-primary: #121417;
+        --voice-bg: rgba(26, 26, 30, 0.94);
+        --voice-border: rgba(255, 255, 255, 0.12);
+        --voice-action: rgba(255, 255, 255, 0.1);
       }
 
       * {
@@ -794,12 +769,13 @@
       .em-tab.selected::after {
         content: "";
         position: absolute;
-        left: 9px;
-        right: 9px;
-        bottom: -1px;
-        height: 2px;
-        border-radius: 2px 2px 0 0;
+        left: 50%;
+        bottom: 2px;
+        width: 16px;
+        height: 3px;
+        border-radius: 999px;
         background: var(--accent);
+        transform: translateX(-50%);
       }
       .em-tab svg {
         width: 17px;
@@ -816,10 +792,6 @@
         font-size: 12px;
         font-weight: 500;
         white-space: nowrap;
-      }
-      .sym-tabs .em-tab.selected::after {
-        left: 8px;
-        right: 8px;
       }
       .em-content {
         flex: 1;
@@ -1299,7 +1271,7 @@
         position: relative;
         background: var(--voice-bg);
         border: 1px solid var(--voice-border);
-        color: var(--voice-bars);
+        color: var(--ink-2);
         flex: none;
         overflow: hidden;
         font-family: var(--font-ui);
@@ -1317,6 +1289,7 @@
         justify-content: center;
         font-size: 14px;
         line-height: 1;
+        color: var(--ink-2);
       }
       .voice.status.processing { width: 100px; }
       .voice.status.recognizing { width: 112px; }
@@ -1382,7 +1355,7 @@
         font-size: 15px;
         line-height: 22px;
         font-weight: 400;
-        color: var(--voice-bars);
+        color: var(--ink);
         overflow: hidden;
         word-break: break-word;
       }
@@ -1395,7 +1368,7 @@
         background: var(--voice-action);
         display: grid;
         place-items: center;
-        color: var(--voice-bars);
+        color: var(--ink-2);
       }
       .action-btn.cancel { left: 6px; }
       .action-btn.confirm { right: 6px; }
@@ -1563,33 +1536,26 @@
       }
       .panels-grid {
         display: grid;
-        grid-template-columns: 440px minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 22px;
-        align-items: start;
+        align-items: stretch;
       }
       .panels-grid > .component,
-      .panels-left > .component,
-      .panels-right > .component {
-        align-self: start;
-      }
       .quick-row > .component {
-        align-self: start;
-      }
-      .panels-left,
-      .panels-right {
         display: flex;
         flex-direction: column;
-        gap: 22px;
-        min-width: 0;
-      }
-      .panels-left .component + .component,
-      .panels-right .component + .component {
+        align-self: stretch;
         margin-top: 0;
       }
-      .panels-left .stage,
-      .panels-right .stage {
-        padding: 22px 18px 26px;
-        overflow: auto;
+      .panels-grid > .component > .stage,
+      .quick-row > .component > .stage {
+        flex: 1;
+      }
+      .quick-row {
+        align-items: stretch !important;
+      }
+      .quick-row .component + .component {
+        margin-top: 0;
       }
       .panels-grid > .component > .stage {
         padding: 24px 18px 26px;
@@ -1768,8 +1734,7 @@
       </div>
 
       <div class="section-gap"></div>
-      <div class="panels-grid">
-        <div class="panels-left">
+      <div class="panels-grid emoji-row">
           <section class="component emoji-component" id="emoji">
             <div class="component-head">
               <div class="grow">
@@ -1824,7 +1789,6 @@
               </div>
             </div>
           </section>
-
           <section class="component emoji-component" id="symbols">
             <div class="component-head">
               <div class="grow">
@@ -1905,7 +1869,7 @@
           </section>
         </div>
 
-        <div class="panels-right">
+      <div class="section-gap"></div>
           <section class="component" id="keyboard">
             <div class="component-head">
               <div class="grow">
@@ -1942,6 +1906,7 @@
             </div>
           </section>
 
+      <div class="section-gap"></div>
           <section class="component hw-component" id="handwriting">
             <div class="component-head">
               <div class="grow">
@@ -1993,8 +1958,6 @@
               </div>
             </div>
           </section>
-        </div>
-      </div>
 
       <div class="section-gap"></div>
       <section class="component" id="voice">
