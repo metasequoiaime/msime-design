@@ -15,8 +15,12 @@
 | `script-trad.svg` | U+E88C | 繁体（繁） |
 | `recent.svg` | U+F6B8 | 表情面板：最近 |
 | `emoji.svg` | U+E76E | 表情面板 / 悬浮工具栏：表情（表） |
+| `sticker.svg` | U+F4AA | 表情面板：贴纸 |
+| `gif.svg` | U+F4A9 | 表情面板：GIF |
 | `kaomoji.svg` | U+ED59 | 表情面板：颜文字 |
-| `search.svg` | U+E721 | 表情 / 符号面板：搜索 |
+| `symbols.svg` | U+F6BA | 表情面板：符号 |
+| `clipboard.svg` | U+E77F | 表情面板：剪贴板 |
+| `search.svg` | U+E721 | 表情面板：搜索 |
 | `keyboard.svg` | U+E765 | 屏幕键盘（键） |
 | `handwriting.svg` | U+EE56 | 手写（手） |
 | `settings.svg` | U+E713 | 设置（设） |
