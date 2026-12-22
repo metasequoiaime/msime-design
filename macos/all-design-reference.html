@@ -1070,95 +1070,98 @@
         width: 720px;
         height: 440px;
         max-width: 100%;
-        border-radius: 8px;
-        background: var(--hw-bg);
-        color: var(--hw-text);
+        flex: none;
         position: relative;
         overflow: hidden;
+        box-sizing: border-box;
+        padding: 16px 20px 20px;
+        border-radius: 10px;
+        border: 1px solid var(--surface-border);
+        background: var(--hw-bg);
+        color: var(--hw-text);
         box-shadow: var(--shadow-preview);
-        flex: none;
+        display: flex;
+        flex-direction: column;
       }
       .hw-header {
-        height: 34px;
-        padding: 0 14px;
+        flex: none;
+        height: 28px;
         display: flex;
         align-items: center;
-        font-size: 13px;
-        line-height: 34px;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .hw-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .hw-title svg {
+        width: 16px;
+        height: 16px;
+        color: var(--hw-accent);
+        flex: none;
       }
       .hw-close {
-        position: absolute;
-        right: 6px;
-        top: 6px;
-        width: 22px;
-        height: 22px;
-        border-radius: 5px;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
         display: grid;
         place-items: center;
-        color: var(--hw-text);
+        color: var(--hw-muted);
+        transition: background-color 0.12s ease, color 0.12s ease;
       }
       .hw-close:hover {
         background: var(--hw-surface);
+        color: var(--hw-text);
       }
       .hw-close svg {
         width: 12px;
         height: 12px;
       }
+      .hw-body {
+        display: flex;
+        align-items: flex-start;
+        gap: 24px;
+      }
+      .hw-left {
+        width: 286px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
       .hw-canvas {
-        position: absolute;
-        left: 20px;
-        top: 50px;
-        width: 285.6px;
-        height: 285.6px;
+        width: 286px;
+        height: 286px;
         border-radius: 8px;
         border: 1px solid var(--hw-border);
-        background: var(--hw-surface);
+        background-color: var(--hw-surface);
+        background-image: radial-gradient(color-mix(in srgb, var(--hw-muted) 28%, transparent) 1px, transparent 1px);
+        background-size: 16px 16px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
         display: grid;
         place-items: center;
-        color: var(--hw-muted);
-        font-size: 16px;
+        overflow: hidden;
       }
-      .hw-results-title {
-        position: absolute;
-        left: 329.6px;
-        top: 50px;
-        height: 26px;
-        line-height: 26px;
-        font-size: 16px;
-        font-weight: 600;
+      [data-theme="dark"] .hw-canvas {
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
       }
-      .hw-grid {
-        position: absolute;
-        left: 329.6px;
-        top: 86px;
-        width: 370.4px;
-        display: grid;
-        grid-template-columns: repeat(4, 86.6px);
-        grid-auto-rows: 86.6px;
+      .hw-ink {
+        width: 100%;
+        height: 100%;
+        display: block;
+        color: var(--hw-text);
+      }
+      .hw-actions {
+        display: flex;
         gap: 8px;
       }
-      .hw-cell {
-        border-radius: 6px;
-        border: 1px solid var(--hw-border);
-        background: var(--hw-surface);
-        display: grid;
-        place-items: center;
-        font-size: 22px;
-        font-weight: 500;
-      }
-      .hw-hint {
-        position: absolute;
-        left: 329.6px;
-        top: 390px;
-        height: 24px;
-        line-height: 24px;
-        font-size: 12px;
-        color: var(--hw-muted);
-      }
       .hw-btn {
-        position: absolute;
-        top: 349.6px;
-        width: 100px;
+        flex: 1;
         height: 36px;
         border-radius: 6px;
         border: 1px solid var(--hw-border);
@@ -1168,10 +1171,10 @@
         align-items: center;
         justify-content: center;
         gap: 7px;
-        font-size: 13.5px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
       }
-      .hw-btn.undo { left: 20px; }
-      .hw-btn.clear { left: 130px; }
       .hw-btn:hover {
         background: var(--hw-hover);
         border-color: var(--hw-accent);
@@ -1180,6 +1183,48 @@
         width: 14px;
         height: 14px;
         flex: none;
+      }
+      .hw-right {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .hw-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 90px;
+        gap: 8px;
+      }
+      .hw-cell {
+        border-radius: 6px;
+        border: 1px solid var(--hw-border);
+        background: var(--hw-surface);
+        color: var(--hw-text);
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 1;
+        user-select: none;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+      }
+      .hw-cell:hover {
+        background: var(--hw-hover);
+        border-color: var(--hw-accent);
+      }
+      .hw-cell.selected {
+        border-color: var(--hw-accent);
+        background: color-mix(in srgb, var(--hw-accent) 15%, var(--hw-surface));
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--hw-accent) 30%, transparent);
+      }
+      .hw-hint {
+        height: 36px;
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: var(--hw-muted);
       }
 
       /* ---------- 语音浮层 ---------- */
@@ -1844,30 +1889,49 @@
             <div class="component-head">
               <div class="grow">
                 <h2>手写识别板 <span class="size-pill">720 × 440 pt</span></h2>
-                <p>左侧书写画布 285.6 × 285.6 pt（宽 42%），右侧 4 × 3 识别结果格，底部撤销 / 重写按钮。</p>
+                <p>左侧书写画布 286 × 286 pt，右侧 4 × 3 候选格与画布上下对齐，底部撤销 / 重写按钮。</p>
               </div>
             </div>
             <div class="stage">
-              <div class="hw" role="img" aria-label="水杉手写识别板">
-                <div class="hw-header">水杉手写识别板</div>
-                <div class="hw-close" aria-hidden="true">
-                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M2.6 2.6 11.4 11.4M11.4 2.6 2.6 11.4"/></svg>
+              <div class="hw" role="region" aria-label="水杉手写识别板">
+                <div class="hw-header">
+                  <span class="hw-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                    水杉手写识别板
+                  </span>
+                  <button type="button" class="hw-close" aria-label="关闭">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M2.6 2.6 11.4 11.4M11.4 2.6 2.6 11.4"/></svg>
+                  </button>
                 </div>
-                <div class="hw-canvas">请在这里书写</div>
-                <div class="hw-results-title">识别结果</div>
-                <div class="hw-grid">
-                  <div class="hw-cell"></div><div class="hw-cell"></div><div class="hw-cell"></div><div class="hw-cell"></div>
-                  <div class="hw-cell"></div><div class="hw-cell"></div><div class="hw-cell"></div><div class="hw-cell"></div>
-                  <div class="hw-cell"></div><div class="hw-cell"></div><div class="hw-cell"></div><div class="hw-cell"></div>
-                </div>
-                <div class="hw-hint">在左侧书写，松开鼠标后自动识别</div>
-                <div class="hw-btn undo">
-                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 3.2 2.4 6l2.8 2.8"/><path d="M2.8 6h5.3a3.1 3.1 0 0 1 0 6.2H6.4"/></svg>
-                  <span>撤销</span>
-                </div>
-                <div class="hw-btn clear">
-                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M3 3 11 11M11 3 3 11"/></svg>
-                  <span>重写</span>
+                <div class="hw-body">
+                  <div class="hw-left">
+                    <div class="hw-canvas" aria-label="示例手写：水">
+                      <svg class="hw-ink" viewBox="0 0 286 286" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M143 46 C143 108 143 174 143 220 C143 232 134 236 122 231" />
+                        <path d="M92 104 C110 103 124 103 134 104 C132 144 113 195 70 234" />
+                        <path d="M112 146 C103 174 89 199 71 220" />
+                        <path d="M155 94 C168 136 193 189 233 235" />
+                      </svg>
+                    </div>
+                    <div class="hw-actions">
+                      <button type="button" class="hw-btn">
+                        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 3.2 2.4 6l2.8 2.8"/><path d="M2.8 6h5.3a3.1 3.1 0 0 1 0 6.2H6.4"/></svg>
+                        <span>撤销</span>
+                      </button>
+                      <button type="button" class="hw-btn">
+                        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M3 3 11 11M11 3 3 11"/></svg>
+                        <span>重写</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="hw-right">
+                    <div class="hw-grid" aria-label="识别候选">
+                      <div class="hw-cell selected">水</div><div class="hw-cell">大</div><div class="hw-cell">太</div><div class="hw-cell">天</div>
+                      <div class="hw-cell">犬</div><div class="hw-cell">木</div><div class="hw-cell">人</div><div class="hw-cell">个</div>
+                      <div class="hw-cell">八</div><div class="hw-cell">入</div><div class="hw-cell">丈</div><div class="hw-cell">夫</div>
+                    </div>
+                    <div class="hw-hint">在左侧书写，松开后自动识别；点击候选即可复制</div>
+                  </div>
                 </div>
               </div>
             </div>
