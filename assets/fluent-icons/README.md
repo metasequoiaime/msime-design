@@ -13,7 +13,10 @@
 | `punct-cn.svg` | U+F111 | 中文标点（。） |
 | `script-simp.svg` | U+E88D | 简体（简） |
 | `script-trad.svg` | U+E88C | 繁体（繁） |
-| `emoji.svg` | U+E76E | 表情（表） |
+| `recent.svg` | U+F6B8 | 表情面板：最近 |
+| `emoji.svg` | U+E76E | 表情面板 / 悬浮工具栏：表情（表） |
+| `kaomoji.svg` | U+ED59 | 表情面板：颜文字 |
+| `search.svg` | U+E721 | 表情 / 符号面板：搜索 |
 | `keyboard.svg` | U+E765 | 屏幕键盘（键） |
 | `handwriting.svg` | U+EE56 | 手写（手） |
 | `settings.svg` | U+E713 | 设置（设） |
