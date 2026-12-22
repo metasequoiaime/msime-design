@@ -22294,12 +22294,14 @@ function mh(e) {
     : t;
 }
 var hh = [
-    { title: `官网`, detail: `msime.app`, url: `https://msime.app/` },
+    { icon: `globe`, title: `官网`, detail: `msime.app`, url: `https://msime.app/` },
     {
+      icon: `file-text`,
       title: `开源许可协议`,
       url: `https://github.com/metasequoiaime/MSIME-Windows/blob/main/LICENSE`,
     },
     {
+      icon: `shield-check`,
       title: `隐私政策`,
       url: `https://github.com/metasequoiaime/MSIME-Windows/blob/main/PRIVACY.md`,
     },
@@ -23602,27 +23604,171 @@ var e_ = [
     [`tang'ping`, `躺平`, `40`],
   ],
   r_ = `Consolas, 'Cascadia Mono', monospace`;
+var qqColorLogo = `data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjI4OHB4IiB2aWV3Qm94PSIwIDAgMTIwLjk5OTY5IDE0My44ODk4OCIgd2lkdGg9IjI0MnB4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIHRyYW5zZm9ybT0ibWF0cml4KC4zNTI3Nzc3OSAwIDAgLjM1Mjc3Nzc5IC00NC4wMDAyMzc4IC0zMi45OTk4ODIpIj48cGF0aCBkPSJtMjk2LjIzMDQ3IDQ5Ni43MzQzN2MtMzUuNTI3MzUgMC02OC4xNDA2My0xMS44OTA2Mi04OS4xMzY3Mi0yOS42NTIzNC0xMC42NjQwNiAzLjE4NzUtMjQuMzA0NjkgOC4zMTI1LTMyLjkxMDE2IDE0LjY3MTg4LTcuMzY3MTggNS40Mzc1LTYuNDQ5MjIgMTAuOTgwNDYtNS4xMjEwOSAxMy4yMTg3NSA1LjgyODEyIDkuODM1OTMgOTkuOTg0MzcgNi4yODEyNSAxMjcuMTY3OTcgMy4yMTg3NXptMCAwIiBmaWxsPSIjZmFhYjA3Ii8+PHBhdGggZD0ibTI5Ni4yMzA0NyA0OTYuNzM0MzdjMzUuNTMxMjUgMCA2OC4xNDA2Mi0xMS44OTA2MiA4OS4xNDA2Mi0yOS42NTIzNCAxMC42NjAxNiAzLjE4NzUgMjQuMzAwNzggOC4zMTI1IDMyLjkxMDE2IDE0LjY3MTg4IDcuMzYzMjggNS40Mzc1IDYuNDQ1MzEgMTAuOTgwNDYgNS4xMTcxOSAxMy4yMTg3NS01LjgyODEzIDkuODM1OTMtOTkuOTg0MzggNi4yODEyNS0xMjcuMTY3OTcgMy4yMTg3NXptMCAwIiBmaWxsPSIjZmFhYjA3Ii8+PHBhdGggZD0ibTI5Ni40Mzc1IDI4My44MDA3OGM1OC42NzE4Ny0uMzk4NDQgMTA1LjY5MTQxLTExLjc1MzkxIDEyMS42MjUtMTYuMTA5MzcgMy43OTY4Ny0xLjAzOTA3IDUuODI4MTItMi45MDIzNSA1LjgyODEyLTIuOTAyMzUuMDE1Ni0uNTM1MTUuMjQyMTktOS41NTA3OC4yNDIxOS0xNC4yMDMxMiAwLTc4LjMyODEzLTM2Ljk3NjU2LTE1Ny4wMzkwNjUtMTI3LjkxNDA2LTE1Ny4wNDI5NzEtOTAuOTMzNTkuMDAzOS0xMjcuOTEwMTYgNzguNzE0ODQxLTEyNy45MTAxNiAxNTcuMDQyOTcxIDAgNC42NTIzNC4yMjY1NyAxMy42Njc5Ny4yNDIxOSAxNC4yMDMxMiAwIDAgMS42NTIzNCAxLjc0MjE5IDQuNjc5NjkgMi41ODU5NCAxNC43MTA5NCA0LjA5Mzc1IDYyLjYxNzE5IDE2LjAxNTYyIDEyMi43NzM0NCAxNi40MjU3OHptMCAwIi8+PHBhdGggZD0ibTQ1NS44NzEwOSAzNDkuMDU0NjljLTMuNjM2NzItMTEuNzAzMTMtOC42MDE1Ni0yNS4zNTE1Ny0xMy42Mjg5LTM4LjQ2MDk0IDAgMC0yLjg5MDYzLS4zNTU0Ny00LjM1NTQ3LjA2NjQtNDUuMTA5MzggMTMuMTA1NDYtOTkuNzg1MTYgMjEuNDU3MDMtMTQxLjQ0OTIyIDIwLjk1MzEyaC0uNDMzNTljLTQxLjQzMzYuNDk2MDktOTUuNzM4MjktNy43NTc4MS0xNDAuNjk1MzItMjAuNzM0MzctMS43MTg3NS0uNDk2MS01LjEwOTM3LS4yODUxNi01LjEwOTM3LS4yODUxNi01LjAyNzM1IDEzLjEwOTM3LTkuOTkyMTkgMjYuNzU3ODEtMTMuNjI4OTEgMzguNDYwOTQtMTcuMzQzNzUgNTUuODEyNS0xMS43MjI2NSA3OC45MTAxNS03LjQ0NTMxIDc5LjQyOTY4IDkuMTc5NjkgMS4xMDkzOCAzNS43MzQzNy00Mi4wMTU2MiAzNS43MzQzNy00Mi4wMTU2MiAwIDQzLjgyMDMxIDM5LjU2MjUgMTExLjEwNTQ3IDEzMC4xNjAxNiAxMTEuNzIyNjYuNDAyMzQtLjAwNCAyLS4wMDQgMi40MDIzNCAwIDkwLjU5NzY2LS42MTcxOSAxMzAuMTYwMTYtNjcuOTAyMzUgMTMwLjE2MDE2LTExMS43MjI2NiAwIDAgMjYuNTU0NjkgNDMuMTI1IDM1LjczNDM4IDQyLjAxNTYyIDQuMjc3MzQtLjUxOTUzIDkuODk4NDMtMjMuNjE3MTgtNy40NDUzMi03OS40Mjk2OCIvPjxwYXRoIGQ9Im0yNjMuODYzMjggMjA5LjI2NTYyYy0xMi4zMzU5NC41NTg2LTIyLjg3NS0xMy40OTYwOS0yMy41MzkwNi0zMS4zNTkzNy0uNjY3OTctMTcuODc1IDguNzgxMjUtMzIuODE2NDEgMjEuMTE3MTktMzMuMzc1IDEyLjMyNDIxLS41NTA3OCAyMi44NTkzNyAxMy40OTYwOSAyMy41MjczNCAzMS4zNjcxOS42NzU3OCAxNy44NzUtOC43NzczNCAzMi44MTY0LTIxLjEwNTQ3IDMzLjM2NzE4IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0ibTM1Mi4xMTMyOCAxNzcuOTA2MjVjLS42NjAxNiAxNy44NjMyOC0xMS4xOTkyMiAzMS45MTc5Ny0yMy41MzUxNiAzMS4zNTkzNy0xMi4zMjgxMi0uNTU0NjgtMjEuNzgxMjUtMTUuNDkyMTgtMjEuMTA1NDYtMzMuMzY3MTguNjY3OTYtMTcuODcxMSAxMS4yMDMxMi0zMS45MTc5NyAyMy41MjczNC0zMS4zNjcxOSAxMi4zMzU5NC41NTg1OSAyMS43ODUxNiAxNS41IDIxLjExMzI4IDMzLjM3NSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Im0zNzQuMDM5MDYgMjM0LjQ5NjA5Yy0zLjI5Njg3LTcuMzAwNzgtMzYuNDk2MDktMTUuNDM3NS03Ny41OTc2NS0xNS40Mzc1aC0uNDQxNDFjLTQxLjEwMTU2IDAtNzQuMzAwNzggOC4xMzY3Mi03Ny41OTc2NiAxNS40Mzc1LS4xNDg0My4zMTY0MS0uMjQyMTguNjY3OTctLjI0MjE4IDEuMDM5MDcgMCAuNTI3MzQuMTc5NjggMSAuNDUzMTIgMS40MDYyNSAyLjc4MTI1IDQuMDQ2ODcgMzkuNjQ0NTMgMjQuMDU4NTkgNzcuMzg2NzIgMjQuMDU4NTloLjQ0MTQxYzM3Ljc0MjE4IDAgNzQuNjA1NDYtMjAuMDA3ODEgNzcuMzgyODEtMjQuMDU4NTkuMjc3MzQtLjQwMjM1LjQ1MzEyLS44ODI4Mi40NTMxMi0xLjQxMDE2IDAtLjM3MTA5LS4wODk4LS43MTg3NS0uMjM4MjgtMS4wMzUxNiIgZmlsbD0iI2ZhYWIwNyIvPjxwYXRoIGQ9Im0yNzkuMDI3MzQgMTc4LjE2Nzk3Yy41NjI1IDcuMDU4NTktMy4zMDg1OSAxMy4zMjgxMi04LjYzNjcyIDE0LjAxMTcyLTUuMzM1OTMuNjg3NS0xMC4xMTMyOC00LjQ3NjU3LTEwLjY3OTY4LTExLjUzOTA3LS41NTg2LTcuMDYyNSAzLjMwODU5LTEzLjMzMjAzIDguNjI1LTE0LjAxMTcxIDUuMzQ3NjUtLjY5MTQxIDEwLjEzMjgxIDQuNDgwNDYgMTAuNjkxNCAxMS41MzkwNiIvPjxwYXRoIGQ9Im0zMTIuOTE3OTcgMTgwLjUyNzM0YzEuMDg5ODQtMS45NTMxMiA4LjUxNTYyLTEyLjIyMjY1IDIzLjg4NjcyLTguNDg0MzcgNC4wMzkwNi45ODQzNyA1LjkwNjI1IDIuNDI5NjkgNi4zMDA3OCAyLjk5NjA5LjU4MjAzLjgzOTg1Ljc0MjE5IDIuMDM1MTYuMTUyMzQgMy42NDQ1My0xLjE2Nzk3IDMuMTkxNDEtMy41ODIwMyAzLjEwNTQ3LTQuOTE3OTcgMi40ODA0Ny0uODYzMjgtLjQwMjM0LTExLjU3MDMxLTcuNTM5MDYtMjEuNDMzNTkgMy4xMDkzOC0uNjc5NjkuNzMwNDctMS44OTQ1My45ODA0Ny0zLjA0Mjk3LjExMzI4LTEuMTUyMzQtLjg3MTEtMS42MjUtMi42MzI4MS0uOTQ1MzEtMy44NTkzOCIvPjxwYXRoIGQ9Im0yOTYuNDM3NSAzMjkuMDQyOTdoLS40MzM1OWMtMjguMzM1OTQuMzQzNzUtNjIuNjkxNDEtMy40MTAxNi05NS45NjQ4NS05Ljk2ODc1LTIuODQ3NjUgMTYuNDkyMTktNC41NjY0IDM3LjIyMjY1LTMuMDg5ODQgNjEuOTQ1MzEgMy43MzA0NyA2Mi40ODQzOCA0MC44Mzk4NCAxMDEuNzYxNzIgOTguMTE3MTkgMTAyLjMzMjAzaDIuMzI4MTJjNTcuMjgxMjUtLjU3MDMxIDk0LjM4NjcyLTM5Ljg0NzY1IDk4LjEyMTA5LTEwMi4zMzIwMyAxLjQ3NjU3LTI0LjcyNjU2LS4yNDYwOS00NS40NTMxMi0zLjA5Mzc1LTYxLjk0OTIyLTMzLjI3NzM0IDYuNTYyNS02Ny42NDA2MiAxMC4zMTY0MS05NS45ODQzNyA5Ljk3MjY2IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0ibTIxNS43MjI2NiAzMjMuODE2NDF2NjEuNDkyMThzMjguMTY3OTYgNS42Nzk2OSA1Ni4zOTA2MiAxLjc0NjF2LTU2LjcxODc1Yy0xNy44Nzg5MS0xLjAxMTcyLTM3LjE2MDE2LTMuMjY1NjMtNTYuMzkwNjItNi41MTk1MyIgZmlsbD0iI2ViMTkyMyIvPjxwYXRoIGQ9Im00MjMuODkwNjIgMjY0Ljc4OTA2cy01NC43OTI5NiAxNy4yOTY4OC0xMjcuNDUzMTIgMTcuNzg5MDZoLS40MzM1OWMtNzIuNTQyOTctLjQ4ODI4LTEyNy4yNjU2My0xNy43MzA0Ni0xMjcuNDUzMTMtMTcuNzg5MDZsLTE4LjM1MTU2IDQ1LjgwNDY5YzQ1LjkwMjM0IDEzLjgzOTg0IDEwMi43ODkwNiAyMi43NTc4MSAxNDUuODA0NjkgMjIuMjM4MjhoLjQzMzU5YzQzLjAxNTYyLjUxOTUzIDk5Ljg5ODQ0LTguMzk4NDQgMTQ1LjgwNDY5LTIyLjIzODI4em0wIDAiIGZpbGw9IiNlYjE5MjMiLz48L2c+PC9zdmc+`;
+var docBrands = new Set([`github`, `telegram`, `qq`]),
+  docIcons = {
+    "arrow-up-right": [
+      [`path`, { d: `M7 17 17 7` }],
+      [`path`, { d: `M7 7h10v10` }],
+    ],
+    "book-open": [
+      [`path`, { d: `M12 7v14` }],
+      [
+        `path`,
+        {
+          d: `M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z`,
+        },
+      ],
+    ],
+    "book-text": [
+      [
+        `path`,
+        {
+          d: `M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20`,
+        },
+      ],
+      [`path`, { d: `M8 7h6` }],
+      [`path`, { d: `M8 11h8` }],
+    ],
+    "circle-help": [
+      [`circle`, { cx: `12`, cy: `12`, r: `10` }],
+      [`path`, { d: `M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3` }],
+      [`path`, { d: `M12 17h.01` }],
+    ],
+    globe: [
+      [`circle`, { cx: `12`, cy: `12`, r: `10` }],
+      [`path`, { d: `M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20` }],
+      [`path`, { d: `M2 12h20` }],
+    ],
+    "file-text": [
+      [`path`, { d: `M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z` }],
+      [`path`, { d: `M14 2v4a2 2 0 0 0 2 2h4` }],
+      [`path`, { d: `M10 9H8` }],
+      [`path`, { d: `M16 13H8` }],
+      [`path`, { d: `M16 17H8` }],
+    ],
+    "shield-check": [
+      [
+        `path`,
+        {
+          d: `M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z`,
+        },
+      ],
+      [`path`, { d: `m9 12 2 2 4-4` }],
+    ],
+    "message-square": [
+      [
+        `path`,
+        {
+          d: `M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z`,
+        },
+      ],
+    ],
+    info: [
+      [`circle`, { cx: `12`, cy: `12`, r: `10` }],
+      [`path`, { d: `M12 16v-4` }],
+      [`path`, { d: `M12 8h.01` }],
+    ],
+    keyboard: [
+      [`rect`, { width: `20`, height: `16`, x: `2`, y: `4`, rx: `2` }],
+      [`path`, { d: `M6 8h.01` }],
+      [`path`, { d: `M10 8h.01` }],
+      [`path`, { d: `M14 8h.01` }],
+      [`path`, { d: `M18 8h.01` }],
+      [`path`, { d: `M8 12h.01` }],
+      [`path`, { d: `M12 12h.01` }],
+      [`path`, { d: `M16 12h.01` }],
+      [`path`, { d: `M7 16h10` }],
+    ],
+    hash: [
+      [`path`, { d: `M4 9h16` }],
+      [`path`, { d: `M4 15h16` }],
+      [`path`, { d: `M10 3 8 21` }],
+      [`path`, { d: `M16 3l-2 18` }],
+    ],
+    sparkles: [
+      [
+        `path`,
+        {
+          d: `m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z`,
+        },
+      ],
+      [`path`, { d: `M5 3v4` }],
+      [`path`, { d: `M19 17v4` }],
+      [`path`, { d: `M3 5h4` }],
+      [`path`, { d: `M17 19h4` }],
+    ],
+    languages: [
+      [`path`, { d: `m5 8 6 6` }],
+      [`path`, { d: `m4 14 6-6 2-3` }],
+      [`path`, { d: `M2 5h12` }],
+      [`path`, { d: `M7 2h1` }],
+      [`path`, { d: `m22 22-5-10-5 10` }],
+      [`path`, { d: `M14 18h6` }],
+    ],
+    github: [
+      [
+        `path`,
+        {
+          d: `M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12`,
+        },
+      ],
+    ],
+    telegram: [
+      [
+        `path`,
+        {
+          d: `M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z`,
+        },
+      ],
+    ],
+    qq: [
+      [
+        `path`,
+        {
+          d: `M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673`,
+        },
+      ],
+    ],
+  };
+function docIcon(e) {
+  let t = docIcons[e.name] || [],
+    n = e.size ?? 16,
+    r = docBrands.has(e.name);
+  return R.jsx(`svg`, {
+    className: e.className,
+    viewBox: `0 0 24 24`,
+    width: n,
+    height: n,
+    fill: r ? `currentColor` : `none`,
+    stroke: r ? `none` : `currentColor`,
+    strokeWidth: r ? void 0 : e.strokeWidth ?? 1.8,
+    strokeLinecap: `round`,
+    strokeLinejoin: `round`,
+    "aria-hidden": `true`,
+    focusable: `false`,
+    children: t.map(([e, t], n) => R.jsx(e, { ...t, key: n })),
+  });
+}
+function docKbd(e) {
+  return R.jsx(`kbd`, { className: `doc-kbd`, children: e.children });
+}
 function i_(e) {
-  return R.jsx(V, {
-    width: `38px`,
-    height: `38px`,
-    shrink: !1,
-    align: `center`,
-    justify: `center`,
-    borderRadius: `medium`,
-    backgroundColor: `primary-faded`,
-    children: R.jsx(z, {
-      variant: `caption-1`,
-      weight: `bold`,
-      color: `primary`,
-      attributes: { style: { fontFamily: r_ } },
-      children: e.text,
-    }),
+  return R.jsx(`span`, {
+    className: `feedback-brand feedback-brand--${e.brand}`,
+    children:
+      e.brand === `qq`
+        ? R.jsx(`img`, {
+            className: `feedback-brand-logo`,
+            src: qqColorLogo,
+            alt: ``,
+          })
+        : R.jsx(docIcon, { name: e.brand, size: 22 }),
   });
 }
 var a_ = [
   {
-    icon: `GH`,
+    brand: `github`,
     title: `GitHub Issues`,
     text: `适合提交可复现的问题、功能建议和开发讨论。`,
     detail: `github.com/metasequoiaime/MSIME-Windows/issues`,
@@ -23630,7 +23776,7 @@ var a_ = [
     action: `查看 Issues`,
   },
   {
-    icon: `QQ`,
+    brand: `qq`,
     title: `QQ 交流群`,
     text: `适合中文用户进行日常交流、测试反馈和使用讨论。`,
     detail: `群号：829919142`,
@@ -23638,7 +23784,7 @@ var a_ = [
     copy: `829919142`,
   },
   {
-    icon: `TG`,
+    brand: `telegram`,
     title: `Telegram 群组`,
     text: `面向国际用户和开发者的即时讨论频道。`,
     detail: `t.me/msimegroup`,
@@ -23658,33 +23804,33 @@ function o_(e) {
           (i.current = window.setTimeout(() => r(!1), 1600)))
         : t.url && window.open(t.url, `_blank`, `noreferrer`);
     },
-    o = {
-      fontFamily: r_,
+    c = {
+      fontFamily: `var(--rs-font-family-monospace)`,
       whiteSpace: `nowrap`,
       overflow: `hidden`,
       textOverflow: `ellipsis`,
       display: `block`,
     };
-  return R.jsx(J, {
-    children: R.jsxs(V, {
-      direction: `row`,
-      align: `center`,
-      gap: 4.5,
+  return R.jsx(`div`, {
+    className: `feedback-row`,
+    "data-setting-title": t.title,
+    "data-setting-description": t.text,
+    children: R.jsxs(`div`, {
+      className: `feedback-row-inner`,
       children: [
-        R.jsx(i_, { text: t.icon }),
-        R.jsxs(V, {
-          grow: !0,
-          gap: 2,
-          minWidth: `0`,
+        R.jsx(i_, { brand: t.brand }),
+        R.jsxs(`div`, {
+          className: `feedback-body`,
           children: [
             R.jsx(z, {
               variant: `body-2`,
-              weight: `semibold`,
+              weight: `medium`,
               children: t.title,
             }),
             R.jsx(z, {
-              variant: `caption-1`,
+              variant: `body-2`,
               color: `neutral-faded`,
+              attributes: { style: { lineHeight: 1.6 } },
               children: t.text,
             }),
             t.url
@@ -23693,18 +23839,18 @@ function o_(e) {
                   target: `_blank`,
                   rel: `noreferrer`,
                   className: `feedback-link`,
-                  style: { ...o, color: `inherit`, textDecoration: `none` },
+                  style: { ...c, color: `inherit`, textDecoration: `none` },
                   children: R.jsx(z, {
                     variant: `caption-1`,
                     color: `neutral-faded`,
-                    attributes: { style: o },
+                    attributes: { style: c },
                     children: t.detail,
                   }),
                 })
               : R.jsx(z, {
                   variant: `caption-1`,
                   color: `neutral-faded`,
-                  attributes: { style: o },
+                  attributes: { style: c },
                   children: t.detail,
                 }),
           ],
@@ -31575,61 +31721,225 @@ id: `skin`,
       title: `帮助`,
       icon: `help.svg`,
       component: function () {
+        let resources = [
+            {
+              icon: `book-text`,
+              title: `使用文档 Wiki`,
+              description: `安装、配置与功能说明`,
+              url: `https://github.com/metasequoiaime/msime-windows/wiki`,
+            },
+            {
+              icon: `circle-help`,
+              title: `常见问题（FAQ）`,
+              description: `常见故障与使用疑问`,
+              url: `https://github.com/metasequoiaime/msime-windows/wiki/FAQ`,
+            },
+          ],
+          features = [
+            {
+              icon: `keyboard`,
+              title: `输入方案`,
+              text: `支持全拼、双拼和五笔，可在设置窗口的「输入」页切换方案；全拼和双拼均支持辅助码。`,
+            },
+            {
+              icon: `hash`,
+              title: `辅助码`,
+              text: R.jsxs(R.Fragment, {
+                children: [
+                  `辅助码方案支持自然码、蓝天小雨点、首右 2.0、首右 plus、小鹤和拼音加加，也可以把辅助码文件放进数据目录下的 `,
+                  R.jsx(`code`, {
+                    className: `doc-code`,
+                    children: `helpcodes\\custom`,
+                  }),
+                  ` 文件夹导入。可在「辅助码」页开关和切换；打字时，全拼用大写字母唤起单码和双码辅助，双拼默认单码辅助，第二个码为大写字母时使用完整双码筛选。`,
+                ],
+              }),
+            },
+            {
+              icon: `sparkles`,
+              title: `语音与 AI`,
+              text: `语音识别和 AI 联想需要自行填入 API 和 token。内测期间默认使用开发者个人的 API 和 token，仅供测试使用。云联想目前支持谷歌云接口，请用户注意网络问题，需要时可在「高级」页设置网络代理。`,
+            },
+          ];
         return R.jsxs(V, {
           gap: 3,
           children: [
             R.jsx(ch, { title: `帮助` }),
-            R.jsx(J, {
-              children: R.jsxs(V, {
-                paddingInline: 2,
-                paddingBlock: 1,
+            R.jsx(`div`, {
+              className: `doc-card doc-card-pad`,
+              children: R.jsxs(`div`, {
+                className: `help-hero`,
                 children: [
-                  R.jsx(T_, {
-                    children: `水杉输入法是一款 Windows 平台的中文输入法。目前支持 Windows11/Windows10 平台。`,
-                  }),
-                  R.jsxs(T_, {
+                  R.jsxs(`div`, {
+                    className: `doc-hero-row`,
                     children: [
-                      `完整的使用说明见 `,
-                      R.jsx(E_, {
-                        href: `https://github.com/metasequoiaime/msime-windows/wiki`,
-                        children: `Wiki`,
+                      R.jsxs(`div`, {
+                        className: `doc-hero-body`,
+                        children: [
+                          R.jsx(z, {
+                            variant: `caption-1`,
+                            weight: `bold`,
+                            color: `neutral-faded`,
+                            className: `doc-eyebrow`,
+                            children: `帮助与文档`,
+                          }),
+                          R.jsx(z, {
+                            variant: `featured-5`,
+                            weight: `bold`,
+                            attributes: { "data-setting-title": `水杉输入法` },
+                            children: `水杉输入法`,
+                          }),
+                          R.jsx(z, {
+                            variant: `body-2`,
+                            color: `neutral-faded`,
+                            attributes: { style: { lineHeight: 1.7 } },
+                            children: `水杉输入法是一款 Windows 平台的中文输入法。目前支持 Windows 11 / Windows 10。`,
+                          }),
+                        ],
                       }),
-                      `，遇到问题可以先查看`,
-                      ` `,
-                      R.jsx(E_, {
-                        href: `https://github.com/metasequoiaime/msime-windows/wiki/FAQ`,
-                        children: `常见问题（FAQ）`,
-                      }),
-                      `。`,
                     ],
                   }),
-                  R.jsx(V, {
-                    paddingTop: 7,
-                    paddingBottom: 2,
-                    children: R.jsx(Y, { children: `快速上手` }),
-                  }),
-                  R.jsx(T_, {
-                    children: `安装输入法后，可以使用 Win + Space 快捷键切换到水杉输入法。默认是全拼输入法。`,
-                  }),
-                  R.jsx(V, {
-                    paddingTop: 7,
-                    paddingBottom: 2,
-                    children: R.jsx(Y, { children: `基本功能` }),
-                  }),
-                  R.jsxs(V, {
-                    gap: 2,
-                    children: [
-                      R.jsx(T_, {
-                        children: `支持全拼、双拼和五笔。可以在设置窗口下的输入功能分区进行切换。全拼和双拼均支持辅助码。辅助码方案目前支持自然码辅助码、蓝天小雨点、首右2.0、首右plus、小鹤和拼音加加，也可以把自己的辅助码文件放进数据目录下的 helpcodes\\custom 文件夹导入。可以在设置的辅助码分区进行辅助码的开关和切换。打字过程中，全拼使用辅助码需要用大写的字母唤起单码和双码辅助。双拼在开启辅助码的状态下默认使用单码辅助，第二个码是大写字母的情况下，则会使用完整双码进行筛选。`,
-                      }),
-                      R.jsx(T_, {
-                        children: `语音识别和 AI 联想需要自行填入 API 和 token。内测期间，将默认使用开发者个人的 api 和 token，仅供测试使用。云联想目前支持谷歌的云接口，请用户注意网络问题，需要时可在「高级」页设置网络代理。`,
-                      }),
-                      R.jsx(T_, { children: `更多功能欢迎自由探索~` }),
-                    ],
+                  R.jsx(`div`, {
+                    className: `doc-resource-grid`,
+                    children: resources.map((resource) =>
+                      R.jsxs(
+                        `a`,
+                        {
+                          href: resource.url,
+                          target: `_blank`,
+                          rel: `noreferrer`,
+                          className: `doc-resource`,
+                          "data-setting-title": resource.title,
+                          "data-setting-description": resource.description,
+                          children: [
+                            R.jsx(`span`, {
+                              className: `doc-icon-tile doc-icon-tile--accent`,
+                              children: R.jsx(docIcon, {
+                                name: resource.icon,
+                                size: 16,
+                              }),
+                            }),
+                            R.jsxs(`span`, {
+                              className: `doc-resource-body`,
+                              children: [
+                                R.jsx(z, {
+                                  variant: `body-2`,
+                                  weight: `medium`,
+                                  children: resource.title,
+                                }),
+                                R.jsx(z, {
+                                  variant: `caption-1`,
+                                  color: `neutral-faded`,
+                                  children: resource.description,
+                                }),
+                              ],
+                            }),
+                            R.jsx(docIcon, {
+                              name: `arrow-up-right`,
+                              className: `doc-resource-arrow`,
+                              size: 16,
+                            }),
+                          ],
+                        },
+                        resource.title,
+                      ),
+                    ),
                   }),
                 ],
               }),
+            }),
+            R.jsx(`div`, {
+              className: `doc-card doc-card-pad`,
+              children: R.jsxs(`div`, {
+                className: `help-section`,
+                children: [
+                  R.jsx(z, {
+                    variant: `body-1`,
+                    weight: `bold`,
+                    attributes: { "data-setting-title": `快速上手` },
+                    children: `快速上手`,
+                  }),
+                  R.jsx(z, {
+                    variant: `body-2`,
+                    color: `neutral-faded`,
+                    attributes: { style: { lineHeight: 1.8 } },
+                    children: R.jsxs(`span`, {
+                      children: [
+                        `安装输入法后，可以使用 `,
+                        R.jsx(docKbd, { children: `Win` }),
+                        R.jsx(`span`, {
+                          className: `doc-kbd-sep`,
+                          children: `+`,
+                        }),
+                        R.jsx(docKbd, { children: `Space` }),
+                        ` 快捷键切换到「水杉」。默认是全拼输入法。`,
+                      ],
+                    }),
+                  }),
+                ],
+              }),
+            }),
+            R.jsx(`div`, {
+              className: `doc-card doc-card-pad`,
+              children: R.jsxs(`div`, {
+                className: `help-section`,
+                children: [
+                  R.jsx(z, {
+                    variant: `body-1`,
+                    weight: `bold`,
+                    attributes: { "data-setting-title": `基本功能` },
+                    children: `基本功能`,
+                  }),
+                  R.jsx(`div`, {
+                    className: `help-feature-list`,
+                    children: features.map((feature) =>
+                      R.jsxs(
+                        `div`,
+                        {
+                          className: `help-feature`,
+                          children: [
+                            R.jsx(`span`, {
+                              className: `doc-icon-tile`,
+                              children: R.jsx(docIcon, {
+                                name: feature.icon,
+                                size: 16,
+                              }),
+                            }),
+                            R.jsxs(`div`, {
+                              className: `help-feature-body`,
+                              children: [
+                                R.jsx(z, {
+                                  variant: `body-2`,
+                                  weight: `medium`,
+                                  attributes: {
+                                    "data-setting-title": feature.title,
+                                  },
+                                  children: feature.title,
+                                }),
+                                R.jsx(z, {
+                                  variant: `body-2`,
+                                  color: `neutral-faded`,
+                                  attributes: { style: { lineHeight: 1.7 } },
+                                  children: feature.text,
+                                }),
+                              ],
+                            }),
+                          ],
+                        },
+                        feature.title,
+                      ),
+                    ),
+                  }),
+                ],
+              }),
+            }),
+            R.jsx(z, {
+              variant: `caption-1`,
+              color: `neutral-faded`,
+              attributes: {
+                style: { textAlign: `center`, padding: `4px 0 8px` },
+              },
+              children: `更多功能欢迎自由探索～ 没有找到答案？可以前往「反馈」页通过 GitHub、QQ 或 Telegram 联系我们。`,
             }),
           ],
         });
@@ -31647,128 +31957,184 @@ id: `skin`,
           gap: 3,
           children: [
             R.jsx(ch, { title: `关于` }),
-            R.jsx(J, {
-              children: R.jsxs(V, {
-                direction: `row`,
-                gap: 5,
-                align: `center`,
-                paddingInline: 2,
-                paddingBlock: 1,
+            R.jsx(`div`, {
+              className: `doc-card doc-hero`,
+              children: R.jsxs(`div`, {
+                className: `doc-hero-row`,
                 children: [
-                  R.jsx(ph, {}),
-                  R.jsx(V, {
-                    grow: !0,
-                    children: R.jsx(fh, {
-                      eyebrow: `METASEQUOIA IME`,
-                      title: `水杉 IME`,
-                      text: `为现代 Windows 桌面体验打造的开放中文输入法。`,
+                  R.jsx(`span`, {
+                    className: `doc-mark`,
+                    children: R.jsx(`img`, {
+                      src: lh,
+                      width: 42,
+                      height: 42,
+                      alt: ``,
+                      style: { objectFit: `contain` },
                     }),
+                  }),
+                  R.jsxs(`div`, {
+                    className: `doc-hero-body`,
+                    children: [
+                      R.jsx(z, {
+                        variant: `caption-1`,
+                        weight: `bold`,
+                        color: `neutral-faded`,
+                        className: `doc-eyebrow`,
+                        children: `MSIME For Windows`,
+                      }),
+                      R.jsx(z, {
+                        variant: `featured-5`,
+                        weight: `bold`,
+                        attributes: { "data-setting-title": `水杉输入法` },
+                        children: `水杉输入法`,
+                      }),
+                      R.jsx(z, {
+                        variant: `body-2`,
+                        color: `neutral-faded`,
+                        children: `为现代 Windows 桌面体验打造的开放中文输入法。`,
+                      }),
+                      R.jsxs(`span`, {
+                        className: `doc-badges`,
+                        children: [
+                          R.jsx(`span`, {
+                            className: `doc-chip`,
+                            children: `版本 ${dh}`,
+                          }),
+                          R.jsx(`span`, {
+                            className: `doc-chip`,
+                            children: `Windows 10 / 11`,
+                          }),
+                        ],
+                      }),
+                    ],
                   }),
                 ],
               }),
             }),
-            R.jsx(J, {
-              children: R.jsxs(V, {
-                divided: !0,
-                paddingInline: 1,
-                attributes: {
-                  style: { marginBlock: `calc(var(--rs-unit-x5) * -1)` },
-                },
-                children: [
-                  R.jsx(mh, {
-                    left: R.jsxs(V, {
-                      gap: 1,
+            R.jsx(`div`, {
+              className: `doc-card`,
+              children: [
+                R.jsxs(`div`, {
+                  className: `doc-row`,
+                  children: [
+                    R.jsxs(`div`, {
+                      className: `doc-row-body`,
                       children: [
                         R.jsx(z, {
                           variant: `body-2`,
                           weight: `medium`,
+                          attributes: { "data-setting-title": `当前版本` },
                           children: `当前版本`,
                         }),
-                        R.jsx(z, {
-                          variant: `caption-1`,
-                          color: `neutral-faded`,
-                          children: dh,
+                        R.jsxs(`div`, {
+                          className: `doc-row-meta`,
+                          children: [
+                            R.jsx(z, {
+                              variant: `caption-1`,
+                              color: `neutral-faded`,
+                              children: dh,
+                            }),
+                            n &&
+                              R.jsx(z, {
+                                variant: `caption-1`,
+                                color: `neutral-faded`,
+                                children: n,
+                              }),
+                          ],
                         }),
-                        n &&
-                          R.jsx(z, {
-                            variant: `caption-1`,
-                            color: `primary`,
-                            children: n,
-                          }),
                       ],
                     }),
-                    right: R.jsx(H, {
+                    R.jsx(H, {
                       variant: `outline`,
-                      rounded: !0,
                       size: `small`,
                       disabled: e,
                       onClick: () => {
-                        (t(!0),
-                          r(null),
-                          window.setTimeout(() => {
-                            (t(!1), r(`已是最新版本`));
-                          }, 800));
+                        t(!0);
+                        r(null);
+                        window.setTimeout(() => {
+                          t(!1);
+                          r(`已是最新版本`);
+                        }, 800);
                       },
                       children: e ? `正在检查…` : `检查更新`,
                     }),
-                  }),
-                  R.jsx(mh, {
-                    left: R.jsxs(V, {
-                      gap: 1,
+                  ],
+                }),
+                R.jsxs(`div`, {
+                  className: `doc-row`,
+                  children: [
+                    R.jsxs(`div`, {
+                      className: `doc-row-body`,
                       children: [
                         R.jsx(z, {
                           variant: `body-2`,
                           weight: `medium`,
+                          attributes: { "data-setting-title": `自动下载更新` },
                           children: `自动下载更新`,
                         }),
                         R.jsx(z, {
                           variant: `caption-1`,
                           color: `neutral-faded`,
+                          attributes: { style: { lineHeight: 1.55 } },
                           children: `发现新版本时由输入法后台下载并校验，下载完成后在这里提示安装，不会弹窗打扰`,
                         }),
                       ],
                     }),
-                    right: R.jsx(W, {
+                    R.jsx(W, {
                       name: `auto-download`,
                       checked: i,
                       onChange: ({ checked: e }) => a(e),
                     }),
-                  }),
-                  hh.map((e) =>
-                    R.jsx(
-                      mh,
-                      {
-                        href: e.url,
-                        left: R.jsxs(V, {
-                          direction: `row`,
-                          align: `end`,
-                          gap: 2,
-                          children: [
+                  ],
+                }),
+              ],
+            }),
+            R.jsx(`div`, {
+              className: `doc-card`,
+              children: hh.map((item) =>
+                R.jsxs(
+                  `a`,
+                  {
+                    href: item.url,
+                    target: `_blank`,
+                    rel: `noreferrer`,
+                    className: `doc-link-row`,
+                    "data-setting-title": item.title,
+                    "data-setting-description": item.detail || ``,
+                    children: [
+                      R.jsx(`span`, {
+                        className: `doc-icon-tile`,
+                        children: R.jsx(docIcon, {
+                          name: item.icon,
+                          size: 16,
+                        }),
+                      }),
+                      R.jsxs(`span`, {
+                        className: `doc-link-body`,
+                        children: [
+                          R.jsx(z, {
+                            variant: `body-2`,
+                            weight: `medium`,
+                            children: item.title,
+                          }),
+                          item.detail &&
                             R.jsx(z, {
-                              variant: `body-2`,
-                              weight: `medium`,
-                              className: `about-link-title`,
-                              children: e.title,
+                              variant: `caption-1`,
+                              color: `neutral-faded`,
+                              children: item.detail,
                             }),
-                            e.detail &&
-                              R.jsx(z, {
-                                variant: `caption-1`,
-                                color: `neutral-faded`,
-                                children: e.detail,
-                              }),
-                          ],
-                        }),
-                        right: R.jsx(z, {
-                          variant: `body-1`,
-                          color: `neutral-faded`,
-                          children: `↗`,
-                        }),
-                      },
-                      e.title,
-                    ),
-                  ),
-                ],
-              }),
+                        ],
+                      }),
+                      R.jsx(docIcon, {
+                        name: `arrow-up-right`,
+                        className: `doc-link-arrow`,
+                        size: 16,
+                      }),
+                    ],
+                  },
+                  item.title,
+                ),
+              ),
             }),
           ],
         });
@@ -31783,54 +32149,67 @@ id: `skin`,
           gap: 3,
           children: [
             R.jsx(ch, { title: `反馈` }),
-            R.jsx(J, {
-              children: R.jsxs(V, {
-                gap: 1,
-                paddingInline: 2,
-                paddingBlock: 1,
+            R.jsx(`div`, {
+              className: `doc-card doc-hero`,
+              children: R.jsxs(`div`, {
+                className: `doc-hero-row`,
                 children: [
-                  R.jsx(z, {
-                    variant: `caption-1`,
-                    weight: `bold`,
-                    color: `primary`,
-                    attributes: { style: { letterSpacing: `0.08em` } },
-                    children: `反馈与交流`,
-                  }),
-                  R.jsx(z, {
-                    variant: `featured-5`,
-                    weight: `bold`,
-                    children: `告诉我们你的想法`,
-                  }),
-                  R.jsx(z, {
-                    variant: `caption-1`,
-                    color: `neutral-faded`,
-                    children: `遇到问题或有功能建议时，可以通过以下渠道提交和交流。`,
+                  R.jsxs(`div`, {
+                    className: `doc-hero-body`,
+                    children: [
+                      R.jsx(z, {
+                        variant: `caption-1`,
+                        weight: `bold`,
+                        color: `neutral-faded`,
+                        className: `doc-eyebrow`,
+                        children: `反馈与交流`,
+                      }),
+                      R.jsx(z, {
+                        variant: `featured-5`,
+                        weight: `bold`,
+                        attributes: {
+                          "data-setting-title": `告诉我们你的想法`,
+                        },
+                        children: `告诉我们你的想法`,
+                      }),
+                      R.jsx(z, {
+                        variant: `body-2`,
+                        color: `neutral-faded`,
+                        children: `遇到问题或有功能建议时，可以通过以下渠道提交和交流。`,
+                      }),
+                    ],
                   }),
                 ],
               }),
             }),
-            a_.map((e) => R.jsx(o_, { channel: e }, e.icon)),
-            R.jsx(J, {
-              children: R.jsxs(V, {
-                direction: `row`,
-                gap: 4,
-                align: `start`,
+            R.jsx(`div`, {
+              className: `doc-card`,
+              children: a_.map((e) => R.jsx(o_, { channel: e }, e.brand)),
+            }),
+            R.jsx(`div`, {
+              className: `doc-card doc-note`,
+              children: R.jsxs(`div`, {
+                className: `doc-note-row`,
                 children: [
-                  R.jsx(V, {
-                    shrink: !1,
-                    children: R.jsx(z, {
-                      variant: `caption-1`,
-                      weight: `bold`,
-                      children: `提交问题时建议附上`,
-                    }),
+                  R.jsx(`span`, {
+                    className: `doc-icon-tile`,
+                    children: R.jsx(docIcon, { name: `info`, size: 16 }),
                   }),
-                  R.jsx(V, {
-                    grow: !0,
-                    children: R.jsx(z, {
-                      variant: `caption-1`,
-                      color: `neutral-faded`,
-                      children: `系统版本、输入方案、复现步骤、相关截图，以及 Debug 输出中的关键日志。`,
-                    }),
+                  R.jsxs(`div`, {
+                    className: `doc-note-body`,
+                    children: [
+                      R.jsx(z, {
+                        variant: `body-2`,
+                        weight: `medium`,
+                        children: `提交问题时建议附上`,
+                      }),
+                      R.jsx(z, {
+                        variant: `body-2`,
+                        color: `neutral-faded`,
+                        attributes: { style: { lineHeight: 1.6 } },
+                        children: `系统版本、输入方案、复现步骤、相关截图，以及 Debug 输出中的关键日志。`,
+                      }),
+                    ],
                   }),
                 ],
               }),
