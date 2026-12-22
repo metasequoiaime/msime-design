@@ -712,7 +712,7 @@
 .doc-link-arrow {
   flex-shrink: 0;
   color: var(--rs-color-foreground-neutral-faded);
-  transition: color 120ms ease, transform 120ms ease;
+  transition: color 120ms ease;
 }
 .doc-link-row:hover .doc-link-arrow {
   color: var(--rs-color-foreground-neutral);
@@ -756,11 +756,10 @@
 .doc-resource-arrow {
   flex-shrink: 0;
   color: var(--rs-color-foreground-neutral-faded);
-  transition: color 120ms ease, transform 120ms ease;
+  transition: color 120ms ease;
 }
 .doc-resource:hover .doc-resource-arrow {
   color: var(--rs-color-foreground-neutral);
-  transform: translate(1px, -1px);
 }
 .help-section {
   display: flex;
@@ -893,4 +892,11 @@
   flex-direction: column;
   min-width: 0;
   gap: 2px;
+}
+
+/* 所有密码框的圆点统一成「翻译与英文候选」凭据输入框的样式：13px 等宽、无字距，更紧凑。 */
+input[type="password"] {
+  font-family: Consolas, "Cascadia Mono", ui-monospace, monospace !important;
+  font-size: 13px !important;
+  letter-spacing: 0 !important;
 }
