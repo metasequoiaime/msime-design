@@ -21,6 +21,9 @@
 | `symbols.svg` | U+F6BA | 表情面板：符号 |
 | `clipboard.svg` | U+E77F | 表情面板：剪贴板 |
 | `search.svg` | U+E721 | 表情面板：搜索 |
+| `chrome-minimize.svg` | U+E921 | 符号面板标题栏：最小化（ChromeMinimize） |
+| `chrome-maximize.svg` | U+E922 | 符号面板标题栏：最大化（ChromeMaximize） |
+| `chrome-close.svg` | U+E8BB | 符号面板标题栏：关闭（ChromeClose） |
 | `keyboard.svg` | U+E765 | 屏幕键盘（键） |
 | `handwriting.svg` | U+EE56 | 手写（手） |
 | `settings.svg` | U+E713 | 设置（设） |
