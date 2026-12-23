@@ -1225,7 +1225,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 4px 0 16px;
+        padding: 0 0 0 16px;
       }
       .sym-window-title {
         font-size: 13px;
@@ -1237,22 +1237,22 @@
         display: flex;
         align-items: center;
         gap: 2px;
+        height: 100%;
         flex: none;
       }
       .sym-win-btn {
-        width: 32px;
-        height: 26px;
+        width: 42px;
+        height: 100%;
         padding: 0;
         margin: 0;
-        border-radius: 5px;
+        border-radius: 0;
         display: grid;
         place-items: center;
-        color: var(--ink-2);
-        transition: background 0.12s ease, color 0.12s ease;
+        color: var(--ink);
+        cursor: default;
       }
       .sym-win-btn:hover {
-        background: var(--control-hover);
-        color: var(--ink);
+        background: color-mix(in srgb, var(--ink) 4%, transparent);
       }
       .sym-win-btn.close:hover {
         background: #c42b1c;
