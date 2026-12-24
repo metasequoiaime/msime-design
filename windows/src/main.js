@@ -28074,6 +28074,26 @@ var v2 = [
                       },
                       `kana`,
                     ),
+                    R.jsx(
+                      Z,
+                      {
+                        sub: !0,
+                        title: `组字时逗号和句点翻页`,
+                        description: `默认关闭：按逗号、句点提交候选并输入「、」「。」；开启后改为翻页，还需在快捷键中开启 , / . 翻页`,
+                        control: R.jsx(W, { name: `ja-comma-paging` }),
+                      },
+                      `comma-paging`,
+                    ),
+                    R.jsx(
+                      Z,
+                      {
+                        sub: !0,
+                        title: `括号键显示候选列表`,
+                        description: `开启日文标点后，输入 [ ] { } 优先显示「」『』【】等括号候选，再用空格、数字或鼠标选择；关闭或半角标点时直接上屏`,
+                        control: R.jsx(W, { name: `ja-brackets` }),
+                      },
+                      `brackets`,
+                    ),
                   ],
                 }),
               ],
@@ -28522,6 +28542,27 @@ var v2 = [
                 title: `成对标点自动补全`,
                 description: `输入左侧符号时自动补全右侧符号，并将光标置于中间`,
                 control: R.jsx(W, { name: `pair` }),
+              }),
+            }),
+            R.jsx(J, {
+              children: R.jsx(Z, {
+                title: `全半角跟随语言`,
+                description: `开启后切换到中文/日文时恢复该语言上次使用的全半角，英文保持半角；默认都为半角，输入中按 Ctrl+Shift+Space 会修改当前语言的记忆`,
+                control: R.jsx(W, { name: `fw-follow` }),
+              }),
+            }),
+            R.jsx(J, {
+              children: R.jsx(Z, {
+                title: `中文使用全角`,
+                description: `「全半角跟随语言」开启时，中文输入使用全角；关闭为半角`,
+                control: R.jsx(W, { name: `fw-zh` }),
+              }),
+            }),
+            R.jsx(J, {
+              children: R.jsx(Z, {
+                title: `日文使用全角`,
+                description: `「全半角跟随语言」开启时，日文输入使用全角；关闭为半角`,
+                control: R.jsx(W, { name: `fw-ja` }),
               }),
             }),
             R.jsx(J, {
