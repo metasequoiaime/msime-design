@@ -28204,7 +28204,7 @@ var v2 = [
                   R.jsxs(R.Fragment, {
                     children: [
                       R.jsx(X, {
-                        children: `开启后两个读音互相匹配，如输入 zhang 也可命中 zang 开头的词；全拼与双拼均生效。每页首个模糊音候选只在读音不同的字后显示正确拼写`,
+                        children: `开启后两个读音互相匹配，如输入 zhang 也可命中 zang 开头的词；全拼与双拼均生效`,
                       }),
                       R.jsx(vc, {
                         name: `fuzzy-values`,
@@ -28227,6 +28227,17 @@ var v2 = [
                               ),
                             }),
                           ],
+                        }),
+                      }),
+                      R.jsx(Z, {
+                        sub: !0,
+                        disabled: !m,
+                        title: `标出正确拼写`,
+                        description: `每页首个模糊音候选在读音不同的字后显示正确拼写，如“桌(zhuo)子”`,
+                        control: R.jsx(W, {
+                          name: `fuzzy-hint`,
+                          defaultChecked: !0,
+                          disabled: !m,
                         }),
                       }),
                       !m && R.jsx(X, { children: `开启总开关后生效` }),
