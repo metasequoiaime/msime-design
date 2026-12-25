@@ -30243,7 +30243,9 @@ id: `skin`,
       component: function () {
         let [e, t] = _.useState([`ralt`, `space`, `f9`]),
           [n, r] = _.useState(`简体中文`),
-          [i, a] = _.useState(`TSF 上屏`);
+          [i, a] = _.useState(`TSF 上屏`),
+          [muteOthers, setMuteOthers] = _.useState(!0),
+          [keptVolume, setKeptVolume] = _.useState(`静音`);
         return R.jsxs(V, {
           gap: 3,
           children: [
@@ -30257,10 +30259,48 @@ id: `skin`,
             }),
             R.jsx(m2, {}),
             R.jsx(J, {
-              children: R.jsx(Z, {
-                title: `录音时静音其他声音`,
-                description: `录音期间暂时关闭系统中其他应用的播放声音，结束后自动恢复`,
-                control: R.jsx(W, { name: `mute`, defaultChecked: !0 }),
+              children: R.jsx(sh, {
+                children: [
+                  R.jsx(
+                    Z,
+                    {
+                      title: `录音时静音其他声音`,
+                      description: `录音期间暂时关闭或压低其他应用的播放声音，结束后自动恢复`,
+                      control: R.jsx(W, {
+                        name: `mute`,
+                        checked: muteOthers,
+                        onChange: ({ checked: e }) => setMuteOthers(e),
+                      }),
+                    },
+                    `mute`,
+                  ),
+                  muteOthers &&
+                    R.jsx(
+                      Z,
+                      {
+                        title: `保留音量`,
+                        description: `选百分比时，其他应用按各自原音量的这个比例继续播放`,
+                        control: R.jsx(q, {
+                          name: `duck-volume`,
+                          value: keptVolume,
+                          onChange: setKeptVolume,
+                          options: [
+                            `静音`,
+                            `10%`,
+                            `20%`,
+                            `30%`,
+                            `40%`,
+                            `50%`,
+                            `60%`,
+                            `70%`,
+                            `80%`,
+                            `90%`,
+                          ],
+                        }),
+                      },
+                      `kept`,
+                    ),
+                ],
               }),
             }),
             R.jsxs(J, {
