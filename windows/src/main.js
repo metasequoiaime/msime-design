@@ -28557,6 +28557,13 @@ var v2 = [
             }),
             R.jsx(J, {
               children: R.jsx(Z, {
+                title: `按 Tab 跳出成对标点`,
+                description: `「成对标点自动补全」开启时，光标右边是自动补全的右侧符号就跳到它后面，其他时候 Tab 照常`,
+                control: R.jsx(W, { name: `pair-tab` }),
+              }),
+            }),
+            R.jsx(J, {
+              children: R.jsx(Z, {
                 title: `全半角跟随语言`,
                 description: `开启后切换到中文/日文时恢复该语言上次使用的全半角，英文保持半角；默认都为半角，输入中按 Ctrl+Shift+Space 会修改当前语言的记忆`,
                 control: R.jsx(W, { name: `fw-follow` }),
