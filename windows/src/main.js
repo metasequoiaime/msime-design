@@ -24929,6 +24929,14 @@ function w_(e) {
                 control: R.jsx(H, { color: `primary`, children: `打开` }),
               }),
             }),
+            e.extraRow &&
+              R.jsx(V, {
+                borderTop: !0,
+                borderColor: `neutral-faded`,
+                paddingBlock: 4,
+                paddingInline: 6,
+                children: e.extraRow,
+              }),
             R.jsxs(V, {
               borderTop: !0,
               borderColor: `neutral-faded`,
@@ -30403,12 +30411,23 @@ id: `skin`,
       title: `手写识别板`,
       icon: `handwriting.svg`,
       component: function () {
+        let [e, t] = _.useState(`直接上屏`);
         return R.jsx(w_, {
           pageTitle: `手写识别板`,
           rowTitle: `打开手写识别板`,
           description: `使用鼠标或触控方式手写输入，自动识别候选汉字`,
           darkImage: `handwriting_board.png`,
           lightImage: `handwriting_board_light.png`,
+          extraRow: R.jsx(Z, {
+            title: `选字方式`,
+            description: `点选识别出的字符时直接输入到当前输入框，或仅复制到剪贴板`,
+            control: R.jsx(q, {
+              name: `handwriting-select-action`,
+              value: e,
+              onChange: t,
+              options: [`直接上屏`, `复制到剪贴板`],
+            }),
+          }),
         });
       },
     },

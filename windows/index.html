@@ -2773,7 +2773,7 @@
           <div class="hw-right">
             <div class="hw-right-head"><span>识别结果</span><span class="hw-count" id="hwCount">12 个候选</span></div>
             <div class="hw-grid" id="hwGrid"></div>
-            <div class="hw-hint" id="hwHint">点击候选结果即可复制</div>
+            <div class="hw-hint" id="hwHint">点击候选结果即可直接上屏</div>
           </div>
         </div>
       </div>
@@ -3891,7 +3891,7 @@
           } else {
             hwCandidates = hwCandidateSets[hwStrokes.length % hwCandidateSets.length].slice();
             hwSelected = 0;
-            if (hwHint) hwHint.textContent = "点击候选结果即可复制";
+            if (hwHint) hwHint.textContent = "点击候选结果即可直接上屏";
           }
           renderHwGrid();
           drawHwStrokes();
@@ -3913,7 +3913,7 @@
           ];
           hwCandidates = ["大", "太", "天", "犬", "木", "人", "个", "八", "入", "丈", "夫", "头"];
           hwSelected = 0;
-          if (hwHint) hwHint.textContent = "点击候选结果即可复制";
+          if (hwHint) hwHint.textContent = "点击候选结果即可直接上屏";
           renderHwGrid();
           drawHwStrokes();
           hwCanvas.addEventListener("pointerdown", (event) => {
