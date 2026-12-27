@@ -31755,6 +31755,13 @@ id: `skin`,
             }),
             R.jsx(J, {
               children: R.jsx(Z, {
+                title: `记住窗口大小`,
+                description: `下次打开设置窗口时沿用上次关闭时的大小，位置始终在屏幕中间。关闭后每次按默认大小打开。`,
+                control: R.jsx(W, { name: `remember-window-size`, defaultChecked: !0 }),
+              }),
+            }),
+            R.jsx(J, {
+              children: R.jsx(Z, {
                 title: `启动动画`,
                 description: `打开设置窗口时先在窗口中央显示齿轮图标，再淡入主界面。关闭后只短暂显示纯色背景。`,
                 control: R.jsx(W, { name: `launch-anim`, defaultChecked: !0 }),
