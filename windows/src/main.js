@@ -22662,6 +22662,10 @@ var ig = [
     `DengXian`,
     `KaiTi`,
     `FangSong`,
+    `Noto Sans JP`,
+    `Yu Gothic UI`,
+    `Meiryo UI`,
+    `MS Gothic`,
     `Segoe UI`,
     `Arial`,
     `Calibri`,
@@ -28644,9 +28648,11 @@ var v2 = [
           [e, t] = _.useState(!1),
           [n, r] = _.useState(`机器人`),
           [i, a] = _.useState(`Segoe UI`),
+          [chineseFont, setChineseFont] = _.useState(`Noto Sans SC`),
+          [japaneseFont, setJapaneseFont] = _.useState(`Noto Sans JP`),
           [o, s] = _.useState(`18`),
           [c, l] = _.useState(`15`),
-          [u, d] = _.useState(`跟随主字体`),
+          [u, d] = _.useState(`跟随候选字体`),
           [f, p] = _.useState(`自动`),
           [m, h] = _.useState(`auto`),
           [g, v] = _.useState(`auto`),
@@ -28847,7 +28853,38 @@ var v2 = [
                   R.jsx(
                     Z,
                     {
-                      title: `候选窗主字体`,
+                      title: `候选窗中文字体`,
+                      description: `输入中文时使用的字体`,
+                      control: R.jsx(q, {
+                        name: `font-zh`,
+                        value: chineseFont,
+                        onChange: setChineseFont,
+                        options: ig,
+                        width: 42,
+                      }),
+                    },
+                    `font-zh`,
+                  ),
+                  R.jsx(
+                    Z,
+                    {
+                      title: `候选窗日文字体`,
+                      description: `输入日文时使用的字体`,
+                      control: R.jsx(q, {
+                        name: `font-ja`,
+                        value: japaneseFont,
+                        onChange: setJapaneseFont,
+                        options: ig,
+                        width: 42,
+                      }),
+                    },
+                    `font-ja`,
+                  ),
+                  R.jsx(
+                    Z,
+                    {
+                      title: `候选窗英文字体`,
+                      description: `拉丁字母优先使用，汉字回落到当前语言的字体`,
                       control: R.jsx(q, {
                         name: `font`,
                         value: i,
@@ -28864,7 +28901,7 @@ var v2 = [
                       children: [
                         R.jsx(Z, {
                           title: `候选窗补充字体`,
-                          description: `主字体缺字时按以下顺序回落，最后使用系统字体。`,
+                          description: `当前语言字体缺字时按以下顺序回落，最后使用系统字体。`,
                         }),
                         R.jsx(dg, {}),
                       ],
@@ -28901,12 +28938,12 @@ var v2 = [
                     Z,
                     {
                       title: `候选译文字体`,
-                      description: `候选词翻译与音标使用的字体，跟随主字体时与候选文字一致`,
+                      description: `候选词翻译与音标使用的字体，跟随候选字体时与候选文字一致`,
                       control: R.jsx(q, {
                         name: `tfont`,
                         value: u,
                         onChange: d,
-                        options: [`跟随主字体`, ...ig],
+                        options: [`跟随候选字体`, ...ig],
                         width: 42,
                       }),
                     },
