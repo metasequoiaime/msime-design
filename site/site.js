@@ -23,7 +23,8 @@
     macos: { entry: "macos/index.html", file: "macos/all-design-reference.html" },
     "macos-settings": { entry: "macos/settings/index.html", file: "macos/settings-design-reference.html", section: "macos", component: "settings" },
     "macos-toolbar": { entry: "macos/toolbar/index.html", file: "macos/floating-toolbar-design-reference.html", section: "macos", component: "toolbar" },
-    android: { entry: "android/index.html", file: "android/keyboard-design-reference.html" },
+    android: { entry: "android/index.html", file: "android/all-design-reference.html" },
+    "android-keyboard": { entry: "android/keyboard/index.html", file: "android/keyboard-design-reference.html", section: "android", component: "layouts" },
     icons: { entry: "icons/index.html", file: "icons/app-icon-design-reference.html" },
   };
   const NAV = [
@@ -58,6 +59,14 @@
       ["handwriting", "手写识别板"],
       ["voice", "语音输入"],
       ["badge", "状态提示"],
+    ],
+    android: [
+      ["phone", "交互稿"],
+      ["settings", "设置"],
+      ["layouts", "键盘布局"],
+      ["panels", "键盘面板"],
+      ["tablet", "平板与折叠屏"],
+      ["tokens", "设计规格"],
     ],
   };
   const isLocalFile = location.protocol === "file:";

@@ -38,6 +38,7 @@
         --key-press: #e5e5eb;
         --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.05);
         --shadow-preview: 0 18px 44px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+        --shadow-window: 0 8px 24px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
 
         /* 候选窗、状态提示：内置 Fluent 皮肤（msime-windows skins/default/fluent/skin.toml） */
         --cand-bg: #ffffff;
@@ -102,7 +103,8 @@
         --key-mod-hover: rgba(255, 255, 255, 0.09);
         --key-press: #34343c;
         --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.28);
-        --shadow-preview: 0 20px 50px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.36);
+        --shadow-preview: 0 12px 32px rgba(0, 0, 0, 0.2), 0 1px 4px rgba(0, 0, 0, 0.14);
+        --shadow-window: 0 8px 24px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.1);
 
         --cand-bg: #202020;
         --cand-border: #9b9b9b2e;
@@ -221,12 +223,13 @@
 
       /* ---------- 设置窗口 ---------- */
       .settings-frame-wrap {
-        width: 948px;
-        height: 765px;
+        width: 944.9px;
+        height: 762.3px;
         max-width: none;
         flex: none;
-        border-radius: 10px;
+        border-radius: 8px;
         overflow: hidden;
+        box-shadow: var(--shadow-window);
       }
       .settings-frame-wrap iframe {
         width: 100%;

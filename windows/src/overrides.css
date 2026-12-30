@@ -564,11 +564,9 @@
   gap: 0;
   background: transparent !important;
 }
+/* 投影由外层页面给，避免被 iframe 裁成一圈深色边 */
 .stage.embed .window {
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-[data-rs-color-mode="dark"] .stage.embed .window {
-  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.32);
+  box-shadow: none;
 }
 
 /* ===== 关于 / 帮助 / 反馈页面 ===== */

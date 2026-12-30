@@ -89,57 +89,65 @@
       }
       .btn-secondary:hover { background: var(--site-panel-2); color: var(--site-ink); }
 
-      /* 首屏右侧：窗口结构示意（纯装饰） */
+      /* 首屏右侧：设置窗口缩略示意（纯装饰）；标题栏按当前系统显示 Windows 或 macOS 样式 */
       .demo {
-        width: 100%; max-width: 460px; margin-left: auto;
-        overflow: hidden; border-radius: 20px;
-        background: var(--site-panel);
+        width: 100%; max-width: 392px; margin-left: auto;
+        overflow: hidden; border-radius: 8px;
+        background: color-mix(in srgb, var(--site-panel) 62%, var(--site-bg));
         box-shadow: var(--site-shadow), 0 0 0 1px var(--site-hair);
+        color: var(--site-ink); font-size: 11.5px; line-height: 16px;
+        user-select: none; -webkit-user-select: none;
       }
-      .demo-titlebar {
-        display: flex; align-items: center; gap: 10px;
-        min-height: 46px; padding: 0 16px;
-        box-shadow: inset 0 -1px 0 var(--site-hair);
-      }
-      .demo-titlebar .dots { display: flex; gap: 6px; }
-      .demo-titlebar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--site-hair-2); }
-      .demo-titlebar .demo-title { font-size: 13px; font-weight: 600; color: var(--site-ink); }
-      .demo-titlebar .demo-tag {
-        margin-left: auto; padding: 2px 9px; border-radius: 999px;
-        background: var(--site-accent-soft); color: var(--site-accent-ink);
-        font-size: 11.5px; font-weight: 600;
-      }
-      .demo-body { display: flex; min-height: 258px; }
-      .demo-side {
-        flex: none; width: 136px; padding: 12px 10px;
-        background: var(--site-panel-2);
-        box-shadow: inset -1px 0 0 var(--site-hair);
-        display: flex; flex-direction: column; gap: 2px;
-      }
+      .demo-titlebar { display: flex; align-items: center; height: 28px; padding-left: 12px; font-size: 11px; }
+      .demo-title { flex: 1; opacity: .92; }
+      .demo-lights { display: none; }
+      .demo-caption { display: flex; align-self: stretch; }
+      .demo-caption span { display: grid; place-items: center; width: 34px; transition: background-color .12s, color .12s; }
+      .demo-caption svg { width: 8px; height: 8px; }
+      .demo-caption span:hover { background: color-mix(in srgb, var(--site-ink) 7%, transparent); }
+      .demo-caption .close:hover { background: #c42b1c; color: #fff; }
+      /* macOS：左侧红绿灯 */
+      .demo[data-platform="mac"] { border-radius: 10px; }
+      .demo[data-platform="mac"] .demo-titlebar { gap: 10px; padding-left: 10px; }
+      .demo[data-platform="mac"] .demo-lights { display: flex; gap: 6px; }
+      .demo[data-platform="mac"] .demo-caption { display: none; }
+      .demo-lights i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .14); }
+
+      .demo-body { display: flex; }
+      .demo-side { flex: none; width: 108px; padding: 4px 0 12px 7px; display: flex; flex-direction: column; gap: 2px; }
       .demo-side .item {
-        padding: 7px 10px; border-radius: 8px;
-        font-size: 12.5px; color: var(--site-muted);
+        position: relative; display: flex; align-items: center; gap: 7px;
+        height: 22px; padding: 0 8px; border-radius: 4px;
+        color: var(--site-body); font-size: 11px; white-space: nowrap;
+        transition: background-color .12s;
       }
-      .demo-side .item.active {
-        background: var(--site-accent-soft); color: var(--site-accent-ink); font-weight: 600;
+      .demo-side .item:hover { background: color-mix(in srgb, var(--site-ink) 5%, transparent); }
+      .demo-side .item.active { background: color-mix(in srgb, var(--site-ink) 8%, transparent); color: var(--site-ink); }
+      /* 选中项左侧的胶囊条，比例同设置窗口侧栏 */
+      .demo-side .item.active::before {
+        content: ""; position: absolute; left: -1px; top: 5px; bottom: 5px;
+        width: 2.5px; border-radius: 999px; background: var(--site-accent);
       }
-      .demo-main { flex: 1; min-width: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
-      .demo-main .demo-page-title { font-size: 14px; font-weight: 700; color: var(--site-ink); }
-      .demo-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .demo-row .label { font-size: 12.5px; color: var(--site-body); }
-      .demo-row .sublabel { display: block; font-size: 11px; color: var(--site-muted); }
-      .demo-switch { flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--site-accent); position: relative; }
+      .demo-side svg { flex: none; width: 12px; height: 12px; }
+
+      .demo-main { flex: 1; min-width: 0; padding: 4px 14px 14px 13px; }
+      .demo-page-title { display: block; margin-bottom: 8px; font-size: 13px; line-height: 22px; font-weight: 600; }
+      .demo-card { border-radius: 7px; background: var(--site-panel); box-shadow: 0 0 0 1px var(--site-hair); }
+      .demo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 6px 11px; }
+      .demo-row + .demo-row { border-top: 1px solid var(--site-hair); }
+      .demo-row .label { font-weight: 500; }
+      .demo-row .sublabel { display: block; font-size: 10px; line-height: 14px; font-weight: 400; color: var(--site-muted); }
+      .demo-switch { flex: none; width: 24px; height: 13px; border-radius: 999px; background: var(--site-accent); position: relative; }
       .demo-switch::after {
         content: ""; position: absolute; top: 2px; right: 2px;
-        width: 16px; height: 16px; border-radius: 50%; background: var(--site-btn-fg);
+        width: 9px; height: 9px; border-radius: 50%; background: var(--site-btn-fg);
       }
       .demo-select {
-        flex: none; padding: 4px 10px; border-radius: 8px;
-        background: var(--site-panel-2); color: var(--site-ink);
-        font-size: 12px; box-shadow: inset 0 0 0 1px var(--site-hair);
+        flex: none; padding: 2px 7px; border-radius: 4px;
+        font-size: 10.5px; line-height: 15px; box-shadow: inset 0 0 0 1px var(--site-hair-2);
       }
-      .demo-swatches { display: flex; gap: 6px; }
-      .demo-swatches i { width: 18px; height: 18px; border-radius: 6px; display: block; }
+      .demo-swatches { display: flex; gap: 5px; }
+      .demo-swatches i { width: 12px; height: 12px; border-radius: 50%; display: block; }
 
       /* ---- 区块 ---- */
       .section { padding-top: clamp(40px, 5vw, 64px); }
@@ -267,21 +275,28 @@
 
         <div class="demo" aria-hidden="true">
           <div class="demo-titlebar">
-            <span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-            <span class="demo-title">水杉输入法 · 设置</span>
-            <span class="demo-tag">参考稿</span>
+            <span class="demo-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span>
+            <span class="demo-title">水杉输入法设置</span>
+            <!-- Segoe Fluent Icons 的 ChromeMinimize / ChromeMaximize / ChromeClose，取自 assets/fluent-icons -->
+            <span class="demo-caption">
+              <span><svg viewBox="0 0 2048 2048" fill="currentColor"><path d="M102 1024Q81 1024 62.5 1016Q44 1008 30 994Q16 980 8 961.5Q0 943 0 922Q0 901 8 882.5Q16 864 30 849.5Q44 835 62.5 827Q81 819 102 819H1946Q1967 819 1985.5 827Q2004 835 2018 849.5Q2032 864 2040 882.5Q2048 901 2048 922Q2048 943 2040 961.5Q2032 980 2018 994Q2004 1008 1985.5 1016Q1967 1024 1946 1024Z"/></svg></span>
+              <span><svg viewBox="0 0 2048 2048" fill="currentColor"><path d="M302 2048Q242 2048 187 2023.5Q132 1999 90.5 1957.5Q49 1916 24.5 1861Q0 1806 0 1746V302Q0 242 24.5 187Q49 132 90.5 90.5Q132 49 187 24.5Q242 0 302 0H1746Q1806 0 1861 24.5Q1916 49 1957.5 90.5Q1999 132 2023.5 187Q2048 242 2048 302V1746Q2048 1806 2023.5 1861Q1999 1916 1957.5 1957.5Q1916 1999 1861 2023.5Q1806 2048 1746 2048ZM1741 1843Q1762 1843 1780.5 1835Q1799 1827 1813 1813Q1827 1799 1835 1780.5Q1843 1762 1843 1741V307Q1843 286 1835 267.5Q1827 249 1813 235Q1799 221 1780.5 213Q1762 205 1741 205H307Q286 205 267.5 213Q249 221 235 235Q221 249 213 267.5Q205 286 205 307V1741Q205 1762 213 1780.5Q221 1799 235 1813Q249 1827 267.5 1835Q286 1843 307 1843Z"/></svg></span>
+              <span class="close"><svg viewBox="0 0 2048 2048" fill="currentColor"><path d="M1024 1169 175 2018Q145 2048 103 2048Q59 2048 29.5 2018.5Q0 1989 0 1945Q0 1903 30 1873L879 1024L30 175Q0 145 0 102Q0 81 8 62Q16 43 30 29.5Q44 16 63 8Q82 0 103 0Q145 0 175 30L1024 879L1873 30Q1903 0 1946 0Q1967 0 1985.5 8Q2004 16 2018 30Q2032 44 2040 62.5Q2048 81 2048 102Q2048 145 2018 175L1169 1024L2018 1873Q2048 1903 2048 1945Q2048 1966 2040 1985Q2032 2004 2018.5 2018Q2005 2032 1986 2040Q1967 2048 1946 2048Q1903 2048 1873 2018Z"/></svg></span>
+            </span>
           </div>
           <div class="demo-body">
             <div class="demo-side">
-              <span class="item active">输入</span>
-              <span class="item">个性化</span>
-              <span class="item">工具</span>
-              <span class="item">数据</span>
-              <span class="item">支持</span>
-              <span class="item">其他</span>
+              <span class="item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h.01"></path><path d="M12 12h.01"></path><path d="M14 8h.01"></path><path d="M16 12h.01"></path><path d="M18 8h.01"></path><path d="M6 8h.01"></path><path d="M7 16h10"></path><path d="M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect></svg>输入</span>
+              <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>外观</span>
+              <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"></path></svg>皮肤</span>
+              <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path></svg>悬浮工具栏</span>
+              <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>语音输入</span>
+              <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>屏幕键盘</span>
+              <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8"></path><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path></svg>手写识别板</span>
             </div>
             <div class="demo-main">
               <span class="demo-page-title">输入</span>
+              <div class="demo-card">
               <div class="demo-row">
                 <span class="label">候选框跟随光标<span class="sublabel">输入时在光标附近显示候选</span></span>
                 <span class="demo-switch"></span>
@@ -302,6 +317,7 @@
               <div class="demo-row">
                 <span class="label">候选字号<span class="sublabel">随设置窗口缩放</span></span>
                 <span class="demo-select">中</span>
+              </div>
               </div>
             </div>
           </div>
@@ -358,15 +374,15 @@
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z" /></svg>
               </span>
               <div>
-                <div class="platform-title">Android 键盘</div>
-                <div class="platform-sub">单屏明暗切换，可点击交互</div>
+                <div class="platform-title">Android</div>
+                <div class="platform-sub">设置、键盘、面板与平板</div>
               </div>
             </div>
             <p class="platform-desc">
-              Android 键盘交互参考稿，按 msime-android 的 Gboard 1:1 规格与 Material You 配色还原，支持明暗切换、按键点击反馈与 Material 图标。
+              Material 风格的整套界面：设置与桌面端同序，全键、九键、十四键、双拼等键盘都可以打字，附颜色与尺寸规格。
             </p>
             <div class="platform-foot">
-              <code>android/keyboard-design-reference.html</code>
+              <code>android/all-design-reference.html</code>
               <span class="go">打开参考稿<span class="site-chev" aria-hidden="true"></span></span>
             </div>
           </a>
@@ -475,6 +491,7 @@
       (() => {
         const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
         if (!isMac) return;
+        document.querySelector(".demo").dataset.platform = "mac";
         const winIcon =
           '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>';
         const macIcon =

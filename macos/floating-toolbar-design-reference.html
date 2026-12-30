@@ -79,40 +79,45 @@
   --site-accent-soft: rgba(58, 110, 146, .1); --site-accent-ring: rgba(58, 110, 146, .26);
   --site-btn: #3A6E92; --site-tree: #5B7486; --site-glow: #FFFFFF; --site-sky: #9CC7E6;
 }
-/* 深色 */
+/*
+ * 深色：四季共用冷调石板灰底，只在色相上微调；季节感交给强调色和同一色系的淡淡光晕，
+ * 不混用对比色，也不压到接近纯黑，避免发闷、发脏。
+ * 每季只需定 --h / --c（底色色相与彩度）、强调色和三团光晕。
+ */
 [data-theme="dark"] {
-  --site-bg: #0E1712; --site-bg-t: rgba(14, 23, 18, .84);
-  --site-panel: #15211A; --site-panel-2: #1C2B22;
-  --site-ink: #F1F0E9; --site-body: #C8CABF; --site-muted: #94978D;
-  --site-accent: #7FE08E; --site-accent-ink: #8FE59C;
-  --site-accent-soft: rgba(127, 224, 142, .12); --site-accent-ring: rgba(127, 224, 142, .3);
-  --site-btn: #7FE08E; --site-btn-fg: #14200F; --site-tree: #7FE08E;
-  --site-hair: rgba(255, 255, 255, .08); --site-hair-2: rgba(255, 255, 255, .15);
-  --site-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .42);
-  --site-deep: #121310; --site-deep-2: #1E1F1B; --site-glow: #7FE08E;
-  --site-seal: #C4573A; --site-warn: #E0A56A; --site-warn-soft: rgba(224, 165, 106, .12);
+  --h: 228; --c: .013;
+  --site-bg: oklch(25% var(--c) var(--h)); --site-bg-t: oklch(25% var(--c) var(--h) / .84);
+  --site-panel: oklch(28.5% var(--c) var(--h)); --site-panel-2: oklch(33% calc(var(--c) * 1.25) var(--h));
+  --site-ink: oklch(95.5% .005 var(--h)); --site-body: oklch(86% .008 var(--h)); --site-muted: oklch(73% .01 var(--h));
+  /* 夏：薄荷绿，湖水青 */
+  --site-accent: oklch(80% .105 162);
+  --site-blob-1: oklch(70% .1 168); --site-blob-2: oklch(70% .09 200); --site-blob-3: oklch(70% .08 175);
+  --site-accent-ink: color-mix(in oklch, var(--site-accent) 88%, white);
+  --site-accent-soft: color-mix(in srgb, var(--site-accent) 14%, transparent);
+  --site-accent-ring: color-mix(in srgb, var(--site-accent) 32%, transparent);
+  --site-btn: var(--site-accent); --site-btn-fg: oklch(24% .03 var(--h)); --site-tree: var(--site-accent);
+  --site-hair: rgba(255, 255, 255, .09); --site-hair-2: rgba(255, 255, 255, .16);
+  --site-shadow: 0 1px 2px rgba(0, 0, 0, .18), 0 14px 36px rgba(0, 0, 0, .22);
+  --site-deep: #121310; --site-deep-2: #1E1F1B; --site-glow: var(--site-blob-3); --site-sky: var(--site-blob-2);
+  --site-seal: #D9735A; --site-warn: #E0A56A; --site-warn-soft: rgba(224, 165, 106, .12);
 }
-/* 深色 × 季节 */
+/* 春：嫩芽绿，新叶青 */
 [data-theme="dark"][data-season="spring"] {
-  --site-ink: #F0F4E6; --site-body: #C9D1B8; --site-muted: #98A283;
-  --site-bg: #12170C; --site-bg-t: rgba(18, 23, 12, .84); --site-panel: #1A2112; --site-panel-2: #222B18;
-  --site-accent: #B5E07A; --site-accent-ink: #C2E68E;
-  --site-accent-soft: rgba(181, 224, 122, .12); --site-accent-ring: rgba(181, 224, 122, .3);
-  --site-btn: #B5E07A; --site-btn-fg: #18220C; --site-tree: #B5E07A;
+  --h: 240; --c: .012;
+  --site-accent: oklch(84% .1 132); --site-btn-fg: oklch(26% .04 132);
+  --site-blob-1: oklch(78% .12 148); --site-blob-2: oklch(76% .09 180); --site-blob-3: oklch(78% .1 140);
 }
+/* 秋：蜜杏色，琥珀暖光 */
 [data-theme="dark"][data-season="autumn"] {
-  --site-ink: #F6ECE3; --site-body: #D6C4B5; --site-muted: #A89080;
-  --site-bg: #1A130E; --site-bg-t: rgba(26, 19, 14, .84); --site-panel: #231A13; --site-panel-2: #2D2219;
-  --site-accent: #EDA06A; --site-accent-ink: #F2AE7E;
-  --site-accent-soft: rgba(237, 160, 106, .13); --site-accent-ring: rgba(237, 160, 106, .3);
-  --site-btn: #EDA06A; --site-btn-fg: #24120A; --site-tree: #EDA06A;
+  --h: 280; --c: .011;
+  --site-accent: oklch(82% .095 62); --site-btn-fg: oklch(27% .04 50);
+  --site-blob-1: oklch(78% .12 45); --site-blob-2: oklch(76% .1 25); --site-blob-3: oklch(80% .1 65);
 }
+/* 冬：霜蓝，薄暮蓝 */
 [data-theme="dark"][data-season="winter"] {
-  --site-ink: #EAF1F7; --site-body: #C0CCD7; --site-muted: #8A99A8;
-  --site-bg: #0F151B; --site-bg-t: rgba(15, 21, 27, .84); --site-panel: #161E26; --site-panel-2: #1E2831;
-  --site-accent: #9CC7E6; --site-accent-ink: #AED2EC;
-  --site-accent-soft: rgba(156, 199, 230, .12); --site-accent-ring: rgba(156, 199, 230, .3);
-  --site-btn: #9CC7E6; --site-btn-fg: #0E1A24; --site-tree: #9CC7E6;
+  --h: 258; --c: .015;
+  --site-accent: oklch(83% .075 238); --site-btn-fg: oklch(26% .035 250);
+  --site-blob-1: oklch(72% .09 242); --site-blob-2: oklch(72% .08 270); --site-blob-3: oklch(74% .07 225);
 }
 
 /* ---------- 页面底色：三团季节柔光（同主站） ---------- */
@@ -140,6 +145,14 @@
     radial-gradient(circle calc(21vw + 90px) at 49vw calc(100vh - 3vw), color-mix(in srgb, var(--site-glow) 30%, transparent) calc(100% - 180px), color-mix(in srgb, var(--site-glow) 15%, transparent) calc(100% - 90px), transparent);
 }
 body.site-home { --site-glow-opacity: 1; }
+/* 深色下光晕没有实心色块，从中心一路缓慢淡出，避免发脏和硬边 */
+:root[data-theme="dark"]:not([data-embed]) body.site::before {
+  opacity: 1;
+  background:
+    radial-gradient(58vw 70vh at 8vw -6vh, color-mix(in srgb, var(--site-blob-1) 20%, transparent) 0%, color-mix(in srgb, var(--site-blob-1) 17.2%, transparent) 20%, color-mix(in srgb, var(--site-blob-1) 12%, transparent) 42%, color-mix(in srgb, var(--site-blob-1) 6%, transparent) 65%, color-mix(in srgb, var(--site-blob-1) 2%, transparent) 84%, transparent),
+    radial-gradient(50vw 72vh at 98vw 34vh, color-mix(in srgb, var(--site-blob-2) 13%, transparent) 0%, color-mix(in srgb, var(--site-blob-2) 11.2%, transparent) 20%, color-mix(in srgb, var(--site-blob-2) 7.8%, transparent) 42%, color-mix(in srgb, var(--site-blob-2) 3.9%, transparent) 65%, color-mix(in srgb, var(--site-blob-2) 1.3%, transparent) 84%, transparent),
+    radial-gradient(56vw 50vh at 42vw 108vh, color-mix(in srgb, var(--site-blob-3) 10%, transparent) 0%, color-mix(in srgb, var(--site-blob-3) 8.6%, transparent) 20%, color-mix(in srgb, var(--site-blob-3) 6%, transparent) 42%, color-mix(in srgb, var(--site-blob-3) 3%, transparent) 65%, color-mix(in srgb, var(--site-blob-3) 1%, transparent) 84%, transparent);
+}
 
 [data-embed] site-header { display: none; }
 /* 脚本执行前先占住高度，避免内容跳动 */
@@ -358,7 +371,8 @@ a:hover .site-chev { transform: translateX(2px); opacity: 1; }
     macos: { entry: "macos/index.html", file: "macos/all-design-reference.html" },
     "macos-settings": { entry: "macos/settings/index.html", file: "macos/settings-design-reference.html", section: "macos", component: "settings" },
     "macos-toolbar": { entry: "macos/toolbar/index.html", file: "macos/floating-toolbar-design-reference.html", section: "macos", component: "toolbar" },
-    android: { entry: "android/index.html", file: "android/keyboard-design-reference.html" },
+    android: { entry: "android/index.html", file: "android/all-design-reference.html" },
+    "android-keyboard": { entry: "android/keyboard/index.html", file: "android/keyboard-design-reference.html", section: "android", component: "layouts" },
     icons: { entry: "icons/index.html", file: "icons/app-icon-design-reference.html" },
   };
   const NAV = [
@@ -393,6 +407,14 @@ a:hover .site-chev { transform: translateX(2px); opacity: 1; }
       ["handwriting", "手写识别板"],
       ["voice", "语音输入"],
       ["badge", "状态提示"],
+    ],
+    android: [
+      ["phone", "交互稿"],
+      ["settings", "设置"],
+      ["layouts", "键盘布局"],
+      ["panels", "键盘面板"],
+      ["tablet", "平板与折叠屏"],
+      ["tokens", "设计规格"],
     ],
   };
   const isLocalFile = location.protocol === "file:";

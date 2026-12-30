@@ -187,12 +187,10 @@
   gap: 0;
   background: transparent !important;
 }
+/* 投影由外层页面给，避免被 iframe 裁成一圈深色边 */
 .stage.embed .window {
   border-radius: 10px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-[data-rs-color-mode="dark"] .stage.embed .window {
-  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.32);
+  box-shadow: none;
 }
 
 /* ===== 设置搜索：紧凑单行结果浮层与跳转高亮 ===== */

@@ -24926,7 +24926,7 @@ function w_(e) {
               children: R.jsx(Z, {
                 title: e.rowTitle,
                 description: e.description,
-                control: R.jsx(H, { color: `primary`, children: `打开` }),
+                control: R.jsx(H, { size: `small`, variant: `outline`, children: `打开` }),
               }),
             }),
             e.extraRow &&
@@ -32635,11 +32635,19 @@ function S2(e) {
       return () => cancelAnimationFrame(frame);
     }, [jumpTarget, t]),
     _.useLayoutEffect(() => {
-      let e = l.current?.querySelector(`.nav-item.selected`);
+      let e = l.current?.querySelector(`.nav-item.selected`),
+        y = 0;
+      if (e) {
+        // 窗口按 1.1 倍缩放，offsetTop 会取整，指示条会偏离选中项中线；改用小数坐标再换算回缩放前
+        const item = e.getBoundingClientRect(),
+          list = e.closest(`.nav-list`).getBoundingClientRect(),
+          zoom = item.height / parseFloat(getComputedStyle(e).height);
+        y = (item.top + item.height / 2 - list.top) / zoom;
+      }
       d((t) =>
         e
           ? {
-              y: e.offsetTop + e.offsetHeight / 2,
+              y,
               visible: !0,
               animate: t.visible,
             }
