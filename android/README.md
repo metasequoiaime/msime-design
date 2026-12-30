@@ -2,15 +2,15 @@
 
 ## all-design-reference.html
 
-安卓端整套界面的交互参考稿，供 C++ 版实现使用。**构建产物**，双击即可离线打开；源码在 `index.html` 与 `src/app/`。画面不依赖安卓系统组件，颜色、尺寸、动效都给出明确数值，「设计规格」一节可以直接复制成 C++ 常量头文件。
+安卓端整套界面的交互参考稿，供 Android 端实现使用。**构建产物**，双击即可离线打开；源码在 `index.html` 与 `src/app/`。画面不依赖安卓系统组件，颜色、尺寸、动效都给出明确数值，「设计规格」一节可供实现时核对尺寸与配色。
 
-- **交互稿**：打开应用就是设置首页，分组与顺序和桌面端设置窗口的左侧边栏一致。右侧可以跳到任意页面、布局和面板。
+- **交互稿**：打开应用就是设置首页，键盘布局、尺寸、按键、九键和反馈设置集中在「外观」中。右侧可以跳到任意页面、布局和面板。
 - **键盘布局**：全拼 26 / 9 / 14 键，小鹤、自然码、微软双拼，五笔 86，大千注音，笔画，手写，日语 9 / 26 键，英文，数字，符号。都能真实打字，词典是参考稿自带的小词典（`src/app/dict.js`），未收录的词打不出来属正常。
 - **键盘面板**：展开候选、表情、剪贴板、翻译、皮肤、更多工具、语音、布局、文本编辑、AI 回复与润色、符号、键盘调节、单手、悬浮。
 - **平板与折叠屏**：设置为左右双栏，键盘左右分离。
-- **键盘预览**：外观、皮肤、屏幕键盘三页顶部是真键盘（与「试一试」同一个组件），改字体、字号、皮肤、键帽、布局、高度都立即反映；点一下预览进入试打。
+- **键盘预览**：外观和皮肤两页顶部是真键盘（与「试一试」同一个组件），改字体、字号、皮肤、键帽、布局、高度都立即反映；点一下预览进入试打。
 - **手势**：长按空格语音输入，滑动空格移动光标，上滑字母输入角标，左滑或长按退格连续删除，长按逗号键打开表情，长按地球键选布局，长按回车换行。
-- 地址参数：`?route=p/skin` 打开指定页面（`home`、`welcome`、`chat`、`p/<页面 id>`），`?route=chat&panel=clip` 打开指定面板。
+- 地址参数：`?route=p/skin` 打开指定页面（`home`、`welcome`、`chat`、`p/<页面 id>`），`?route=chat&panel=clip` 打开指定面板。旧链接 `?route=p/screenkb` 跳到外观页。
 
 ### 源码
 
@@ -54,5 +54,5 @@ Android 键盘的交互式界面设计参考稿，**构建产物**（单文件 H
 
 源码在 `keyboard/index.html`、`src/keyboard.css`、`src/keyboard.js`。在仓库根目录运行 `pnpm run dev` 实时预览 <http://localhost:5173/android/keyboard/index.html>，修改后运行 `pnpm run build` 重新生成本文件。请勿直接编辑产物，改源码后重新构建。
 
-- 同步修改时请对照 `../msime-android` 的 `KeyboardLayouts.java`、`KeyboardView.java`、`ThemeManager.java` 与 `res/values{,-night}/colors.xml`。
+- 同步修改时请对照 `../msime-android` 的 `KeyboardLayouts.kt`、`KeyboardView.kt`、`ThemeManager.kt` 与 `res/values{,-night}/colors.xml`。
 - 图标路径全部取自 `../msime-android/app/src/main/res/drawable/*.xml`。

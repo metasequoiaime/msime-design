@@ -59,6 +59,7 @@ export class Phone {
 
   /* ---------- 路由 ---------- */
   go(route, o = {}) {
+    if (route === "p/screenkb") route = "p/appearance";
     if (this.dual && route === "home") route = "p/input";
     if (!o.replace) this.stack.push({ route, o });
     this.show(route, o, o.instant ? 0 : 1);
@@ -149,7 +150,7 @@ export class Phone {
       const p = PAGES[id];
       const rows = new Map();
       for (const g of p.sections) if (shown(g)) for (const r of g.rows) if (has(r.title) && shown(r)) rows.set(r.title, g.title);
-      if (id === "screenkb") for (const l of LAYOUTS) if (has(l.name)) rows.set(l.name, "布局");
+      if (id === "appearance") for (const l of LAYOUTS) if (has(l.name)) rows.set(l.name, "布局");
       if (id === "models") for (const m of Object.values(MODELS)) if (has(m.name)) rows.set(m.name, { gram: "语法模型", sent: "整句模型", asr: "离线语音" }[m.kind]);
       if (!rows.size && !has(p.title)) return "";
       return `<div class="grp"><div class="w"><button type="button" class="row hit-p" data-go="p/${id}">${icon(p.icon)}<span class="row-t">${mark(p.title)}</span>${icon("chevron_right", "end")}</button></div>${[...rows].map(([t, g]) => `<div class="w"><button type="button" class="row hit" data-go="p/${id}" data-hit="${esc(t)}"><span class="row-t">${mark(t)}</span><span class="row-v">${g && g !== t ? g : ""}</span></button></div>`).join("")}</div>`;
