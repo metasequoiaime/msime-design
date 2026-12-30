@@ -27622,7 +27622,7 @@ function g2() {
               R.jsx(r2, {
                 title: `二遍识别`,
                 description: `边说边显示文字，句末重新识别并修正结果，可能稍晚定稿`,
-                control: R.jsx(W, { name: `nonstream` }),
+                control: R.jsx(W, { name: `nonstream`, defaultChecked: !0 }),
               }),
             R.jsx(r2, {
               title: `数字格式化`,
