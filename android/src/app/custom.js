@@ -5,7 +5,6 @@ import { SKINS } from "./theme.js";
 import { TOOLS } from "./pages.js";
 import { frond, logo, ICON_NAMES } from "./art.js";
 import { glyph, skinMini } from "./panels.js";
-import { renderKeys } from "./layouts.js";
 import * as M from "./models.js";
 import * as Y from "./sync.js";
 
@@ -18,13 +17,8 @@ export const INK = { skin: ["跟随皮肤", "var(--kb-text)"], black: ["黑色",
 
 /* ---------- 顶部预览 ---------- */
 export const HEROES = {
-  candpreview: () => {
-    const v = S["cand.dir"] === "纵向";
-    const all = [["水杉", "dawn redwood"], ["水", "water"], ["睡", "sleep"], ["谁", "who"], ["税", "tax"], ["随", "follow"], ["岁", "age"], ["碎", "broken"], ["虽", "although"]].slice(0, S["cand.n"]);
-    const bot = S["cand.badge"] === "小鲸鱼" ? `<svg class="mi" viewBox="0 0 24 24"><path d="M3 11.500c0 4.700 3.600 8 8.500 8 4.600 0 8-2.700 8-6.700 0-1.800 1.400-2.300 2.300-4-1.700.5-2.700.1-3.300-.7-.7-.9-.8-1.900-.7-3-1.500.8-2.200 2-2 3.500-1.200-1-3-1.600-5-1.600-4.600 0-7.800 1.700-7.800 4.500Zm5 1.700a1.100 1.100 0 1 1 0-2.200 1.100 1.100 0 0 1 0 2.200Z"/></svg>` : icon("smart_toy");
-    return `<div class="cp${v ? " v" : ""}" style="font-size:${S["cand.size"]}px;font-family:'${S["cand.font"]}',var(--font)">${S["cand.pre"] !== "不显示" ? `<span class="cp-p" style="font-size:${S["cand.preSize"]}px">shui'shan</span>` : ""}<div class="cp-l">${all.map(([w, t], i) => `<span class="${i ? "" : "hot"}">${w}${S["tr.on"] ? `<small>${t}</small>` : ""}${i === all.length - 1 ? bot : ""}</span>`).join("")}</div></div>`;
-  },
-  kbpreview: () => `<div class="kbp" inert><div class="kb still">${renderKeys(S["kb.layout"], {})}</div></div>`,
+  /** 真键盘：与「试一试」里是同一个组件，由 ui.js 挂载 */
+  keyboard: () => '<div class="kbp"><div class="kb-real" inert></div><button type="button" data-chat="" aria-label="试一试键盘"></button></div>',
   hwpreview: () => `<svg class="hwp" viewBox="0 0 320 130" aria-hidden="true" style="color:${INK[S["hw.color"]][1]}"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${S["hw.width"]}"><path d="M56 48c20-2 40-6 62-8M88 18c2 30 0 60 1 92M86 46c-8 22-22 38-38 50M92 50c8 12 18 20 32 28M166 22c-10 12-22 20-36 28M172 48c-12 16-26 26-44 34M180 74c-16 20-34 32-60 38"/><path d="M214 70c12-34 22-44 24-28s-8 40 4 34 14-34 22-32-2 26 8 26 14-10 20-18" opacity=".35"/></g></svg>`,
 };
 
@@ -77,10 +71,10 @@ export const CUSTOM = {
   skins: { live: ["ui."], html: () => `<div class="skins">${SKINS.map((s) => `<button type="button" class="skc" aria-pressed="${S["ui.skin"] === s.id}" data-set="ui.skin" data-value="${s.id}">${skinMini(s.id)}<span>${s.name}</span></button>`).join("")}</div>` },
   appicons: { live: ["ui.icon"], html: () => `<div class="aic">${Object.entries(ICON_NAMES).map(([k, n]) => `<button type="button" aria-pressed="${S["ui.icon"] === k}" data-set="ui.icon" data-value="${k}">${logo(k)}<span>${n}</span></button>`).join("")}</div>` },
   toolbar: {
-    live: ["tb.items", "tb.icon", "tb.show"],
+    live: ["tb.items", "tb.icon"],
     html: () => {
       const on = S["tb.items"];
-      return `<div class="tb-pv${S["tb.show"] ? "" : " dim"}" style="--ti:${S["tb.icon"]}px"><span class="ti bk">${icon("chevron_left")}</span>${on.map((k) => `<span class="ti">${icon(TOOLS[k][0])}</span>`).join("")}<i class="sep"></i><span class="ti">${icon("more_horiz")}</span><span class="ti">${icon("mic_fill")}</span></div>
+      return `<div class="tb-pv" style="--ti:${S["tb.icon"]}px"><span class="ti bk">${icon("chevron_left")}</span>${on.map((k) => `<span class="ti">${icon(TOOLS[k][0])}</span>`).join("")}<i class="sep"></i><span class="ti">${icon("more_horiz")}</span><span class="ti">${icon("mic_fill")}</span></div>
       <div class="tb-l">${on.map((k) => `<div class="row" data-item="${k}"><button type="button" class="ib drag" aria-label="拖动排序，方向键移动">${icon("drag_indicator")}</button><span class="tb-ic">${icon(TOOLS[k][0])}</span><span class="row-x"><span class="row-t">${TOOLS[k][1]}</span></span><button type="button" class="ib" data-do="toolbar" data-rm="${k}" aria-label="移除${TOOLS[k][1]}">${icon("close")}</button></div>`).join("")}</div>
       <div class="tb-a">${Object.keys(TOOLS).filter((k) => !on.includes(k)).map((k) => `<button type="button" class="chip" data-do="toolbar" data-put="${k}">${icon("add", "show")}${TOOLS[k][1]}</button>`).join("")}</div>`;
     },

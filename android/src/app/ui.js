@@ -5,6 +5,7 @@ import { S, set, subscribe, helpers, esc, LAYOUTS } from "./state.js";
 import { CUSTOM, HEROES, SHEETS } from "./custom.js";
 import { frond, logo } from "./art.js";
 import { MODELS, gramName } from "./models.js";
+import { Keyboard } from "./ime.js";
 import { chatScreen, mountChat } from "./chat.js";
 
 setGramLabel(gramName);
@@ -80,7 +81,8 @@ export class Phone {
     const old = this.view.lastElementChild;
     if (old) this.stack.at(dir > 0 ? -2 : -1)?.route && (old._y = old.querySelector(".body")?.scrollTop);
     this.kb?.destroy();
-    this.kb = null;
+    this.pv?.destroy();
+    this.kb = this.pv = null;
     this.route = route;
     const scr = document.createElement("div");
     scr.className = "scr";
@@ -94,6 +96,8 @@ export class Phone {
     if (this.dual) scr.querySelector(`[data-go="${route}"]`)?.setAttribute("aria-current", "page");
     for (const b of scr.querySelectorAll(".body")) b.addEventListener("scroll", () => b.parentElement.classList.toggle("scrolled", b.scrollTop > 44), { passive: true });
     if (route === "chat") mountChat(this, scr, o);
+    const real = scr.querySelector(".kb-real");
+    if (real) this.pv = new Keyboard(real, { still: true, demo: true });
     for (const n of scr.querySelectorAll("[data-mount]")) CUSTOM[n.dataset.mount].mount?.(n, this);
     const target = this.dual ? scr.lastElementChild : scr;
     if (!dir || calm.matches || !this.live) { old?.remove(); return; }
@@ -205,7 +209,7 @@ export class Phone {
     }
     for (const s of scr.querySelectorAll("[data-sec]")) s.hidden = !shown(this.secs[s.dataset.sec]);
     const h = scr.querySelector("[data-hero]");
-    if (h && /^(kb|cand|ui|hw|tb|input)\./.test(k)) h.innerHTML = HEROES[h.dataset.hero]();
+    if (h?.dataset.hero === "hwpreview" && /^(ui|hw)\./.test(k)) h.innerHTML = HEROES[h.dataset.hero]();
   }
 
   /* ---------- 弹层 ---------- */
@@ -245,7 +249,7 @@ export class Phone {
     this.st = setTimeout(() => n.remove(), 2200);
   }
   pick(r) {
-    this.open(`<h2 class="sheet-t">${r.title}</h2><div class="opts" role="radiogroup">${r.options.map((o) => `<button type="button" class="opt" role="radio" aria-checked="${S[r.key] === o}" data-set="${r.key}" data-value="${o}" data-close>${`<span${r.key === "cand.font" ? ` style="font-family:'${o}',sans-serif"` : ""}>${o}</span>`}${icon("check")}</button>`).join("")}</div>`);
+    this.open(`<h2 class="sheet-t">${r.title}</h2><div class="opts" role="radiogroup">${r.options.map((o) => `<button type="button" class="opt" role="radio" aria-checked="${S[r.key] === o}" data-set="${r.key}" data-value="${o}" data-close>${`<span${r.key.startsWith("cand.font") ? ` style="font-family:'${o}',sans-serif"` : ""}>${o}</span>`}${icon("check")}</button>`).join("")}</div>`);
   }
   text(r) {
     this.open(`<h2>${r.title}</h2><label class="field"><input type="${r.secret ? "password" : "text"}" value="${esc(S[r.key])}" aria-label="${r.title}" spellcheck="false">${r.secret ? `<button type="button" class="ib" data-peek aria-label="显示">${icon("visibility_off")}</button>` : ""}</label><div class="dlg-b"><button type="button" class="btn text" data-close>取消</button><button type="button" class="btn text" data-save="${r.key}">保存</button></div>`, "dlg");

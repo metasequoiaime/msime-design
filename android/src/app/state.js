@@ -21,6 +21,8 @@ export const LAYOUTS = [
   { id: "jp26", name: "日语 26 键", short: "日本語", group: "日文" },
   { id: "en", name: "英文 26 键", short: "English", group: "英文" },
 ];
+/** 预览与画廊里每种布局正在输入的示例按键 */
+export const DEMO = { qp26: "shuishan", qp9: "74847426", qp14: "aguuagab", "sp-xh": "uvuj", "sp-zrm": "uvuj", "sp-ms": "uvuj", wb: "ii", zy: "gjo3g0", st: "123", jp9: "すぎ", jp26: "sugi", en: "metase", hand: "" };
 export const layoutOf = (id) => LAYOUTS.find((l) => l.id === id) || LAYOUTS[0];
 const FIRST = { 全拼: "qp26", 双拼: "sp-xh", 五笔: "wb", 注音: "zy", 笔画: "st", 手写: "hand" };
 

@@ -251,14 +251,17 @@ export const PAGES = {
   appearance: {
     title: "外观", icon: "palette",
     sub: (s) => `${s["ui.mode"]} · 每页 ${s["cand.n"]} 个候选`,
-    hero: "candpreview",
+    hero: "keyboard",
     sections: [
       sec("主题", [seg("ui.mode", "明暗", ["跟随系统", "浅色", "深色"]), nav("皮肤", "skin", { skin: true })]),
       sec("候选栏", [
         seg("cand.dir", "排列方式", ["横向", "纵向"]),
         sl("cand.n", "每页候选数", 3, 9, 1, 6, " 个"),
         sl("cand.size", "字号", 14, 26, 1, 19, " sp"),
-        sel("cand.font", "字体", FONTS),
+        sel("cand.font", "中文字体", FONTS),
+        sel("cand.fontEn", "英文字体", FONTS, "Roboto"),
+        sel("cand.fontJa", "日文字体", FONTS),
+        sw("cand.hot", "显示选中候选底色", true),
         seg("cand.badge", "AI 联想徽标", ["机器人", "小鲸鱼"]),
       ]),
       sec("预编辑", [
@@ -271,6 +274,7 @@ export const PAGES = {
   skin: {
     title: "皮肤", icon: "checkroom",
     sub: (s, h) => h.skinName(),
+    hero: "keyboard",
     sections: [
       sec("", [custom("skins")]),
       sec("键帽", [
@@ -282,11 +286,10 @@ export const PAGES = {
     ],
   },
   toolbar: {
-    title: "悬浮工具栏", icon: "bottom_navigation",
-    sub: (s) => (s["tb.show"] ? `已放置 ${s["tb.items"].length} 个工具` : "已隐藏"),
+    title: "工具栏", icon: "bottom_navigation",
+    sub: (s) => `已放置 ${s["tb.items"].length} 个工具`,
     sections: [
-      sec("", [sw("tb.show", "显示工具栏", true, "隐藏后只显示候选栏")]),
-      sec("工具栏组件", [custom("toolbar")]),
+      sec("", [custom("toolbar")]),
       sec("", [sl("tb.icon", "图标尺寸", 16, 28, 2, 22, " dp")]),
       sec("光标状态提示", [
         sw("tb.badge", "切换输入法状态时提示", true),
@@ -335,7 +338,7 @@ export const PAGES = {
   screenkb: {
     title: "屏幕键盘", icon: "keyboard_alt",
     sub: (s, h) => h.layoutName(),
-    hero: "kbpreview",
+    hero: "keyboard",
     sections: [
       sec("布局", [custom("layouts")]),
       sec("尺寸", [

@@ -1,12 +1,16 @@
 /* 键盘：状态机、候选、手势与面板。每种布局都可真实打字。 */
 import { icon } from "./icons.js";
-import { S, set, subscribe, layoutOf, esc } from "./state.js";
+import { S, set, subscribe, layoutOf, esc, DEMO } from "./state.js";
 import { TOOLS, LANGS } from "./pages.js";
 import { INK } from "./custom.js";
 import { segment, lookup, readings, guess, phrasePy, toTrad, decodeShuangpin, decodeZhuyin, ZHUYIN_ROWS, wubi, stroke, romaji, japanese, dakuten, english, rank } from "./dict.js";
 import { renderKeys, rowsOf } from "./layouts.js";
 import { PANELS, CLIPS, isOn } from "./panels.js";
 
+/** AI 联想徽标 */
+const BOT = { 机器人: icon("smart_toy"), 小鲸鱼: `<svg class="mi" viewBox="0 0 24 24"><path d="M3 11.500c0 4.700 3.600 8 8.500 8 4.600 0 8-2.700 8-6.700 0-1.800 1.400-2.300 2.300-4-1.700.5-2.700.1-3.300-.7-.7-.9-.8-1.900-.7-3-1.500.8-2.200 2-2 3.500-1.200-1-3-1.600-5-1.600-4.600 0-7.800 1.700-7.800 4.500Zm5 1.700a1.100 1.100 0 1 1 0-2.200 1.100 1.100 0 0 1 0 2.200Z"/></svg>` };
+/** 候选译文（示意，只收常见几个） */
+const GLOSS = { 水杉: "dawn redwood", 水: "water", 睡: "sleep", 谁: "who", 税: "tax", 随: "follow", 你好: "hello", 你: "you", 米: "rice", 泥: "mud", 江: "river", 一: "one" };
 const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
@@ -23,8 +27,8 @@ const TRANS = {
 };
 
 export class Keyboard {
-  constructor(el, { host = null, phone = null, still = false, layout, panel, buf = "", sub, tab, mode } = {}) {
-    Object.assign(this, { el, host, phone, still, fixed: layout, mode });
+  constructor(el, { host = null, phone = null, still = false, layout, panel, buf = "", sub, tab, mode, demo = false } = {}) {
+    Object.assign(this, { el, host, phone, still, fixed: layout, mode, demo });
     this.clips = CLIPS.map((c) => ({ ...c }));
     this.st = { buf: "", shift: 0, cands: [], pick: null, panel: null, sub: sub || null, tr: "" };
     el.classList.add("kb");
@@ -44,12 +48,13 @@ export class Keyboard {
 
   changed(k) {
     if (k === "*" || /^(kb|input|ui)\./.test(k)) this.layoutChanged(k === "kb.layout" || k === "*");
-    else if (k.startsWith("tb.")) this.drawTop();
+    else if (/^(tb|cand|tr|ai)\./.test(k)) this.drawTop();
     if (this.st.panel && PANELS[this.st.panel] && !k.startsWith("vo.")) this.drawPanel();
     if (k === "tr.to") this.drawExt();
   }
   layoutChanged(drop) {
     if (drop) { this.st.buf = ""; this.st.pick = null; if (!this.fixed) this.st.sub = null; }
+    if (this.demo) this.st.buf = DEMO[this.layout] || "";
     const m = this.mode || (this.still || this.phone?.wide ? "标准" : S["kb.mode"]);
     this.el.dataset.mode = { 标准: "full", 左手: "left", 右手: "right", 悬浮: "float" }[m];
     this.gut.hidden = m !== "左手" && m !== "右手";
@@ -115,12 +120,14 @@ export class Keyboard {
     this.pre.hidden = !(this.composing && st.panel !== "cand" && st.preedit && S["cand.pre"] !== "不显示");
     this.pre.textContent = st.preedit || "";
     if (this.composing || st.panel === "cand") {
-      const list = st.cands.slice(0, 24);
-      this.top.className = "kb-top cands";
-      this.top.innerHTML = `<div class="cs">${st.panel === "cand" ? `<span class="cs-p">${esc(st.preedit)}</span>` : comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}">${esc(c.w)}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
+      const list = st.cands.slice(0, S["cand.n"]);
+      const col = S["cand.dir"] === "纵向" && st.panel !== "cand";
+      this.top.className = `kb-top cands${col ? " col" : ""}`;
+      this.top.style.setProperty("--n", Math.max(1, list.length));
+      this.top.innerHTML = `<div class="cs">${st.panel === "cand" ? `<span class="cs-p">${esc(st.preedit)}</span>` : comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}">${esc(c.w)}${S["tr.on"] && S["tr.to"] === "英语" && GLOSS[c.w] ? `<small class="gloss">${GLOSS[c.w]}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
     } else {
       this.top.className = "kb-top";
-      const items = S["tb.show"] ? S["tb.items"] : [];
+      const items = S["tb.items"];
       this.top.innerHTML = `<button type="button" class="ti bk" data-k="hide" aria-label="收起键盘">${icon("chevron_left")}</button>${items.map((id) => `<button type="button" class="ti" data-k="tool" data-ins="${id}" aria-label="${TOOLS[id][1]}" title="${TOOLS[id][1]}">${icon(TOOLS[id][0])}</button>`).join("")}<i class="sep"></i><button type="button" class="ti" data-k="tool" data-ins="more" aria-label="更多工具">${icon("more_horiz")}</button><button type="button" class="ti" data-k="tool" data-ins="voice" aria-label="语音输入">${icon("mic_fill")}</button>`;
     }
     this.host?.inline?.(this.layout === "en" ? st.buf : S["cand.inline"] === "不显示" ? "" : S["cand.inline"] === "原始按键" ? st.buf : st.preedit);

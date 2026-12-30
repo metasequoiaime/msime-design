@@ -1,5 +1,5 @@
 /* 总稿页面：装配主手机、画廊、平板与规格表 */
-import { S, set, subscribe, LAYOUTS } from "./state.js";
+import { S, set, subscribe, LAYOUTS, DEMO } from "./state.js";
 import { SKINS, ROLE_GROUPS, scheme, seedOf, cssVars, camel } from "./theme.js";
 import { GROUPS, PAGES } from "./pages.js";
 import { Phone } from "./ui.js";
@@ -14,8 +14,9 @@ function paint() {
   const dark = isDark();
   const r = scheme(seedOf(S["ui.skin"], season()), dark);
   root.classList.toggle("dark", dark);
+  root.classList.toggle("plain-hot", !S["cand.hot"]);
   root.dataset.shape = S["kb.shape"];
-  root.style.cssText = `${cssVars(r)};--bg:${dark ? r["surface-dim"] : r["surface-container"]};--card:${dark ? r["surface-container-high"] : "#FFFFFF"};--pane:${dark ? r["surface-container-low"] : r["surface-container-low"]};--kbh:${S["kb.h"] / 100};--gx:${S["kb.gx"]}px;--gy:${S["kb.gy"]}px;--kr:${S["kb.shape"] === "胶囊" ? 22 : S["kb.radius"]}px;--kbpb:${S["kb.pb"]}px;--ti:${S["tb.icon"]}px;--cand:${S["cand.size"]}px;--pre:${S["cand.preSize"]}px;--kb-shadow:${S["kb.shadow"] ? `0 1px 0 ${dark ? "rgb(0 0 0 / .5)" : "rgb(0 0 0 / .2)"}` : "none"};color-scheme:${dark ? "dark" : "light"}`;
+  root.style.cssText = `${cssVars(r)};--bg:${dark ? r["surface-dim"] : r["surface-container"]};--card:${dark ? r["surface-container-high"] : "#FFFFFF"};--pane:${dark ? r["surface-container-low"] : r["surface-container-low"]};--kbh:${S["kb.h"] / 100};--gx:${S["kb.gx"]}px;--gy:${S["kb.gy"]}px;--kr:${S["kb.shape"] === "胶囊" ? 22 : S["kb.radius"]}px;--kbpb:${S["kb.pb"]}px;--ti:${S["tb.icon"]}px;--cand:${S["cand.size"]}px;--cand-font:'${S["cand.fontEn"]}','${S["cand.font"]}','${S["cand.fontJa"]}',var(--font);--pre:${S["cand.preSize"]}px;--kb-shadow:${S["kb.shadow"] ? `0 1px 0 ${dark ? "rgb(0 0 0 / .5)" : "rgb(0 0 0 / .2)"}` : "none"};color-scheme:${dark ? "dark" : "light"}`;
 }
 paint();
 subscribe((k) => { if (k === "*" || /^(ui|kb|tb|cand)\./.test(k)) paint(); });
@@ -109,9 +110,8 @@ for (const [, ids] of GROUPS) for (const id of ids) {
   for (const [s, n] of [["g-bgw@none", "模型 · 未下载"], ["g-bgw@load", "模型 · 下载中"], ["g-wx@ready", "模型 · 使用中"], ["g-bgw@error", "模型 · 下载中断"]]) thumb(gp, n, "p/models", 412, 892, (el) => new Phone(el, { route: "p/models", opts: { sheet: s } }));
 }
 
-const BUF = { qp26: "shuishan", qp9: "74847426", qp14: "aguuagab", "sp-xh": "uvuj", "sp-zrm": "uvuj", "sp-ms": "uvuj", wb: "ii", zy: "gjo3g0", st: "123", jp9: "すぎ", jp26: "sugi", en: "metase", hand: "" };
 const kbd = (box, name, j, o) => thumb(box, name, j, 412, 0, (n) => { new Keyboard(n, { still: true, ...o }); if (n.querySelector(".pre:not([hidden])")) n.classList.add("top-pad"); });
-for (const l of LAYOUTS) kbd($("#galLayouts"), l.name, `l:${l.id}`, { layout: l.id, buf: BUF[l.id] });
+for (const l of LAYOUTS) kbd($("#galLayouts"), l.name, `l:${l.id}`, { layout: l.id, buf: DEMO[l.id] });
 kbd($("#galLayouts"), "数字", "k:num", { sub: "num" });
 kbd($("#galLayouts"), "符号", "k:sym", { sub: "sym" });
 
