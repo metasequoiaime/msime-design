@@ -24927,7 +24927,7 @@ function w_(e) {
               children: R.jsx(Z, {
                 title: e.rowTitle,
                 description: e.description,
-                control: R.jsx(H, { size: `small`, variant: `outline`, children: `打开` }),
+                control: R.jsx(H, { size: `small`, color: `primary`, children: `打开` }),
               }),
             }),
             R.jsxs(V, {

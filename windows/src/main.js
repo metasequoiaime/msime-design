@@ -24926,7 +24926,7 @@ function w_(e) {
               children: R.jsx(Z, {
                 title: e.rowTitle,
                 description: e.description,
-                control: R.jsx(H, { size: `small`, variant: `outline`, children: `打开` }),
+                control: R.jsx(H, { size: `small`, color: `primary`, children: `打开` }),
               }),
             }),
             e.extraRow &&
@@ -32663,24 +32663,38 @@ function S2(e) {
       return () => cancelAnimationFrame(frame);
     }, [jumpTarget, t]),
     _.useLayoutEffect(() => {
-      let e = l.current?.querySelector(`.nav-item.selected`),
-        y = 0;
-      if (e) {
-        // 窗口按 1.1 倍缩放，offsetTop 会取整，指示条会偏离选中项中线；改用小数坐标再换算回缩放前
-        const item = e.getBoundingClientRect(),
-          list = e.closest(`.nav-list`).getBoundingClientRect(),
-          zoom = item.height / parseFloat(getComputedStyle(e).height);
-        y = (item.top + item.height / 2 - list.top) / zoom;
-      }
-      d((t) =>
-        e
-          ? {
-              y,
-              visible: !0,
-              animate: t.visible,
-            }
-          : { ...t, visible: !1 },
-      );
+      const place = (animate) => {
+        let e = l.current?.querySelector(`.nav-item.selected`),
+          y = 0;
+        if (e) {
+          // 窗口按 1.1 倍缩放，offsetTop 会取整，指示条会偏离选中项中线；改用小数坐标再换算回缩放前
+          const item = e.getBoundingClientRect(),
+            list = e.closest(`.nav-list`).getBoundingClientRect(),
+            zoom = item.height / parseFloat(getComputedStyle(e).height);
+          y = (item.top + item.height / 2 - list.top) / zoom;
+        }
+        d((t) =>
+          e
+            ? {
+                y,
+                visible: !0,
+                animate: animate && t.visible,
+              }
+            : { ...t, visible: !1 },
+        );
+      };
+      place(!0);
+      // 首次计算时侧栏的行高可能还没定下来；布局变化后直接重新对齐，不播放动画
+      const list = l.current;
+      if (!list) return;
+      let height = list.offsetHeight;
+      const observer = new ResizeObserver(() => {
+        if (list.offsetHeight === height) return;
+        height = list.offsetHeight;
+        place(!1);
+      });
+      observer.observe(list);
+      return () => observer.disconnect();
     }, [c.id, s]),
     _.useEffect(() => {
       let e = b2.get(`open`);
