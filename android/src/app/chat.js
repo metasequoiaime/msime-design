@@ -4,7 +4,7 @@ import { S, esc } from "./state.js";
 import { Keyboard } from "./ime.js";
 import { frond, logo } from "./art.js";
 
-export const chatScreen = () => `<header class="bar chat-h"><button type="button" class="ib" data-back aria-label="返回">${icon("arrow_back")}</button><span class="ava">${logo()}</span><span class="row-x"><b>周末看树</b><small>3 人</small></span><button type="button" class="ib" data-home aria-label="打开水杉设置">${icon("settings")}</button></header>
+export const chatScreen = () => `<header class="bar chat-h"><button type="button" class="ib" data-back aria-label="返回">${icon("arrow_back")}</button><span class="ava">${logo()}</span><span class="row-x"><b>周末看树</b><small>3 人</small></span></header>
   <div class="body msgs"><time>今天 9:32</time><p class="msg"><em>苏小凡Channel</em>水杉红了，周六去林大走走？</p><p class="msg"><em>杉杉</em>九点新庄站集合怎么样</p><p class="msg pic">${frond({ n: 17 })}</p></div>
   <div class="composer"><button type="button" class="ib" data-kbp="emoji" aria-label="表情">${icon("mood")}</button><div class="inp" role="textbox" aria-label="消息" aria-multiline="true"></div><button type="button" class="send" aria-label="发送">${icon("send_fill")}</button></div>
   <div class="kb-slot"></div>`;
