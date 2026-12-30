@@ -255,7 +255,6 @@ export const PAGES = {
     sections: [
       sec("主题", [seg("ui.mode", "明暗", ["跟随系统", "浅色", "深色"]), nav("皮肤", "skin", { skin: true })]),
       sec("候选栏", [
-        seg("cand.dir", "排列方式", ["横向", "纵向"]),
         sl("cand.n", "每页候选数", 3, 9, 1, 6, " 个"),
         sl("cand.size", "字号", 14, 26, 1, 19, " sp"),
         sel("cand.font", "中文字体", FONTS),

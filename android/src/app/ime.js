@@ -10,7 +10,7 @@ import { PANELS, CLIPS, isOn } from "./panels.js";
 /** AI 联想徽标 */
 const BOT = { 机器人: icon("smart_toy"), 小鲸鱼: `<svg class="mi" viewBox="0 0 24 24"><path d="M3 11.500c0 4.700 3.600 8 8.500 8 4.600 0 8-2.700 8-6.700 0-1.800 1.400-2.300 2.300-4-1.700.5-2.700.1-3.300-.7-.7-.9-.8-1.900-.7-3-1.500.8-2.200 2-2 3.500-1.200-1-3-1.600-5-1.600-4.600 0-7.800 1.700-7.800 4.500Zm5 1.700a1.100 1.100 0 1 1 0-2.200 1.100 1.100 0 0 1 0 2.200Z"/></svg>` };
 /** 候选译文（示意，只收常见几个） */
-const GLOSS = { 水杉: "dawn redwood", 水: "water", 睡: "sleep", 谁: "who", 税: "tax", 随: "follow", 你好: "hello", 你: "you", 米: "rice", 泥: "mud", 江: "river", 一: "one" };
+const GLOSS = { 水杉: "metasequoia", 水: "water", 睡: "sleep", 谁: "who", 税: "tax", 随: "follow", 你好: "hello", 你: "you", 米: "rice", 泥: "mud", 江: "river", 一: "one" };
 const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
@@ -22,7 +22,7 @@ const TRANS = {
   明天下午三点开会: { 英语: "The meeting is at 3 p.m. tomorrow.", 日语: "明日の午後3時に会議があります。", 韩语: "내일 오후 3시에 회의가 있습니다.", 法语: "La réunion a lieu demain à 15 h.", 德语: "Die Besprechung ist morgen um 15 Uhr.", 西班牙语: "La reunión es mañana a las 15:00.", 俄语: "Совещание завтра в 15:00.", 泰语: "พรุ่งนี้มีประชุมบ่ายสามโมง", 越南语: "Ngày mai họp lúc 3 giờ chiều.", 意大利语: "La riunione è domani alle 15:00." },
   你好: { 英语: "Hello", 日语: "こんにちは", 韩语: "안녕하세요", 法语: "Bonjour", 德语: "Hallo", 西班牙语: "Hola", 俄语: "Привет", 泰语: "สวัสดี", 越南语: "Xin chào", 意大利语: "Ciao" },
   谢谢: { 英语: "Thank you", 日语: "ありがとう", 韩语: "감사합니다", 法语: "Merci", 德语: "Danke", 西班牙语: "Gracias", 俄语: "Спасибо", 泰语: "ขอบคุณ", 越南语: "Cảm ơn", 意大利语: "Grazie" },
-  水杉: { 英语: "Dawn redwood", 日语: "メタセコイア", 韩语: "메타세쿼이아", 法语: "Métaséquoia", 德语: "Urweltmammutbaum", 西班牙语: "Metasecuoya", 俄语: "Метасеквойя", 泰语: "เมทาซีคัวยา", 越南语: "Thủy sam", 意大利语: "Metasequoia" },
+  水杉: { 英语: "Metasequoia", 日语: "メタセコイア", 韩语: "메타세쿼이아", 法语: "Métaséquoia", 德语: "Urweltmammutbaum", 西班牙语: "Metasecuoya", 俄语: "Метасеквойя", 泰语: "เมทาซีคัวยา", 越南语: "Thủy sam", 意大利语: "Metasequoia" },
   我在路上: { 英语: "I'm on my way", 日语: "向かっています", 韩语: "가는 중이에요", 法语: "Je suis en route", 德语: "Ich bin unterwegs", 西班牙语: "Voy en camino", 俄语: "Я в пути", 泰语: "กำลังเดินทาง", 越南语: "Tôi đang trên đường", 意大利语: "Sono per strada" },
 };
 
@@ -121,10 +121,10 @@ export class Keyboard {
     this.pre.textContent = st.preedit || "";
     if (this.composing || st.panel === "cand") {
       const list = st.cands.slice(0, S["cand.n"]);
-      const col = S["cand.dir"] === "纵向" && st.panel !== "cand";
-      this.top.className = `kb-top cands${col ? " col" : ""}`;
-      this.top.style.setProperty("--n", Math.max(1, list.length));
-      this.top.innerHTML = `<div class="cs">${st.panel === "cand" ? `<span class="cs-p">${esc(st.preedit)}</span>` : comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}">${esc(c.w)}${S["tr.on"] && S["tr.to"] === "英语" && GLOSS[c.w] ? `<small class="gloss">${GLOSS[c.w]}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
+      const gloss = (c) => (S["tr.on"] && S["tr.to"] === "英语" && GLOSS[c.w]) || "";
+      const any = list.some(gloss); // 只要有一个带译文，其余也留出那一行，中文才对得齐
+      this.top.className = "kb-top cands";
+      this.top.innerHTML = `<div class="cs">${st.panel === "cand" ? `<span class="cs-p">${esc(st.preedit)}</span>` : comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}"><span class="cw">${esc(c.w)}</span>${gloss(c) || any ? `<small class="gloss">${gloss(c) || "&nbsp;"}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
     } else {
       this.top.className = "kb-top";
       const items = S["tb.items"];
@@ -443,7 +443,7 @@ export class Keyboard {
     if (!t) return [];
     const end = /[。！？!?.]$/.test(t) ? "" : "。";
     const p = this.st.pol || "精炼整理";
-    if (p === "中翻英") return ["I'll be there at nine on Saturday, then let's go see the dawn redwoods."];
+    if (p === "中翻英") return ["I'll be there at nine on Saturday, then let's go see the metasequoias."];
     const base = t.replace(/然后|嗯|吧|那个/g, "").replace(/，，/g, "，");
     return { 精炼整理: [base + end, base.replace(/我们/g, "") + end], 忠实校对: [t + end], 口语整理: [`${base}哈`, `${base}～`] }[p].filter((x, i, a) => a.indexOf(x) === i);
   }
