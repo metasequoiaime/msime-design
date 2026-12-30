@@ -4,14 +4,741 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>水杉输入法 · macOS 组件设计参考稿</title>
-    <link rel="icon" type="image/svg+xml" href="../assets/msime-logo-BIJXU3tT.svg" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQyMiIgaGVpZ2h0PSIxNDIyIiB2aWV3Qm94PSIyNjMgNzggODk2IDEyNjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTMxMSAzNTAuMDE2QzMxMSAzMjcuMDcyIDMyNi42MTUgMzA3LjA5NiAzNDguODczIDMwMS41MzJMMTA0OC44NyAxMjYuNTMyQzEwODAuNDMgMTE4LjY0MiAxMTExIDE0Mi41MSAxMTExIDE3NS4wMzlWMTA3MS45NkMxMTExIDEwOTQuOSAxMDk1LjM5IDExMTQuOSAxMDczLjEzIDExMjAuNDdMMzczLjEyNyAxMjk1LjQ3QzM0MS41NjkgMTMwMy4zNiAzMTEgMTI3OS41MiAzMTEgMTI0N0MzMTEgMTE0Ny4wNiAzMTEgOTUwLjkyMiAzMTEgODExQzMxMSA2NTguMjI0IDMxMSA0MzguNDMxIDMxMSAzNTAuMDE2WiIgZmlsbD0iI0Q0RjJFNyIvPjxwYXRoIGQ9Ik00MjggMzcxTDEwMjguNzUgMjAwLjM5M1Y1NDEuNjA3TDQyOCAzNzFaIiBmaWxsPSIjQTFDMzUzIi8+PHBhdGggZD0iTTQyOCA4MzFMMTAyOC43NSA2NjAuMzkzVjEwMDEuNjFMNDI4IDgzMVoiIGZpbGw9IiNDMDI5MDMiIGZpbGwtb3BhY2l0eT0iMC44Ii8+PHBhdGggZD0iTTk4MyA2MDRMMzgyLjI1IDc3NC42MDdMMzgyLjI1IDQzMy4zOTNMOTgzIDYwNFoiIGZpbGw9IiMwMEEyM0EiLz48cGF0aCBkPSJNOTgzIDEwNjJMMzgyLjI1IDEyMzIuNjFMMzgyLjI1IDg5MS4zOTNMOTgzIDEwNjJaIiBmaWxsPSIjNzQ3QzVCIiBmaWxsLW9wYWNpdHk9IjAuNSIvPjwvc3ZnPg==" />
+    <style>
+/*
+ * 设计参考站的公共外壳样式，与主站 msime.app 同一套配色 token。
+ * 只管标题栏、页面标题、组件卡片外框和画布底色；变量一律带 --site- 前缀，
+ * 参考稿组件自己的配色、字体和尺寸仍在各页面里维护，不受这里影响。
+ */
+
+:root {
+  --site-font: "Noto Sans SC", "Noto Sans", "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-font-code: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, Monaco, "Liberation Mono", "Noto Sans Mono", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", monospace;
+  --site-header-h: 68px;
+  --site-subnav-h: 48px;
+  --site-pad: clamp(16px, 3.6vw, 40px);
+  --site-width: calc(1080px + 2 * var(--site-pad));
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* 默认：浅色 × 夏 */
+:root {
+  --site-bg: #F5FAF6;
+  --site-bg-t: rgba(245, 250, 246, .84);
+  --site-panel: #FFFFFF;
+  --site-panel-2: #E8F3EB;
+  --site-ink: #0F2419;
+  --site-body: #34473B;
+  --site-muted: #5E7266;
+  --site-accent: #1E8E4E;
+  --site-accent-ink: #17783F;
+  --site-accent-soft: rgba(30, 142, 78, .1);
+  --site-accent-ring: rgba(30, 142, 78, .28);
+  --site-btn: #1E8E4E;
+  --site-btn-fg: #FFFFFF;
+  --site-tree: #2C7A4B;
+  --site-hair: rgba(23, 32, 26, .1);
+  --site-hair-2: rgba(23, 32, 26, .18);
+  --site-shadow: 0 1px 2px rgba(23, 32, 26, .05), 0 14px 36px rgba(23, 32, 26, .09);
+  --site-deep: #1E1F1C;
+  --site-deep-2: #2A2B27;
+  --site-glow: #7FE08E;
+  --site-seal: #B0482A;
+  --site-warn: #9A5A22;
+  --site-warn-soft: rgba(165, 100, 42, .1);
+  --site-sky: #5CC6E0;
+}
+/* 浅色 × 春 / 秋 / 冬 */
+[data-season="spring"] {
+  --site-ink: #1C2410; --site-body: #3E4832; --site-muted: #687257;
+  --site-hair: rgba(40, 52, 20, .1); --site-hair-2: rgba(40, 52, 20, .18);
+  --site-shadow: 0 1px 2px rgba(40, 52, 20, .05), 0 14px 36px rgba(60, 80, 20, .1);
+  --site-seal: #D9657E; --site-bg: #F8FAF0; --site-bg-t: rgba(248, 250, 240, .84);
+  --site-panel-2: #EEF4E0; --site-accent: #5A9A1E; --site-accent-ink: #467A14;
+  --site-accent-soft: rgba(90, 154, 30, .11); --site-accent-ring: rgba(90, 154, 30, .28);
+  --site-btn: #5A9A1E; --site-tree: #5A9A1E; --site-glow: #F4A6B8; --site-sky: #F4A6B8;
+}
+[data-season="autumn"] {
+  --site-ink: #2B1A0F; --site-body: #4E3A2C; --site-muted: #7A6150;
+  --site-hair: rgba(60, 32, 14, .1); --site-hair-2: rgba(60, 32, 14, .18);
+  --site-shadow: 0 1px 2px rgba(60, 32, 14, .05), 0 14px 36px rgba(110, 50, 14, .11);
+  --site-seal: #8C2F14; --site-bg: #FAF6F0; --site-bg-t: rgba(250, 246, 240, .84);
+  --site-panel-2: #F3EADF; --site-accent: #B5531F; --site-accent-ink: #9A4318;
+  --site-accent-soft: rgba(181, 83, 31, .1); --site-accent-ring: rgba(181, 83, 31, .28);
+  --site-btn: #B5531F; --site-tree: #B5531F; --site-glow: #F0A868; --site-sky: #E8C35A;
+}
+[data-season="winter"] {
+  --site-ink: #14212E; --site-body: #384858; --site-muted: #617182;
+  --site-hair: rgba(20, 34, 48, .1); --site-hair-2: rgba(20, 34, 48, .17);
+  --site-shadow: 0 1px 2px rgba(20, 34, 48, .05), 0 14px 36px rgba(30, 60, 90, .1);
+  --site-seal: #B04A3A; --site-bg: #F4F7FA; --site-bg-t: rgba(244, 247, 250, .84);
+  --site-panel-2: #E6EDF3; --site-accent: #3A6E92; --site-accent-ink: #2D5A7A;
+  --site-accent-soft: rgba(58, 110, 146, .1); --site-accent-ring: rgba(58, 110, 146, .26);
+  --site-btn: #3A6E92; --site-tree: #5B7486; --site-glow: #FFFFFF; --site-sky: #9CC7E6;
+}
+/* 深色 */
+[data-theme="dark"] {
+  --site-bg: #0E1712; --site-bg-t: rgba(14, 23, 18, .84);
+  --site-panel: #15211A; --site-panel-2: #1C2B22;
+  --site-ink: #F1F0E9; --site-body: #C8CABF; --site-muted: #94978D;
+  --site-accent: #7FE08E; --site-accent-ink: #8FE59C;
+  --site-accent-soft: rgba(127, 224, 142, .12); --site-accent-ring: rgba(127, 224, 142, .3);
+  --site-btn: #7FE08E; --site-btn-fg: #14200F; --site-tree: #7FE08E;
+  --site-hair: rgba(255, 255, 255, .08); --site-hair-2: rgba(255, 255, 255, .15);
+  --site-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .42);
+  --site-deep: #121310; --site-deep-2: #1E1F1B; --site-glow: #7FE08E;
+  --site-seal: #C4573A; --site-warn: #E0A56A; --site-warn-soft: rgba(224, 165, 106, .12);
+}
+/* 深色 × 季节 */
+[data-theme="dark"][data-season="spring"] {
+  --site-ink: #F0F4E6; --site-body: #C9D1B8; --site-muted: #98A283;
+  --site-bg: #12170C; --site-bg-t: rgba(18, 23, 12, .84); --site-panel: #1A2112; --site-panel-2: #222B18;
+  --site-accent: #B5E07A; --site-accent-ink: #C2E68E;
+  --site-accent-soft: rgba(181, 224, 122, .12); --site-accent-ring: rgba(181, 224, 122, .3);
+  --site-btn: #B5E07A; --site-btn-fg: #18220C; --site-tree: #B5E07A;
+}
+[data-theme="dark"][data-season="autumn"] {
+  --site-ink: #F6ECE3; --site-body: #D6C4B5; --site-muted: #A89080;
+  --site-bg: #1A130E; --site-bg-t: rgba(26, 19, 14, .84); --site-panel: #231A13; --site-panel-2: #2D2219;
+  --site-accent: #EDA06A; --site-accent-ink: #F2AE7E;
+  --site-accent-soft: rgba(237, 160, 106, .13); --site-accent-ring: rgba(237, 160, 106, .3);
+  --site-btn: #EDA06A; --site-btn-fg: #24120A; --site-tree: #EDA06A;
+}
+[data-theme="dark"][data-season="winter"] {
+  --site-ink: #EAF1F7; --site-body: #C0CCD7; --site-muted: #8A99A8;
+  --site-bg: #0F151B; --site-bg-t: rgba(15, 21, 27, .84); --site-panel: #161E26; --site-panel-2: #1E2831;
+  --site-accent: #9CC7E6; --site-accent-ink: #AED2EC;
+  --site-accent-soft: rgba(156, 199, 230, .12); --site-accent-ring: rgba(156, 199, 230, .3);
+  --site-btn: #9CC7E6; --site-btn-fg: #0E1A24; --site-tree: #9CC7E6;
+}
+
+/* ---------- 页面底色：三团季节柔光（同主站） ---------- */
+:root:not([data-embed]) {
+  background-color: var(--site-bg);
+  scrollbar-color: color-mix(in srgb, var(--site-accent) 55%, var(--site-bg)) var(--site-bg);
+}
+:root:not([data-embed]) body.site {
+  isolation: isolate;
+  margin: 0;
+  background: var(--site-bg);
+  /* 页面滚动条着色不传给参考稿内部的滚动区 */
+  scrollbar-color: auto;
+}
+:root:not([data-embed]) body.site::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--site-glow-opacity, .5);
+  background:
+    radial-gradient(circle calc(28vw + 90px) at 14vw 8vw, color-mix(in srgb, var(--site-accent) 28%, transparent) calc(100% - 180px), color-mix(in srgb, var(--site-accent) 14%, transparent) calc(100% - 90px), transparent),
+    radial-gradient(circle calc(23vw + 90px) at 89vw calc(26vh + 23vw), color-mix(in srgb, var(--site-sky) 26%, transparent) calc(100% - 180px), color-mix(in srgb, var(--site-sky) 13%, transparent) calc(100% - 90px), transparent),
+    radial-gradient(circle calc(21vw + 90px) at 49vw calc(100vh - 3vw), color-mix(in srgb, var(--site-glow) 30%, transparent) calc(100% - 180px), color-mix(in srgb, var(--site-glow) 15%, transparent) calc(100% - 90px), transparent);
+}
+body.site-home { --site-glow-opacity: 1; }
+
+[data-embed] site-header { display: none; }
+/* 脚本执行前先占住高度，避免内容跳动 */
+:root:not([data-embed]) site-header:not(:defined) { display: block; height: var(--site-header-h); }
+
+/* ---------- 组件导航（标题栏下方常驻） ---------- */
+.site-subnav {
+  position: sticky;
+  top: var(--site-header-h);
+  z-index: 50;
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  gap: 24px;
+  height: var(--site-subnav-h);
+  padding: 0 max(var(--site-pad), calc((100% - var(--site-width)) / 2 + var(--site-pad)));
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: color-mix(in srgb, var(--site-bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 var(--site-hair), inset 0 -1px 0 var(--site-hair);
+  font-family: var(--site-font);
+}
+.site-subnav::-webkit-scrollbar { display: none; }
+/* 不带左右内边距，首项文字与标题栏 logo、正文左缘对齐 */
+.site-subnav a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--site-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .15s, box-shadow .15s;
+}
+.site-subnav a:hover { color: var(--site-ink); }
+.site-subnav a[aria-current] { color: var(--site-accent-ink); box-shadow: inset 0 -2px 0 var(--site-accent); font-weight: 600; }
+.site-subnav a:focus-visible { outline: 2px solid var(--site-accent); outline-offset: -2px; }
+
+/* ---------- 页面标题 ---------- */
+.site-page {
+  box-sizing: border-box;
+  max-width: var(--site-width);
+  margin: 0 auto;
+  padding: 0 var(--site-pad) 72px;
+}
+.site-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: clamp(28px, 4vw, 52px) 0 clamp(24px, 2.6vw, 36px);
+  font-family: var(--site-font);
+}
+/* 统一参考稿的 main 自带上边距 */
+main:not(.site-page) > .site-hero { padding-top: clamp(4px, 1.4vw, 20px); }
+.site-hero > :first-child { flex: 1 1 480px; min-width: 0; }
+.site-hero h1 {
+  margin: 0;
+  color: var(--site-ink);
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+.site-hero p {
+  margin: 12px 0 0;
+  max-width: 50em;
+  color: var(--site-body);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.site-hero code {
+  padding: .12em .4em;
+  border-radius: 6px;
+  background: var(--site-panel-2);
+  color: var(--site-ink);
+  font-family: var(--site-font-code);
+  font-size: .88em;
+}
+.site-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-chip {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--site-panel-2);
+  color: var(--site-body);
+  font-family: var(--site-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---------- 卡片与画布 ---------- */
+.site .component,
+.site-card,
+.site-canvas {
+  border: 1px solid var(--site-hair);
+  border-radius: 24px;
+  background: var(--site-panel);
+  box-shadow: var(--site-shadow);
+}
+.site .component { scroll-margin-top: calc(var(--site-header-h) + var(--site-subnav-h) + 16px); }
+.site .component-head {
+  align-items: center;
+  border-color: var(--site-hair);
+  font-family: var(--site-font);
+}
+.component-head h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--site-ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.size-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--site-panel-2);
+  color: var(--site-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.link-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--site-hair-2);
+  color: var(--site-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .15s;
+}
+.link-btn:hover { background: var(--site-panel-2); }
+/* 链接末尾的细箭头，颜色跟随文字，悬停时轻移 */
+.site-chev {
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.25 1.25 5.75 6l-4.5 4.75'/%3E%3C/svg%3E");
+  flex: none;
+  display: inline-block;
+  width: 6px;
+  height: 10.3px;
+  margin-left: 7px;
+  background: currentColor;
+  -webkit-mask: var(--chev) center / contain no-repeat;
+  mask: var(--chev) center / contain no-repeat;
+  opacity: .75;
+  transition: transform .18s ease, opacity .18s ease;
+}
+a:hover .site-chev { transform: translateX(2px); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .site-chev { transition: none; } }
+/* 画布底色与网点 */
+.site .component > .stage {
+  border-color: var(--site-hair);
+  background-color: var(--site-panel-2);
+  background-image: radial-gradient(var(--site-hair) 1px, transparent 1px);
+}
+/* 单个组件的参考稿：居中摆在一张大画布里 */
+.site-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  place-items: safe center;
+  min-height: clamp(320px, calc(100vh - 420px), 560px);
+  padding: 40px 16px;
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--site-panel-2) radial-gradient(var(--site-hair) 1px, transparent 1px) 0 0 / 16px 16px;
+}
+
+
+@media (max-width: 720px) {
+  .site .component { border-radius: 18px; }
+  .site .component-head { flex-wrap: wrap; }
+  .site .component-head .grow { flex-basis: 100%; }
+}
+</style>
     <script>
-      // 首帧前确定明暗，避免刷新时闪一下另一套配色。
-      (() => {
-        const mode = new URLSearchParams(location.search).get("mode");
-        document.documentElement.dataset.theme = mode === "light" ? "light" : mode === "dark" ? "dark" : "light";
-      })();
-    </script>
+/*
+ * 设计参考站的公共外壳：主题 / 季节、常驻标题栏 <site-header page="…">、组件导航高亮。
+ * 经典脚本，放在每个页面的 <head> 里同步执行：源码双击、dev、构建产物三种打开方式都能用
+ * （构建时由 vite.config.mjs 内联进单文件）。
+ * 标题栏使用 Shadow DOM，样式与参考稿互不影响。
+ */
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+
+  // 设置窗口被统一参考稿以 iframe 嵌入时不需要外壳
+  if (params.get("embed")) {
+    root.dataset.embed = "";
+    return;
+  }
+
+  /* ---------- 页面表：entry 为源码入口，file 为单文件产物 ---------- */
+  const PAGES = {
+    home: { entry: "index.html", file: "index.html" },
+    windows: { entry: "windows/index.html", file: "windows/all-design-reference.html" },
+    "windows-settings": { entry: "windows/settings/index.html", file: "windows/settings-design-reference.html", section: "windows", component: "settings" },
+    "windows-toolbar": { entry: "windows/toolbar/index.html", file: "windows/floating-toolbar-design-reference.html", section: "windows", component: "toolbar" },
+    macos: { entry: "macos/index.html", file: "macos/all-design-reference.html" },
+    "macos-settings": { entry: "macos/settings/index.html", file: "macos/settings-design-reference.html", section: "macos", component: "settings" },
+    "macos-toolbar": { entry: "macos/toolbar/index.html", file: "macos/floating-toolbar-design-reference.html", section: "macos", component: "toolbar" },
+    android: { entry: "android/index.html", file: "android/keyboard-design-reference.html" },
+    icons: { entry: "icons/index.html", file: "icons/app-icon-design-reference.html" },
+  };
+  const NAV = [
+    ["home", "总览"],
+    ["windows", "Windows"],
+    ["macos", "macOS"],
+    ["android", "Android"],
+    ["icons", "应用图标"],
+  ];
+  // 组件导航（标题栏下一层）：[区块 id, 名称]，顺序与统一参考稿一致；单独的设置窗口、工具栏页也显示
+  const COMPONENTS = {
+    windows: [
+      ["settings", "设置窗口"],
+      ["candidate", "候选窗"],
+      ["toolbar", "悬浮工具栏"],
+      ["badge", "状态提示"],
+      ["menu", "托盘菜单"],
+      ["emoji", "表情面板"],
+      ["voice", "语音输入"],
+      ["emoji-detail", "二级页面"],
+      ["symbols", "符号面板"],
+      ["keyboard", "屏幕键盘"],
+      ["handwriting", "手写识别板"],
+    ],
+    macos: [
+      ["settings", "设置窗口"],
+      ["toolbar", "悬浮工具栏"],
+      ["candidate", "候选窗"],
+      ["emoji", "表情面板"],
+      ["symbols", "符号面板"],
+      ["keyboard", "屏幕键盘"],
+      ["handwriting", "手写识别板"],
+      ["voice", "语音输入"],
+      ["badge", "状态提示"],
+    ],
+  };
+  const isLocalFile = location.protocol === "file:";
+
+  /** 从 page 指向 target 的相对链接；本地双击打开时指向单文件产物。 */
+  function linkTo(target, page) {
+    const isArtifact = page !== "home" && location.pathname.endsWith(PAGES[page].file);
+    const here = isArtifact ? PAGES[page].file : PAGES[page].entry;
+    const up = "../".repeat(here.split("/").length - 1) || "./";
+    return up + PAGES[target][isLocalFile ? "file" : "entry"];
+  }
+
+  /* ---------- 主题与季节（键名与 msime.app 一致） ---------- */
+  const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+  const read = (key, allowed) => {
+    try {
+      const value = localStorage.getItem(key);
+      return allowed.includes(value) ? value : null;
+    } catch {
+      return null;
+    }
+  };
+  // ?mode= 只对当前页面生效，优先于已保存的选择
+  let override = ["light", "dark"].includes(params.get("mode")) ? params.get("mode") : null;
+  const systemTheme = () => (darkQuery.matches ? "dark" : "light");
+  const write = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const themeChoice = () => override || read("msime-theme", ["light", "dark", "system"]) || "system";
+  const applyTheme = () => {
+    const choice = themeChoice();
+    const theme = choice === "system" ? systemTheme() : choice;
+    if (root.dataset.theme === theme) return;
+    root.dataset.theme = theme;
+    window.dispatchEvent(new CustomEvent("sitethemechange", { detail: theme }));
+  };
+  const setTheme = (choice) => {
+    override = write("msime-theme", choice) ? null : choice;
+    const url = new URL(location.href);
+    if (url.searchParams.has("mode")) {
+      url.searchParams.delete("mode");
+      try {
+        history.replaceState(null, "", url);
+      } catch {}
+    }
+    applyTheme();
+  };
+
+  const SEASONS = ["winter", "spring", "summer", "autumn"];
+  let seasonOverride = null;
+  const seasonChoice = () => seasonOverride || read("msime-season", ["auto", ...SEASONS]) || "auto";
+  const autoSeason = () => SEASONS[Math.floor(((new Date().getMonth() + 1) % 12) / 3)];
+  const applySeason = () => {
+    const choice = seasonChoice();
+    root.dataset.season = choice === "auto" ? autoSeason() : choice;
+  };
+  const setSeason = (choice) => {
+    seasonOverride = write("msime-season", choice) ? null : choice;
+    // 换季时整页淡入淡出；不支持或要求减少动态效果时直接切换
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(applySeason);
+    } else {
+      applySeason();
+    }
+  };
+
+  darkQuery.addEventListener("change", applyTheme);
+  window.addEventListener("storage", () => {
+    applyTheme();
+    applySeason();
+  });
+  applyTheme();
+  applySeason();
+
+  /* ---------- 标题栏 ---------- */
+  const icon = (body) =>
+    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const LOGO =
+    '<svg width="22" height="22" viewBox="263 78 896 1266" fill="none" aria-hidden="true"><path d="M311 350.016C311 327.072 326.615 307.096 348.873 301.532L1048.87 126.532C1080.43 118.642 1111 142.51 1111 175.039V1071.96C1111 1094.9 1095.39 1114.9 1073.13 1120.47L373.127 1295.47C341.569 1303.36 311 1279.52 311 1247C311 1147.06 311 950.922 311 811C311 658.224 311 438.431 311 350.016Z" fill="#D4F2E7"/><path d="M428 371L1028.75 200.393V541.607L428 371Z" fill="#A1C353"/><path d="M428 831L1028.75 660.393V1001.61L428 831Z" fill="#C02903" fill-opacity="0.8"/><path d="M983 604L382.25 774.607L382.25 433.393L983 604Z" fill="#00A23A"/><path d="M983 1062L382.25 1232.61L382.25 891.393L983 1062Z" fill="#747C5B" fill-opacity="0.5"/></svg>';
+  const GITHUB =
+    '<svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+  /* 外观面板的选项，名称与色点同主站 */
+  const THEME_OPTIONS = [
+    ["light", "亮色", '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>'],
+    ["dark", "暗色", '<path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.8 6.8 0 0 0 10.8 10.8z"/>'],
+    ["system", "跟随系统", '<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>'],
+  ];
+  const SEASON_OPTIONS = [
+    ["auto", "自动", "按月份切换", "conic-gradient(#7FB94A 0 25%, #1E8E4E 0 50%, #C8672C 0 75%, #7F9DB5 0)"],
+    ["spring", "春", "新芽 · 嫩绿", "#7FB94A"],
+    ["summer", "夏", "盛夏 · 翠绿", "#1E8E4E"],
+    ["autumn", "秋", "霜叶 · 赭红", "#C8672C"],
+    ["winter", "冬", "落叶 · 霜蓝", "#7F9DB5"],
+  ];
+  const PALETTE =
+    '<path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.1 0 1.8-.75 1.8-1.7 0-.46-.18-.86-.46-1.17a1.7 1.7 0 0 1-.44-1.13c0-.97.78-1.75 1.75-1.75h2.07a4.08 4.08 0 0 0 4.08-4.08C20.8 6.75 16.86 3.2 12 3.2z"/><g fill="currentColor" stroke="none"><circle cx="7.6" cy="11.2" r="1.15"/><circle cx="10.3" cy="7.3" r="1.15"/><circle cx="14.9" cy="7.6" r="1.15"/></g>';
+
+  const HEADER_CSS = `
+    :host {
+      all: initial;
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      flex: none;
+      width: 100%;
+      height: var(--site-header-h);
+      background: color-mix(in srgb, var(--site-bg) 92%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      backdrop-filter: blur(18px) saturate(1.3);
+      font-family: var(--site-font);
+      color: var(--site-ink);
+      -webkit-font-smoothing: antialiased;
+      transition: box-shadow .2s;
+    }
+    :host([data-raised]) { box-shadow: inset 0 -1px 0 var(--site-hair), 0 8px 24px rgba(0, 0, 0, .04); }
+    * { box-sizing: border-box; }
+    a { color: inherit; text-decoration: none; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--site-accent); outline-offset: 2px; }
+    .bar {
+      display: flex; align-items: center; gap: 14px;
+      height: 100%;
+      max-width: var(--site-width);
+      margin: 0 auto;
+      padding: 0 var(--site-pad);
+    }
+    .start, .end { display: flex; align-items: center; flex: 1 1 0; min-width: max-content; }
+    .end { gap: 6px; justify-content: flex-end; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+    .logo { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #1e1f1c; }
+    .logo svg { display: block; }
+    .sub { padding-left: 12px; border-left: 1px solid var(--site-hair-2); font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--site-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+      min-width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px;
+      background: none; color: var(--site-ink);
+      box-shadow: inset 0 0 0 1px var(--site-hair-2);
+      font: 600 14px/1 var(--site-font); white-space: nowrap; cursor: pointer;
+      transition: background-color .15s;
+    }
+    .btn:hover { background: var(--site-panel-2); }
+    .btn.text { padding: 0 14px; }
+    .look { position: relative; }
+    .btn[aria-expanded="true"] { background: var(--site-panel-2); }
+    .panel {
+      position: absolute; top: 44px; right: 0; width: min(300px, calc(100vw - 2 * var(--site-pad))); padding: 8px;
+      border-radius: 16px; background: var(--site-panel); box-shadow: 0 0 0 1px var(--site-hair), var(--site-shadow);
+    }
+    .panel[hidden] { display: none; }
+    .group + .group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--site-hair); }
+    .group p { margin: 0; padding: 2px 6px 6px; font-size: 12px; font-weight: 600; color: var(--site-muted); }
+    .options { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+    .option {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 0; border-radius: 10px;
+      background: none; color: var(--site-body); font: 600 13px/1.5 var(--site-font); white-space: nowrap; cursor: pointer;
+      transition: background-color .15s, color .15s;
+    }
+    .option:hover { background: var(--site-panel-2); color: var(--site-ink); }
+    .option[aria-checked="true"] { background: var(--site-accent-soft); color: var(--site-accent-ink); box-shadow: inset 0 0 0 1.5px var(--site-accent); }
+    .option:focus-visible { outline-offset: -2px; }
+    .option svg, .dot { display: block; width: 16px; height: 16px; }
+    .dot { border-radius: 50%; box-shadow: 0 0 0 1px var(--site-hair); }
+    nav { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    nav a {
+      display: inline-flex; align-items: center; flex: none; height: 34px; padding: 0 14px; border-radius: 999px;
+      font-size: 14px; font-weight: 500; color: var(--site-body); white-space: nowrap;
+      transition: color .15s, background-color .15s;
+    }
+    nav a:hover { color: var(--site-ink); background: color-mix(in srgb, var(--site-ink) 7%, transparent); }
+    nav a[aria-current] { color: var(--site-accent-ink); background: var(--site-accent-soft); font-weight: 600; }
+    nav a:focus-visible { outline-offset: -2px; }
+    @media (max-width: 1100px) { .sub { display: none; } }
+    @media (max-width: 960px) {
+      .name, .official { display: none; }
+      .start, .end { flex: none; }
+      nav { flex: 1; }
+    }
+    @media (max-width: 720px) {
+      .bar { gap: 8px; }
+      .github { display: none; }
+      nav a { padding: 0 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media print { :host { position: static; } }
+  `;
+
+  customElements.define(
+    "site-header",
+    class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        const page = this.getAttribute("page");
+        const { section: current = page, component } = PAGES[page];
+        const shadow = this.attachShadow({ mode: "open" });
+        shadow.innerHTML = `<style>${HEADER_CSS}</style>
+          <header class="bar">
+            <div class="start">
+              <a class="brand" href="${linkTo("home", page)}" aria-label="水杉输入法设计参考稿首页">
+                <span class="logo">${LOGO}</span><span class="name">水杉输入法</span><span class="sub">设计参考稿</span>
+              </a>
+            </div>
+            <nav aria-label="站点导航">${NAV.map(
+              ([id, label]) =>
+                `<a href="${linkTo(id, page)}"${id === current ? ` aria-current="${id === page ? "page" : "true"}"` : ""}>${label}</a>`,
+            ).join("")}</nav>
+            <div class="end">
+              <a class="btn text official" href="https://msime.app/" target="_blank" rel="noopener">官网</a>
+              <a class="btn github" href="https://github.com/metasequoiaime/msime-design" target="_blank" rel="noopener" aria-label="开源代码" title="开源代码">${GITHUB}</a>
+              <div class="look">
+                <button class="btn" type="button" title="外观" aria-label="外观" aria-expanded="false" aria-controls="look-panel">${icon(PALETTE)}</button>
+                <div class="panel" id="look-panel" hidden>
+                  <div class="group" role="radiogroup" aria-label="主题"><p>主题</p><div class="options">${THEME_OPTIONS.map(
+                    ([id, label, body]) => `<button class="option" type="button" role="radio" data-theme-choice="${id}">${icon(body)}${label}</button>`,
+                  ).join("")}</div></div>
+                  <div class="group" role="radiogroup" aria-label="季节皮肤"><p>季节皮肤</p><div class="options">${SEASON_OPTIONS.map(
+                    ([id, label, hint, dot]) =>
+                      `<button class="option" type="button" role="radio" data-season-choice="${id}" title="${hint}"><span class="dot" style="background:${dot}"></span>${label}</button>`,
+                  ).join("")}</div></div>
+                </div>
+              </div>
+            </div>
+          </header>`;
+
+        // 窄屏导航可横向滚动，保证当前项可见
+        const nav = shadow.querySelector("nav");
+        const active = nav.querySelector("[aria-current]");
+        nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+
+        const look = shadow.querySelector(".look");
+        const button = look.querySelector(".btn");
+        const panel = look.querySelector(".panel");
+        const syncLook = () => {
+          for (const el of panel.querySelectorAll(".option")) {
+            const { themeChoice: theme, seasonChoice: season } = el.dataset;
+            el.setAttribute("aria-checked", String(theme ? theme === themeChoice() : season === seasonChoice()));
+          }
+        };
+        const setOpen = (open) => {
+          if (open) syncLook();
+          panel.hidden = !open;
+          button.setAttribute("aria-expanded", String(open));
+        };
+        button.addEventListener("click", () => setOpen(panel.hidden));
+        panel.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          if (option.dataset.themeChoice) setTheme(option.dataset.themeChoice);
+          else setSeason(option.dataset.seasonChoice);
+          syncLook();
+        });
+        // 点面板外、按 Esc 或焦点进入内嵌设置窗口时收起
+        document.addEventListener("pointerdown", (event) => {
+          if (!event.composedPath().includes(look)) setOpen(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape" || panel.hidden) return;
+          setOpen(false);
+          button.focus();
+        });
+        window.addEventListener("blur", () => setOpen(false));
+
+        const syncRaised = () => this.toggleAttribute("data-raised", window.scrollY > 8);
+        window.addEventListener("scroll", syncRaised, { passive: true });
+        syncRaised();
+
+        if (COMPONENTS[current]) {
+          const base = current === page ? "" : linkTo(current, page);
+          const subnav = document.createElement("nav");
+          subnav.className = "site-subnav";
+          subnav.setAttribute("aria-label", "组件导航");
+          subnav.innerHTML = COMPONENTS[current]
+            .map(([id, label]) => `<a href="${base}#${id}"${id === component ? ' aria-current="true"' : ""}>${label}</a>`)
+            .join("");
+          this.after(subnav);
+        }
+      }
+    },
+  );
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // 本地双击打开时，把正文里指向源码入口的链接换成单文件产物
+    if (isLocalFile) {
+      const byEntry = Object.fromEntries(Object.values(PAGES).map((p) => [p.entry, p.file]));
+      for (const a of document.querySelectorAll('a[href$="index.html"]')) {
+        const [, up, path] = a.getAttribute("href").match(/^((?:\.\.?\/)*)(.*)$/);
+        if (byEntry[path]) a.setAttribute("href", up + byEntry[path]);
+      }
+    }
+
+    /* ---------- 组件导航：高亮当前区块 ---------- */
+    const subnav = document.querySelector(".site-subnav");
+    if (!subnav) return;
+    const items = [...subnav.querySelectorAll('a[href^="#"]')]
+      .map((a) => ({ a, target: document.getElementById(a.hash.slice(1)) }))
+      .filter((item) => item.target);
+    let active = null;
+    let clicked = null;
+    const spy = () => {
+      const line = subnav.getBoundingClientRect().bottom + 32;
+      const atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+      let best = null;
+      let bestTop = -Infinity;
+      for (const item of items) {
+        const top = item.target.getBoundingClientRect().top;
+        if (top <= line && (top > bestTop + 1 || (Math.abs(top - bestTop) <= 1 && item === clicked))) {
+          best = item;
+          bestTop = top;
+        }
+      }
+      // 滚到底时，刚点过的区块可能到不了顶部，以点击为准
+      if (atEnd && clicked) best = clicked;
+      if (best === active) return;
+      active?.a.removeAttribute("aria-current");
+      active = best;
+      if (!active) return;
+      active.a.setAttribute("aria-current", "true");
+      const left = active.a.offsetLeft - (subnav.clientWidth - active.a.offsetWidth) / 2;
+      subnav.scrollTo({ left });
+    };
+    const setClicked = (hash) => {
+      clicked = items.find((item) => item.a.hash === hash) || null;
+    };
+    subnav.addEventListener("click", (event) => {
+      const a = event.target.closest("a");
+      if (!a) return;
+      setClicked(a.hash);
+      spy(); // 目标与当前区块同一行时不会触发滚动，需要主动刷新
+    });
+    setClicked(location.hash);
+    for (const type of ["wheel", "touchmove"]) {
+      window.addEventListener(type, () => (clicked = null), { passive: true });
+    }
+    window.addEventListener("scroll", spy, { passive: true });
+    window.addEventListener("resize", spy);
+    spy();
+  });
+})();
+</script>
     <style>
       :root {
         color-scheme: light;
@@ -40,11 +767,15 @@
         --control-border: rgba(20, 20, 26, 0.1);
 
         /* 候选窗（Fluent 浅色） */
+        /* 英文与数字用系统字体 SF，中文用苹方 */
+        --cand-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
         --cand-bg: #ffffff;
         --cand-border: rgba(0, 0, 0, 0.12);
         --cand-text: #1a1a1a;
         --cand-num: rgba(26, 26, 26, 0.56);
         --cand-sel: rgba(62, 62, 62, 0.1);
+        --cand-hover: rgba(62, 62, 62, 0.06);
+        --cand-press: rgba(62, 62, 62, 0.17);
         --cand-accent: #6b69d6;
         --cand-caret: #6b69d6;
 
@@ -119,6 +850,8 @@
         --cand-text: #e9e8e8;
         --cand-num: rgba(233, 232, 232, 0.58);
         --cand-sel: rgba(62, 62, 62, 0.73);
+        --cand-hover: rgba(255, 255, 255, 0.08);
+        --cand-press: rgba(255, 255, 255, 0.2);
         --cand-accent: #6f69d0;
         --cand-caret: #6f69d0;
 
@@ -167,138 +900,11 @@
         display: block;
       }
 
-      /* ---------- 顶栏 ---------- */
-      .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        background: var(--topbar);
-        border-bottom: 1px solid var(--surface-border);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
-      }
-      .topbar-inner {
-        max-width: 1320px;
-        margin: 0 auto;
-        padding: 10px 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-shrink: 0;
-      }
-      .brand img {
-        width: 28px;
-        height: 28px;
-        border-radius: 7px;
-      }
-      .brand-title {
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: 0.1px;
-        white-space: nowrap;
-      }
-      .brand-sub {
-        font-size: 11px;
-        color: var(--muted);
-        margin-top: 1px;
-        white-space: nowrap;
-      }
-      .nav {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        margin-left: 8px;
-        flex: 1;
-      }
-      .nav::-webkit-scrollbar {
-        display: none;
-      }
-      .nav a {
-        flex-shrink: 0;
-        padding: 5px 10px;
-        border-radius: 8px;
-        font-size: 12px;
-        color: var(--ink-2);
-        transition: background-color 0.15s ease, color 0.15s ease;
-      }
-      .nav a:hover {
-        background: var(--pill);
-        color: var(--ink);
-      }
-      .theme-toggle {
-        flex-shrink: 0;
-        height: 30px;
-        padding: 0 11px 0 9px;
-        border-radius: 8px;
-        background: var(--surface);
-        border: 1px solid var(--surface-border);
-        color: var(--ink);
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-      }
-      .theme-toggle:hover {
-        background: var(--surface-2);
-      }
-      .theme-toggle svg {
-        width: 16px;
-        height: 16px;
-      }
-      [data-theme="dark"] .theme-toggle .icon-light,
-      [data-theme="light"] .theme-toggle .icon-dark {
-        display: none;
-      }
-
       /* ---------- 页面结构 ---------- */
       main {
-        max-width: 1320px;
+        max-width: var(--site-width);
         margin: 0 auto;
-        padding: 34px 24px 96px;
-      }
-      .hero {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 28px;
-        margin-bottom: 26px;
-      }
-      .hero h1 {
-        margin: 0 0 8px;
-        font-size: 28px;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-        font-weight: 700;
-      }
-      .hero p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.65;
-        max-width: 720px;
-      }
-      .hero-meta {
-        display: flex;
-        gap: 8px;
-        flex-shrink: 0;
-        padding-bottom: 2px;
-      }
-      .meta-pill {
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: var(--pill);
-        color: var(--ink-2);
-        font-size: 11px;
-        white-space: nowrap;
+        padding: 34px var(--site-pad) 96px;
       }
 
       .component {
@@ -320,52 +926,9 @@
         gap: 12px;
         border-bottom: 1px solid var(--surface-border);
       }
-      .component-head h2 {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.35;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .component-head p {
-        margin: 4px 0 0;
-        color: var(--muted);
-        font-size: 11.5px;
-        line-height: 1.55;
-      }
       .component-head .grow {
         flex: 1;
         min-width: 0;
-      }
-      .size-pill {
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: var(--pill);
-        color: var(--ink-2);
-        font-size: 10.5px;
-        font-weight: 500;
-        white-space: nowrap;
-      }
-      .link-btn {
-        flex-shrink: 0;
-        height: 28px;
-        padding: 0 10px;
-        border-radius: 8px;
-        border: 1px solid var(--surface-border);
-        background: var(--surface-2);
-        font-size: 11px;
-        color: var(--ink-2);
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: -2px;
-      }
-      .link-btn:hover {
-        color: var(--ink);
-        background: var(--pill);
       }
       .stage {
         position: relative;
@@ -486,8 +1049,8 @@
       }
       .cand {
         width: 160px;
-        height: 234px;
         padding: 3px;
+        font-family: var(--cand-font);
         border-radius: 10px;
         border: 1px solid var(--cand-border);
         background: var(--cand-bg);
@@ -504,15 +1067,21 @@
       .cand-preedit {
         height: 18px;
         margin-bottom: 4px;
-        padding-left: 9px;
+        /* 与候选序号左对齐；字号与光标尺寸同设置窗口的候选窗口预览 */
+        padding-left: 7px;
         display: flex;
         align-items: center;
         flex: none;
+        font-size: 15px;
+        line-height: 18px;
+        white-space: nowrap;
       }
       .cand-caret {
-        width: 1.5px;
+        flex: none;
+        width: 1.25px;
         height: 18px;
-        border-radius: 1px;
+        margin-left: 1.5px;
+        border-radius: 0.5px;
         background: var(--cand-caret);
       }
       .cand-list {
@@ -532,8 +1101,31 @@
         line-height: 24px;
         white-space: nowrap;
       }
+      .cand-row:hover {
+        background: var(--cand-hover);
+      }
       .cand-row.selected {
         background: var(--cand-sel);
+      }
+      .cand-row:active {
+        background: var(--cand-press);
+      }
+      /* 模拟真实窗口：点选后收起，稍后重新出现 */
+      .cand {
+        transition: opacity 0.12s ease, transform 0.12s ease;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: default;
+      }
+      .cand.is-closed {
+        opacity: 0;
+        transform: translateY(-3px);
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cand {
+          transition: none;
+        }
       }
       .cand-row .bar {
         display: none;
@@ -568,7 +1160,7 @@
         justify-content: center;
       }
       .cand.horizontal {
-        width: 456px;
+        width: max-content;
         height: 56px;
         padding: 4px 3px 3px;
         display: block;
@@ -1506,22 +2098,8 @@
         }
       }
       @media (max-width: 900px) {
-        .topbar-inner {
-          padding: 10px 16px;
-        }
-        .brand-sub {
-          display: none;
-        }
         main {
-          padding: 24px 14px 72px;
-        }
-        .hero {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 14px;
-        }
-        .hero h1 {
-          font-size: 24px;
+          padding: 24px var(--site-pad) 72px;
         }
         .settings-frame-wrap,
         .settings-frame-wrap iframe {
@@ -1566,60 +2144,20 @@
       }
     </style>
   </head>
-  <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <img src="data:image/svg+xml,%3csvg%20width='1422'%20height='1422'%20viewBox='263%2078%20896%201266'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M311%20350.016C311%20327.072%20326.615%20307.096%20348.873%20301.532L1048.87%20126.532C1080.43%20118.642%201111%20142.51%201111%20175.039V1071.96C1111%201094.9%201095.39%201114.9%201073.13%201120.47L373.127%201295.47C341.569%201303.36%20311%201279.52%20311%201247C311%201147.06%20311%20950.922%20311%20811C311%20658.224%20311%20438.431%20311%20350.016Z'%20fill='%23D4F2E7'/%3e%3cpath%20d='M428%20371L1028.75%20200.393V541.607L428%20371Z'%20fill='%23A1C353'/%3e%3cpath%20d='M428%20831L1028.75%20660.393V1001.61L428%20831Z'%20fill='%23C02903'%20fill-opacity='0.8'/%3e%3cpath%20d='M983%20604L382.25%20774.607L382.25%20433.393L983%20604Z'%20fill='%2300A23A'/%3e%3cpath%20d='M983%201062L382.25%201232.61L382.25%20891.393L983%201062Z'%20fill='%23747C5B'%20fill-opacity='0.5'/%3e%3c/svg%3e" alt="" />
-          <div>
-            <div class="brand-title">水杉输入法 · macOS 设计参考稿</div>
-            <div class="brand-sub">全部组件集中在同一界面 · 1:1 点尺寸</div>
-          </div>
-        </div>
-        <nav class="nav" aria-label="组件导航">
-          <a href="#settings">设置窗口</a>
-          <a href="#toolbar">悬浮工具栏</a>
-          <a href="#candidate">候选窗</a>
-          <a href="#emoji">表情面板</a>
-          <a href="#symbols">符号面板</a>
-          <a href="#keyboard">屏幕键盘</a>
-          <a href="#handwriting">手写识别板</a>
-          <a href="#voice">语音输入</a>
-          <a href="#badge">状态提示</a>
-        </nav>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
-          <svg class="icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
-          </svg>
-          <svg class="icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
-          </svg>
-          <span id="themeLabel">深色</span>
-        </button>
-      </div>
-    </header>
+  <body class="site">
+    <site-header page="macos"></site-header>
 
     <main>
-      <div class="hero">
-        <div>
-          <h1>macOS 组件设计参考稿</h1>
-          <p>按原生实现 1:1 点尺寸还原：设置窗口（19 个页面可交互）、悬浮工具栏、候选窗、表情面板、符号面板、屏幕键盘、手写识别板、语音提示条、语音结果卡片与光标状态提示。所有尺寸、间距、圆角与配色均以 <code>msime-macos</code> 原生 C++ 渲染参数为准。</p>
-        </div>
-        <div class="hero-meta">
-          <span class="meta-pill">9 类组件</span>
-          <span class="meta-pill">浅色 / 深色</span>
-          <span class="meta-pill">1:1 pt</span>
-        </div>
+      <div class="site-hero">
+        <h1>macOS 组件设计参考稿</h1>
       </div>
 
       <section class="component" id="settings">
         <div class="component-head">
           <div class="grow">
             <h2>设置窗口 <span class="size-pill">859 × 693 pt</span> <span class="size-pill">19 个页面</span></h2>
-            <p>macOS 原生非激活面板样式的设置窗口，包含输入、辅助码、整句与云候选、翻译与英文候选、快捷键、词库、外观、皮肤、悬浮工具栏、语音输入、屏幕键盘、手写识别板、实用功能、统计、数据同步、高级、帮助、关于、反馈。点击侧栏与控件可直接交互。</p>
           </div>
-          <a class="link-btn" id="settingsOpen" href="./settings-design-reference.html" target="_blank" rel="noopener">单独打开 ↗</a>
+          <a class="link-btn" id="settingsOpen" href="./settings-design-reference.html">单独打开<span class="site-chev" aria-hidden="true"></span></a>
         </div>
         <div class="stage settings-stage">
           <div class="settings-frame-wrap">
@@ -1632,43 +2170,38 @@
       <section class="component" id="candidate">
         <div class="component-head">
           <div class="grow">
-            <h2>候选窗 <span class="size-pill">竖排 160 × 234 pt</span> <span class="size-pill">横向 456 × 56 pt</span></h2>
-            <p>Fluent 皮肤候选窗：顶部预编辑行与 24 pt 行高、6 pt 行圆角、左侧 3 pt 选中条；支持竖排逐行与横向单行两种排列。</p>
+            <h2>候选窗 <span class="size-pill">竖排 160 × 181 pt</span> <span class="size-pill">横向 343 × 56 pt</span></h2>
           </div>
         </div>
         <div class="stage candidate-stage">
           <div class="cand-demo-row">
             <div class="cand-demo-item">
-              <div class="cand" role="img" aria-label="竖向候选窗">
-                <div class="cand-preedit"><span class="cand-caret"></span></div>
+              <div class="cand" role="listbox" aria-label="竖向候选窗">
+                <div class="cand-preedit"><span>ni'hao</span><span class="cand-caret"></span></div>
                 <div class="cand-list">
-                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
+                  <div class="cand-row selected" role="option"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
                 </div>
               </div>
-              <span class="demo-caption">竖向 · 160 × 234</span>
+              <span class="demo-caption">竖向 · 160 × 181</span>
             </div>
             <div class="cand-demo-item">
-              <div class="cand horizontal" role="img" aria-label="横向候选窗">
-                <div class="cand-preedit"><span class="cand-caret"></span></div>
+              <div class="cand horizontal" role="listbox" aria-label="横向候选窗">
+                <div class="cand-preedit"><span>ni'hao</span><span class="cand-caret"></span></div>
                 <div class="cand-list">
-                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
+                  <div class="cand-row selected" role="option"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
                 </div>
               </div>
-              <span class="demo-caption">横向（默认）· 456 × 56</span>
+              <span class="demo-caption">横向（默认）· 343 × 56</span>
             </div>
           </div>
         </div>
@@ -1681,7 +2214,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>悬浮工具栏 <span class="size-pill">161 × 30 pt</span></h2>
-                <p>6 项默认布局，高 30、圆角 8，左拖拽把手宽 2；图标采用 Segoe Fluent Icons，18 点图标槽 / 16 点图标。</p>
               </div>
             </div>
             <div class="stage toolbar-stage">
@@ -1719,7 +2251,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>光标状态提示 <span class="size-pill">30 pt 高</span></h2>
-                <p>切换中 / 英、全 / 半角、繁 / 简或标点时在光标旁短暂显示，1.5 秒后自动隐藏。</p>
               </div>
             </div>
             <div class="stage badge-stage">
@@ -1739,7 +2270,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>表情面板 <span class="size-pill">440 × 500 pt</span></h2>
-                <p>重新设计为 Reshaped 卡片风格：紧凑搜索框、最近 / 表情 / 颜文字 3 个分类标签、8 列表情网格与 4 列颜文字网格，支持分页切换、搜索过滤和点击复制。贴纸（表情包）与 GIF 暂不做，列为后续 TODO。</p>
               </div>
             </div>
             <div class="stage emoji-stage">
@@ -1791,7 +2321,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>符号面板 <span class="size-pill">440 × 500 pt</span></h2>
-                <p>独立符号选择面板：紧凑搜索框、常用 / 箭头 / 数学 / 标点 / 货币 / 序号 / 形状 / 更多 / 剪贴板分页，8 列符号网格，支持分类切换、搜索过滤与点击复制。</p>
               </div>
             </div>
             <div class="stage emoji-stage">
@@ -1872,7 +2401,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>屏幕键盘 <span class="size-pill">760 × 280 pt</span></h2>
-                <p>5 行紧凑键盘：标题 26 pt、外边距 6 pt、键间距 3.5 pt，键高 46.8 pt、键圆角 5 pt。</p>
               </div>
             </div>
             <div class="stage">
@@ -1909,7 +2437,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>手写识别板 <span class="size-pill">720 × 440 pt</span></h2>
-                <p>左侧书写画布 286 × 286 pt，右侧 4 × 3 候选格与画布上下对齐，底部撤销 / 重写按钮。</p>
               </div>
             </div>
             <div class="stage">
@@ -1962,7 +2489,6 @@
         <div class="component-head">
           <div class="grow">
             <h2>语音输入浮层与结果卡片 <span class="size-pill">340 × 100 pt / 340 × 161 pt</span></h2>
-            <p>紧凑聆听态 78 × 32 pt、处理 / 识别态 112 × 40 pt、转录态 340 × 100 pt、取消 / 确认操作条 142 × 40 pt，以及无文本框时的转录结果卡片 340 × 161 pt。</p>
           </div>
         </div>
         <div class="stage voice-stage">
@@ -2031,32 +2557,45 @@
         const params = new URLSearchParams(location.search);
         const frame = document.getElementById("settingsFrame");
         const settingsOpen = document.getElementById("settingsOpen");
-        const toggle = document.getElementById("themeToggle");
-        const themeLabel = document.getElementById("themeLabel");
-        let theme = params.get("mode") === "dark" ? "dark" : "light";
 
         function settingsUrl(mode) {
           const page = params.get("page") || "appearance";
           return `./settings-design-reference.html?embed=1&page=${encodeURIComponent(page)}&mode=${mode}`;
         }
 
-        function applyTheme(mode, updateUrl = true) {
-          theme = mode === "dark" ? "dark" : "light";
-          root.dataset.theme = theme;
-          themeLabel.textContent = theme === "dark" ? "浅色" : "深色";
-          toggle.setAttribute("aria-label", theme === "dark" ? "切换到浅色主题" : "切换到深色主题");
+        function applyTheme() {
+          const theme = root.dataset.theme;
           frame.title =
             theme === "dark" ? "水杉输入法设置窗口设计参考稿（深色）" : "水杉输入法设置窗口设计参考稿（浅色）";
           frame.src = settingsUrl(theme);
           settingsOpen.href = `./settings-design-reference.html?mode=${theme}`;
-          if (updateUrl) {
-            const url = new URL(location.href);
-            url.searchParams.set("mode", theme);
-            history.replaceState(null, "", url);
-          }
         }
 
-        toggle.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+        window.addEventListener("sitethemechange", applyTheme);
+
+        /* ---------- 候选窗交互（模拟）：点选即上屏，窗口收起后回到初始状态 ---------- */
+        document.querySelectorAll(".cand").forEach((cand) => {
+          const items = [...cand.querySelectorAll(".cand-row")];
+          const caption = cand.parentElement.querySelector(".demo-caption");
+          const captionText = caption.textContent;
+          const select = (target) => items.forEach((item) => {
+            item.classList.toggle("selected", item === target);
+            item.setAttribute("aria-selected", String(item === target));
+          });
+          select(items[0]);
+          cand.addEventListener("click", (event) => {
+            const item = event.target.closest(".cand-row");
+            if (!item || cand.classList.contains("is-closed")) return;
+            select(item);
+            caption.textContent = `已上屏「${item.querySelector(".word").textContent}」`;
+            setTimeout(() => cand.classList.add("is-closed"), 90);
+            setTimeout(() => {
+              select(items[0]);
+              cand.classList.remove("is-closed");
+              caption.textContent = captionText;
+            }, 1100);
+          });
+        });
 
         // 语音波形按原生 bar 宽 2.3 pt、中心距约 5 pt 渲染，高度取自静态输入电平采样。
         const waveHeights = [5, 12, 20, 26, 28, 22, 28, 24, 18, 12, 7, 4];
@@ -2269,7 +2808,7 @@
           });
         });
 
-        applyTheme(theme, false);
+        applyTheme();
       })();
     </script>
   </body>

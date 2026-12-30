@@ -18,6 +18,9 @@ pnpm run build   # 重新生成各平台参考稿单文件（含 Windows / macOS
 
 - 各平台的设计参考稿放在对应平台目录下：源码在 `index.html` + `src/`，构建产物是单文件参考稿。Windows 与 macOS 都把全部组件集中在统一组件参考稿里：Windows 的是 `windows/all-design-reference.html`（源码 `windows/index.html`），设置窗口子稿是 `windows/settings-design-reference.html`（源码 `windows/settings/index.html` 与 `windows/src/`）；macOS 的是 `macos/all-design-reference.html`，设置窗口子稿是 `macos/settings-design-reference.html`；Android 为 `keyboard-design-reference.html`。
 - 后续其他平台（macOS、Linux 等）的界面设计，以及输入法功能设计文档，都整理在本仓库。
+- **所有页面共用一套外壳**（`site/`），风格与主站 [msime.app](https://msime.app) 一致：常驻顶部的标题栏（点 logo 回首页、平台导航、外观面板：主题亮 / 暗 / 跟随系统，季节皮肤自动 / 春 / 夏 / 秋 / 冬，与主站相同；季节只影响页面外壳，不影响参考稿组件）、标题栏下一层的组件导航（在 `site/site.js` 的 `COMPONENTS` 维护，单独的设置窗口和工具栏页同样显示）、页面标题、卡片外框和画布底色。页面里用 `<site-header page="…">` 引入，新增页面时在 `site/site.js` 的 `PAGES` 登记。标题栏、组件导航与正文共用 `--site-width`，左右边缘对齐。外壳变量一律带 `--site-` 前缀，标题栏用 Shadow DOM 隔离，不影响参考稿组件本身的样式。
+- 页面上只放组件标题和尺寸，不写大段说明；规格与交互细节写在各平台的 README。
+- 明暗主题各页共用，默认跟随系统，点标题栏右侧按钮切换后会记住；`?mode=dark` / `?mode=light` 可临时指定。
 - **Windows / macOS 参考稿使用 [Reshaped](https://reshaped.so) 的组件与主题风格**：React 组件与 Reshaped 的 `slate` 主题样式内联打包在各自的单文件 HTML 里；Reshaped 只用于设计参考稿，不是产品依赖。
 - **Android 键盘参考稿**按 msime-android 的 Gboard 1:1 规格与 Material You 配色还原，内嵌 Noto Sans SC 子集字体，无外部依赖。
 
@@ -35,7 +38,8 @@ pnpm run build   # 重新生成各平台参考稿单文件（含 Windows / macOS
 | [`macos/settings/index.html`](macos/settings/index.html)、`macos/src/` | macOS 设置窗口参考稿的 Vite 入口与源码 |
 | `macos/settings-design-reference.html` | macOS 设置窗口的交互式设计参考稿构建产物，标题栏按 macOS 样式显示 |
 | [`macos/README.md`](macos/README.md) | macOS 参考稿的说明与维护约定 |
-| [`index.html`](index.html) | dev 预览总入口页 |
+| [`index.html`](index.html) | 总览首页，可直接双击打开 |
+| [`site/`](site/) | 公共外壳：标题栏、主题、与主站一致的配色 token，构建时内联进各参考稿 |
 | [`android/index.html`](android/index.html)、`android/src/` | Android 键盘参考稿的 Vite 入口与源码 |
 | `android/keyboard-design-reference.html` | Android 键盘设计参考稿构建产物（深色 / 浅色可切换，411dp 宽 Gboard 规格） |
 | [`android/README.md`](android/README.md) | Android 键盘参考稿的说明与维护约定 |

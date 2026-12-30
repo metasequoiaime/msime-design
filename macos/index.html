@@ -4,14 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>水杉输入法 · macOS 组件设计参考稿</title>
-    <link rel="icon" type="image/svg+xml" href="../assets/msime-logo.svg" />
-    <script>
-      // 首帧前确定明暗，避免刷新时闪一下另一套配色。
-      (() => {
-        const mode = new URLSearchParams(location.search).get("mode");
-        document.documentElement.dataset.theme = mode === "light" ? "light" : mode === "dark" ? "dark" : "light";
-      })();
-    </script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQyMiIgaGVpZ2h0PSIxNDIyIiB2aWV3Qm94PSIyNjMgNzggODk2IDEyNjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTMxMSAzNTAuMDE2QzMxMSAzMjcuMDcyIDMyNi42MTUgMzA3LjA5NiAzNDguODczIDMwMS41MzJMMTA0OC44NyAxMjYuNTMyQzEwODAuNDMgMTE4LjY0MiAxMTExIDE0Mi41MSAxMTExIDE3NS4wMzlWMTA3MS45NkMxMTExIDEwOTQuOSAxMDk1LjM5IDExMTQuOSAxMDczLjEzIDExMjAuNDdMMzczLjEyNyAxMjk1LjQ3QzM0MS41NjkgMTMwMy4zNiAzMTEgMTI3OS41MiAzMTEgMTI0N0MzMTEgMTE0Ny4wNiAzMTEgOTUwLjkyMiAzMTEgODExQzMxMSA2NTguMjI0IDMxMSA0MzguNDMxIDMxMSAzNTAuMDE2WiIgZmlsbD0iI0Q0RjJFNyIvPjxwYXRoIGQ9Ik00MjggMzcxTDEwMjguNzUgMjAwLjM5M1Y1NDEuNjA3TDQyOCAzNzFaIiBmaWxsPSIjQTFDMzUzIi8+PHBhdGggZD0iTTQyOCA4MzFMMTAyOC43NSA2NjAuMzkzVjEwMDEuNjFMNDI4IDgzMVoiIGZpbGw9IiNDMDI5MDMiIGZpbGwtb3BhY2l0eT0iMC44Ii8+PHBhdGggZD0iTTk4MyA2MDRMMzgyLjI1IDc3NC42MDdMMzgyLjI1IDQzMy4zOTNMOTgzIDYwNFoiIGZpbGw9IiMwMEEyM0EiLz48cGF0aCBkPSJNOTgzIDEwNjJMMzgyLjI1IDEyMzIuNjFMMzgyLjI1IDg5MS4zOTNMOTgzIDEwNjJaIiBmaWxsPSIjNzQ3QzVCIiBmaWxsLW9wYWNpdHk9IjAuNSIvPjwvc3ZnPg==" />
+    <link rel="stylesheet" href="../site/site.css" />
+    <script src="../site/site.js"></script>
     <style>
       :root {
         color-scheme: light;
@@ -40,11 +35,15 @@
         --control-border: rgba(20, 20, 26, 0.1);
 
         /* 候选窗（Fluent 浅色） */
+        /* 英文与数字用系统字体 SF，中文用苹方 */
+        --cand-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
         --cand-bg: #ffffff;
         --cand-border: rgba(0, 0, 0, 0.12);
         --cand-text: #1a1a1a;
         --cand-num: rgba(26, 26, 26, 0.56);
         --cand-sel: rgba(62, 62, 62, 0.1);
+        --cand-hover: rgba(62, 62, 62, 0.06);
+        --cand-press: rgba(62, 62, 62, 0.17);
         --cand-accent: #6b69d6;
         --cand-caret: #6b69d6;
 
@@ -119,6 +118,8 @@
         --cand-text: #e9e8e8;
         --cand-num: rgba(233, 232, 232, 0.58);
         --cand-sel: rgba(62, 62, 62, 0.73);
+        --cand-hover: rgba(255, 255, 255, 0.08);
+        --cand-press: rgba(255, 255, 255, 0.2);
         --cand-accent: #6f69d0;
         --cand-caret: #6f69d0;
 
@@ -167,138 +168,11 @@
         display: block;
       }
 
-      /* ---------- 顶栏 ---------- */
-      .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        background: var(--topbar);
-        border-bottom: 1px solid var(--surface-border);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
-      }
-      .topbar-inner {
-        max-width: 1320px;
-        margin: 0 auto;
-        padding: 10px 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-shrink: 0;
-      }
-      .brand img {
-        width: 28px;
-        height: 28px;
-        border-radius: 7px;
-      }
-      .brand-title {
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: 0.1px;
-        white-space: nowrap;
-      }
-      .brand-sub {
-        font-size: 11px;
-        color: var(--muted);
-        margin-top: 1px;
-        white-space: nowrap;
-      }
-      .nav {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        margin-left: 8px;
-        flex: 1;
-      }
-      .nav::-webkit-scrollbar {
-        display: none;
-      }
-      .nav a {
-        flex-shrink: 0;
-        padding: 5px 10px;
-        border-radius: 8px;
-        font-size: 12px;
-        color: var(--ink-2);
-        transition: background-color 0.15s ease, color 0.15s ease;
-      }
-      .nav a:hover {
-        background: var(--pill);
-        color: var(--ink);
-      }
-      .theme-toggle {
-        flex-shrink: 0;
-        height: 30px;
-        padding: 0 11px 0 9px;
-        border-radius: 8px;
-        background: var(--surface);
-        border: 1px solid var(--surface-border);
-        color: var(--ink);
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-      }
-      .theme-toggle:hover {
-        background: var(--surface-2);
-      }
-      .theme-toggle svg {
-        width: 16px;
-        height: 16px;
-      }
-      [data-theme="dark"] .theme-toggle .icon-light,
-      [data-theme="light"] .theme-toggle .icon-dark {
-        display: none;
-      }
-
       /* ---------- 页面结构 ---------- */
       main {
-        max-width: 1320px;
+        max-width: var(--site-width);
         margin: 0 auto;
-        padding: 34px 24px 96px;
-      }
-      .hero {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 28px;
-        margin-bottom: 26px;
-      }
-      .hero h1 {
-        margin: 0 0 8px;
-        font-size: 28px;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-        font-weight: 700;
-      }
-      .hero p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.65;
-        max-width: 720px;
-      }
-      .hero-meta {
-        display: flex;
-        gap: 8px;
-        flex-shrink: 0;
-        padding-bottom: 2px;
-      }
-      .meta-pill {
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: var(--pill);
-        color: var(--ink-2);
-        font-size: 11px;
-        white-space: nowrap;
+        padding: 34px var(--site-pad) 96px;
       }
 
       .component {
@@ -320,52 +194,9 @@
         gap: 12px;
         border-bottom: 1px solid var(--surface-border);
       }
-      .component-head h2 {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.35;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .component-head p {
-        margin: 4px 0 0;
-        color: var(--muted);
-        font-size: 11.5px;
-        line-height: 1.55;
-      }
       .component-head .grow {
         flex: 1;
         min-width: 0;
-      }
-      .size-pill {
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: var(--pill);
-        color: var(--ink-2);
-        font-size: 10.5px;
-        font-weight: 500;
-        white-space: nowrap;
-      }
-      .link-btn {
-        flex-shrink: 0;
-        height: 28px;
-        padding: 0 10px;
-        border-radius: 8px;
-        border: 1px solid var(--surface-border);
-        background: var(--surface-2);
-        font-size: 11px;
-        color: var(--ink-2);
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: -2px;
-      }
-      .link-btn:hover {
-        color: var(--ink);
-        background: var(--pill);
       }
       .stage {
         position: relative;
@@ -486,8 +317,8 @@
       }
       .cand {
         width: 160px;
-        height: 234px;
         padding: 3px;
+        font-family: var(--cand-font);
         border-radius: 10px;
         border: 1px solid var(--cand-border);
         background: var(--cand-bg);
@@ -504,15 +335,21 @@
       .cand-preedit {
         height: 18px;
         margin-bottom: 4px;
-        padding-left: 9px;
+        /* 与候选序号左对齐；字号与光标尺寸同设置窗口的候选窗口预览 */
+        padding-left: 7px;
         display: flex;
         align-items: center;
         flex: none;
+        font-size: 15px;
+        line-height: 18px;
+        white-space: nowrap;
       }
       .cand-caret {
-        width: 1.5px;
+        flex: none;
+        width: 1.25px;
         height: 18px;
-        border-radius: 1px;
+        margin-left: 1.5px;
+        border-radius: 0.5px;
         background: var(--cand-caret);
       }
       .cand-list {
@@ -532,8 +369,31 @@
         line-height: 24px;
         white-space: nowrap;
       }
+      .cand-row:hover {
+        background: var(--cand-hover);
+      }
       .cand-row.selected {
         background: var(--cand-sel);
+      }
+      .cand-row:active {
+        background: var(--cand-press);
+      }
+      /* 模拟真实窗口：点选后收起，稍后重新出现 */
+      .cand {
+        transition: opacity 0.12s ease, transform 0.12s ease;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: default;
+      }
+      .cand.is-closed {
+        opacity: 0;
+        transform: translateY(-3px);
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cand {
+          transition: none;
+        }
       }
       .cand-row .bar {
         display: none;
@@ -568,7 +428,7 @@
         justify-content: center;
       }
       .cand.horizontal {
-        width: 456px;
+        width: max-content;
         height: 56px;
         padding: 4px 3px 3px;
         display: block;
@@ -1506,22 +1366,8 @@
         }
       }
       @media (max-width: 900px) {
-        .topbar-inner {
-          padding: 10px 16px;
-        }
-        .brand-sub {
-          display: none;
-        }
         main {
-          padding: 24px 14px 72px;
-        }
-        .hero {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 14px;
-        }
-        .hero h1 {
-          font-size: 24px;
+          padding: 24px var(--site-pad) 72px;
         }
         .settings-frame-wrap,
         .settings-frame-wrap iframe {
@@ -1566,60 +1412,20 @@
       }
     </style>
   </head>
-  <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <img src="../assets/msime-logo.svg" alt="" />
-          <div>
-            <div class="brand-title">水杉输入法 · macOS 设计参考稿</div>
-            <div class="brand-sub">全部组件集中在同一界面 · 1:1 点尺寸</div>
-          </div>
-        </div>
-        <nav class="nav" aria-label="组件导航">
-          <a href="#settings">设置窗口</a>
-          <a href="#toolbar">悬浮工具栏</a>
-          <a href="#candidate">候选窗</a>
-          <a href="#emoji">表情面板</a>
-          <a href="#symbols">符号面板</a>
-          <a href="#keyboard">屏幕键盘</a>
-          <a href="#handwriting">手写识别板</a>
-          <a href="#voice">语音输入</a>
-          <a href="#badge">状态提示</a>
-        </nav>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
-          <svg class="icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
-          </svg>
-          <svg class="icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
-          </svg>
-          <span id="themeLabel">深色</span>
-        </button>
-      </div>
-    </header>
+  <body class="site">
+    <site-header page="macos"></site-header>
 
     <main>
-      <div class="hero">
-        <div>
-          <h1>macOS 组件设计参考稿</h1>
-          <p>按原生实现 1:1 点尺寸还原：设置窗口（19 个页面可交互）、悬浮工具栏、候选窗、表情面板、符号面板、屏幕键盘、手写识别板、语音提示条、语音结果卡片与光标状态提示。所有尺寸、间距、圆角与配色均以 <code>msime-macos</code> 原生 C++ 渲染参数为准。</p>
-        </div>
-        <div class="hero-meta">
-          <span class="meta-pill">9 类组件</span>
-          <span class="meta-pill">浅色 / 深色</span>
-          <span class="meta-pill">1:1 pt</span>
-        </div>
+      <div class="site-hero">
+        <h1>macOS 组件设计参考稿</h1>
       </div>
 
       <section class="component" id="settings">
         <div class="component-head">
           <div class="grow">
             <h2>设置窗口 <span class="size-pill">859 × 693 pt</span> <span class="size-pill">19 个页面</span></h2>
-            <p>macOS 原生非激活面板样式的设置窗口，包含输入、辅助码、整句与云候选、翻译与英文候选、快捷键、词库、外观、皮肤、悬浮工具栏、语音输入、屏幕键盘、手写识别板、实用功能、统计、数据同步、高级、帮助、关于、反馈。点击侧栏与控件可直接交互。</p>
           </div>
-          <a class="link-btn" id="settingsOpen" href="./settings-design-reference.html" target="_blank" rel="noopener">单独打开 ↗</a>
+          <a class="link-btn" id="settingsOpen" href="./settings-design-reference.html">单独打开<span class="site-chev" aria-hidden="true"></span></a>
         </div>
         <div class="stage settings-stage">
           <div class="settings-frame-wrap">
@@ -1632,43 +1438,38 @@
       <section class="component" id="candidate">
         <div class="component-head">
           <div class="grow">
-            <h2>候选窗 <span class="size-pill">竖排 160 × 234 pt</span> <span class="size-pill">横向 456 × 56 pt</span></h2>
-            <p>Fluent 皮肤候选窗：顶部预编辑行与 24 pt 行高、6 pt 行圆角、左侧 3 pt 选中条；支持竖排逐行与横向单行两种排列。</p>
+            <h2>候选窗 <span class="size-pill">竖排 160 × 181 pt</span> <span class="size-pill">横向 343 × 56 pt</span></h2>
           </div>
         </div>
         <div class="stage candidate-stage">
           <div class="cand-demo-row">
             <div class="cand-demo-item">
-              <div class="cand" role="img" aria-label="竖向候选窗">
-                <div class="cand-preedit"><span class="cand-caret"></span></div>
+              <div class="cand" role="listbox" aria-label="竖向候选窗">
+                <div class="cand-preedit"><span>ni'hao</span><span class="cand-caret"></span></div>
                 <div class="cand-list">
-                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
+                  <div class="cand-row selected" role="option"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
                 </div>
               </div>
-              <span class="demo-caption">竖向 · 160 × 234</span>
+              <span class="demo-caption">竖向 · 160 × 181</span>
             </div>
             <div class="cand-demo-item">
-              <div class="cand horizontal" role="img" aria-label="横向候选窗">
-                <div class="cand-preedit"><span class="cand-caret"></span></div>
+              <div class="cand horizontal" role="listbox" aria-label="横向候选窗">
+                <div class="cand-preedit"><span>ni'hao</span><span class="cand-caret"></span></div>
                 <div class="cand-list">
-                  <div class="cand-row selected"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">7</span><span class="word">尼</span></div>
-                  <div class="cand-row"><span class="bar"></span><span class="num">8</span><span class="word">妮</span></div>
+                  <div class="cand-row selected" role="option"><span class="bar"></span><span class="num">1</span><span class="word">你好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">2</span><span class="word">拟好</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">3</span><span class="word">你号</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">4</span><span class="word">泥壕</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">5</span><span class="word">倪浩</span></div>
+                  <div class="cand-row" role="option"><span class="bar"></span><span class="num">6</span><span class="word">你</span></div>
                 </div>
               </div>
-              <span class="demo-caption">横向（默认）· 456 × 56</span>
+              <span class="demo-caption">横向（默认）· 343 × 56</span>
             </div>
           </div>
         </div>
@@ -1681,7 +1482,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>悬浮工具栏 <span class="size-pill">161 × 30 pt</span></h2>
-                <p>6 项默认布局，高 30、圆角 8，左拖拽把手宽 2；图标采用 Segoe Fluent Icons，18 点图标槽 / 16 点图标。</p>
               </div>
             </div>
             <div class="stage toolbar-stage">
@@ -1719,7 +1519,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>光标状态提示 <span class="size-pill">30 pt 高</span></h2>
-                <p>切换中 / 英、全 / 半角、繁 / 简或标点时在光标旁短暂显示，1.5 秒后自动隐藏。</p>
               </div>
             </div>
             <div class="stage badge-stage">
@@ -1739,7 +1538,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>表情面板 <span class="size-pill">440 × 500 pt</span></h2>
-                <p>重新设计为 Reshaped 卡片风格：紧凑搜索框、最近 / 表情 / 颜文字 3 个分类标签、8 列表情网格与 4 列颜文字网格，支持分页切换、搜索过滤和点击复制。贴纸（表情包）与 GIF 暂不做，列为后续 TODO。</p>
               </div>
             </div>
             <div class="stage emoji-stage">
@@ -1791,7 +1589,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>符号面板 <span class="size-pill">440 × 500 pt</span></h2>
-                <p>独立符号选择面板：紧凑搜索框、常用 / 箭头 / 数学 / 标点 / 货币 / 序号 / 形状 / 更多 / 剪贴板分页，8 列符号网格，支持分类切换、搜索过滤与点击复制。</p>
               </div>
             </div>
             <div class="stage emoji-stage">
@@ -1872,7 +1669,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>屏幕键盘 <span class="size-pill">760 × 280 pt</span></h2>
-                <p>5 行紧凑键盘：标题 26 pt、外边距 6 pt、键间距 3.5 pt，键高 46.8 pt、键圆角 5 pt。</p>
               </div>
             </div>
             <div class="stage">
@@ -1909,7 +1705,6 @@
             <div class="component-head">
               <div class="grow">
                 <h2>手写识别板 <span class="size-pill">720 × 440 pt</span></h2>
-                <p>左侧书写画布 286 × 286 pt，右侧 4 × 3 候选格与画布上下对齐，底部撤销 / 重写按钮。</p>
               </div>
             </div>
             <div class="stage">
@@ -1962,7 +1757,6 @@
         <div class="component-head">
           <div class="grow">
             <h2>语音输入浮层与结果卡片 <span class="size-pill">340 × 100 pt / 340 × 161 pt</span></h2>
-            <p>紧凑聆听态 78 × 32 pt、处理 / 识别态 112 × 40 pt、转录态 340 × 100 pt、取消 / 确认操作条 142 × 40 pt，以及无文本框时的转录结果卡片 340 × 161 pt。</p>
           </div>
         </div>
         <div class="stage voice-stage">
@@ -2031,32 +1825,45 @@
         const params = new URLSearchParams(location.search);
         const frame = document.getElementById("settingsFrame");
         const settingsOpen = document.getElementById("settingsOpen");
-        const toggle = document.getElementById("themeToggle");
-        const themeLabel = document.getElementById("themeLabel");
-        let theme = params.get("mode") === "dark" ? "dark" : "light";
 
         function settingsUrl(mode) {
           const page = params.get("page") || "appearance";
           return `./settings-design-reference.html?embed=1&page=${encodeURIComponent(page)}&mode=${mode}`;
         }
 
-        function applyTheme(mode, updateUrl = true) {
-          theme = mode === "dark" ? "dark" : "light";
-          root.dataset.theme = theme;
-          themeLabel.textContent = theme === "dark" ? "浅色" : "深色";
-          toggle.setAttribute("aria-label", theme === "dark" ? "切换到浅色主题" : "切换到深色主题");
+        function applyTheme() {
+          const theme = root.dataset.theme;
           frame.title =
             theme === "dark" ? "水杉输入法设置窗口设计参考稿（深色）" : "水杉输入法设置窗口设计参考稿（浅色）";
           frame.src = settingsUrl(theme);
           settingsOpen.href = `./settings-design-reference.html?mode=${theme}`;
-          if (updateUrl) {
-            const url = new URL(location.href);
-            url.searchParams.set("mode", theme);
-            history.replaceState(null, "", url);
-          }
         }
 
-        toggle.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+        window.addEventListener("sitethemechange", applyTheme);
+
+        /* ---------- 候选窗交互（模拟）：点选即上屏，窗口收起后回到初始状态 ---------- */
+        document.querySelectorAll(".cand").forEach((cand) => {
+          const items = [...cand.querySelectorAll(".cand-row")];
+          const caption = cand.parentElement.querySelector(".demo-caption");
+          const captionText = caption.textContent;
+          const select = (target) => items.forEach((item) => {
+            item.classList.toggle("selected", item === target);
+            item.setAttribute("aria-selected", String(item === target));
+          });
+          select(items[0]);
+          cand.addEventListener("click", (event) => {
+            const item = event.target.closest(".cand-row");
+            if (!item || cand.classList.contains("is-closed")) return;
+            select(item);
+            caption.textContent = `已上屏「${item.querySelector(".word").textContent}」`;
+            setTimeout(() => cand.classList.add("is-closed"), 90);
+            setTimeout(() => {
+              select(items[0]);
+              cand.classList.remove("is-closed");
+              caption.textContent = captionText;
+            }, 1100);
+          });
+        });
 
         // 语音波形按原生 bar 宽 2.3 pt、中心距约 5 pt 渲染，高度取自静态输入电平采样。
         const waveHeights = [5, 12, 20, 26, 28, 22, 28, 24, 18, 12, 7, 4];
@@ -2269,7 +2076,7 @@
           });
         });
 
-        applyTheme(theme, false);
+        applyTheme();
       })();
     </script>
   </body>

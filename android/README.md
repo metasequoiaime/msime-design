@@ -15,7 +15,7 @@ Android 键盘的交互式界面设计参考稿，**构建产物**（单文件 H
   - 浅色：面板 `#EEEDF4`、字母键 `#FFFFFF`、按下 `#DCE2F9`、功能键 `#DCE2F9`、按下 `#C7D0F0`、accent `#DCE2F9`、文字 `#1A1B20`、副提示 `#44464F`。
   - 深色：面板 `#1E1F25`、字母键 `#38393F`、按下 `#404659`、功能键 `#404659`、按下 `#4F5670`、accent `#404659`、文字 `#E2E2E9`、副提示 `#C5C6D0`。
 - **字体**：键盘文字使用 Noto Sans SC Regular（从 msime-android 的 `noto_sans_sc_regular.ttf` 子集化出仅键盘所需字符的 woff2，约 8KB，以 data URI 内联在 `src/keyboard.css`）。
-- **页面外壳**：延续 Windows 参考稿样式：键盘居中、外部纯色背景（深色 `#282828`、浅色 `#f7f7f7`），顶部「参考稿预览」+ 明/暗切换小按钮；支持 `?mode=dark` / `?mode=light`。
+- **页面外壳**：使用公共外壳（`site/`）：键盘居中摆在画布里，标题栏提供平台导航与明暗切换；支持 `?mode=dark` / `?mode=light`。
 - **交互**：所有键帽/工具栏按钮可点击并有按下态；Shift 切换大小写；`?123` / 地球 / 回车 / 工具栏 / 表情逗号点击弹出轻提示；物理键盘输入高亮对应键位（字母、数字、空格、句点、逗号、退格、回车、Shift）。
 - **标点居中**：全角句号 `。` / 全角逗号 `，` 的字形墨迹在字框内偏左，`src/keyboard.css` 里分别为 `.period-key .ch { transform: translateX(6.5px) }` 与 `.emoji-comma { transform: translateX(4px) }` 做水平居中；表情逗号键的图标与 `，` 作为整体在键高内垂直居中（图标 top 9.5px、逗号 top 23.5px、水平 `translateX(4px)` 做视觉居中）。
 

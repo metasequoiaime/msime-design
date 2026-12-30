@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -26,7 +26,28 @@ const pages = [
     artifact: "icons/app-icon-design-reference.html",
   },
 ];
+// 首页只进 dist，仓库里直接用源码 index.html
+const home = { name: "home", entry: "index.html" };
 const root = fileURLToPath(new URL(".", import.meta.url));
+
+/**
+ * 构建时先把公共外壳（site/site.css、site/site.js）原样内联进页面：
+ * site.js 要在 <head> 里同步执行，不能走 Vite 的模块打包。
+ */
+function inlineSiteShell() {
+  const read = (name) => readFileSync(resolve(root, "site", name), "utf8");
+  return {
+    name: "inline-site-shell",
+    apply: "build",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) =>
+        html
+          .replace(/<link rel="stylesheet" href="[./]*site\/site\.css" \/>/, () => `<style>\n${read("site.css")}</style>`)
+          .replace(/<script src="[./]*site\/site\.js"><\/script>/, () => `<script>\n${read("site.js")}</script>`),
+    },
+  };
+}
 
 /**
  * 把每个入口自己的 CSS 与 JS（Vite 按入口分片产出）分别内联回对应的 index.html，
@@ -65,6 +86,9 @@ function inlinePerEntrySingleFile() {
         const artifact = resolve(root, p.artifact);
         writeFileSync(distHtml, html);
         writeFileSync(artifact, html);
+        // dist 里也放一份产物：统一参考稿的 iframe 按产物文件名引用设置窗口
+        mkdirSync(dirname(resolve(root, "dist", p.artifact)), { recursive: true });
+        writeFileSync(resolve(root, "dist", p.artifact), html);
         console.log(`已生成 ${p.artifact}`);
       }
     },
@@ -83,8 +107,8 @@ export default defineConfig({
     assetsInlineLimit: 100000000,
     chunkSizeWarningLimit: 100000000,
     rollupOptions: {
-      input: Object.fromEntries(pages.map((p) => [p.name, p.entry])),
+      input: Object.fromEntries([home, ...pages].map((p) => [p.name, p.entry])),
     },
   },
-  plugins: [inlinePerEntrySingleFile()],
+  plugins: [inlineSiteShell(), inlinePerEntrySingleFile()],
 });

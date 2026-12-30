@@ -915,3 +915,17 @@
   min-width: 0;
   gap: 2px;
 }
+
+/* ===== 独立打开时的页面外壳：站点标题栏常驻顶部，窗口在剩余空间里居中 ===== */
+html:not([data-embed]) body.site {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100%;
+}
+html:not([data-embed]) #root {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+}

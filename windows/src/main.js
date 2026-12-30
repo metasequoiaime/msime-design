@@ -32394,6 +32394,8 @@ id: `skin`,
     { title: `其他`, items: [{ id: `advanced`, icon: ym }] },
   ],
   b2 = new URLSearchParams(location.search);
+var SEARCH_GLYPH_PATH =
+  `M1920 1856Q1920 1882 1901 1901Q1882 1920 1856 1920Q1830 1920 1811 1901L1282 1372Q1188 1451 1071.5 1493.5Q955 1536 832 1536Q735 1536 645 1511Q555 1486 477 1440Q399 1394 334.5 1329.5Q270 1265 224 1187Q178 1109 153 1019Q128 929 128 832Q128 735 153 645Q178 555 224 477Q270 399 334.5 334.5Q399 270 477 224Q555 178 645 153Q735 128 832 128Q929 128 1019 153Q1109 178 1187 224Q1265 270 1329.5 334.5Q1394 399 1440 477Q1486 555 1511 645Q1536 735 1536 832Q1536 955 1493.5 1071.5Q1451 1188 1372 1282L1901 1811Q1920 1830 1920 1856ZM1408 832Q1408 753 1387.5 679.5Q1367 606 1329.5 542Q1292 478 1239 425Q1186 372 1122 334.5Q1058 297 984.5 276.5Q911 256 832 256Q713 256 608 301.5Q503 347 425 425Q347 503 301.5 608Q256 713 256 832Q256 952 301 1057Q346 1162 424 1240Q502 1318 607 1363Q712 1408 832 1408Q951 1408 1056 1362.5Q1161 1317 1239 1239Q1317 1161 1362.5 1056Q1408 951 1408 832Z`;
 var searchPageIcons = new Map();
 y2.forEach((group) =>
   group.items.forEach((item) => searchPageIcons.set(item.id, item.icon)),
@@ -32539,7 +32541,7 @@ function S2(e) {
     searchWrapRef = _.useRef(null),
     searchIndexHostRef = _.useRef(null),
     searchListRef = _.useRef(null),
-    { colorMode: a, invertColorMode: o } = da(),
+    { setColorMode: o } = da(),
     query = r.trim(),
     s = _.useMemo(
       () =>
@@ -32715,31 +32717,18 @@ function S2(e) {
     }
   };
 
+  // 明暗由站点标题栏（site/site.js）切换
+  _.useEffect(() => {
+    const sync = (event) => o(event.detail);
+    window.addEventListener(`sitethemechange`, sync);
+    return () => window.removeEventListener(`sitethemechange`, sync);
+  }, [o]);
+
   let f = c.component;
   return R.jsxs(V, {
     className: b2.get(`embed`) ? `stage embed` : `stage`,
-    backgroundColor: `neutral-faded`,
     direction: `column`,
-    gap: b2.get(`embed`) ? 0 : 4,
     children: [
-      !b2.get(`embed`) && R.jsxs(V, {
-        direction: `row`,
-        gap: 3,
-        align: `center`,
-        children: [
-          R.jsx(z, {
-            variant: `caption-1`,
-            color: `neutral-faded`,
-            children: `参考稿预览`,
-          }),
-          R.jsx(cf, {
-            size: `small`,
-            icon: a === `dark` ? eh : sm,
-            onClick: o,
-            children: a === `dark` ? `浅色` : `深色`,
-          }),
-        ],
-      }),
       R.jsxs(`div`, {
         className: b2.get(`sb`) ? `window debug-sb` : `window`,
         style: b2.get(`full`) ? { height: `auto` } : void 0,
@@ -32790,10 +32779,15 @@ function S2(e) {
                       R.jsx(rc, {
                         name: `search`,
                         size: `small`,
-                        startSlot: R.jsx(_m, {
-                          size: 13,
-                          strokeWidth: 1.5,
+                        startSlot: R.jsx(`svg`, {
+                          width: 14,
+                          height: 14,
+                          viewBox: `0 0 2048 2048`,
+                          fill: `currentColor`,
+                          "aria-hidden": !0,
                           className: `search-glyph`,
+                          // 与表情面板搜索框同一图标（Segoe Fluent Icons Search）
+                          children: R.jsx(`path`, { d: SEARCH_GLYPH_PATH }),
                         }),
                         placeholder: `搜索设置`,
                         value: r,
@@ -32965,7 +32959,12 @@ v.createRoot(document.getElementById(`root`)).render(
     children: R.jsx(function () {
       return R.jsx(mf, {
         theme: `slate`,
-        defaultColorMode: b2.get(`mode`) === `dark` ? `dark` : `light`,
+        defaultColorMode:
+          (b2.get(`embed`)
+            ? b2.get(`mode`)
+            : document.documentElement.dataset.theme) === `dark`
+            ? `dark`
+            : `light`,
         children: R.jsx(S2, { platform: `windows` }),
       });
     }, {}),
