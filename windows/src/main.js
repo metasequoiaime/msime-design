@@ -24995,7 +24995,7 @@ function E_(e) {
     children: e.children,
   });
 }
-var e1 = [`蓝天小雨点`, `自然码`, `首右2.0`, `首右plus`, `小鹤`, `拼音加加`],
+var e1 = [`自然码`, `首右2.0`, `小鹤`],
   t1 = {
     endEnabled: !1,
     endDirect: !0,
@@ -25193,7 +25193,7 @@ function S1(e) {
 function C1() {
   var e;
   let [t, n] = _.useState(t1),
-    [r, i] = _.useState(`蓝天小雨点`),
+    [r, i] = _.useState(`自然码`),
     [a, o] = _.useState(``),
     s = c1(t),
     c = (e) => {
@@ -27271,7 +27271,7 @@ var i2 = {
     {
       id: `x-asr-zh-en-streaming`,
       title: `中英流式 (X-ASR)`,
-      description: `边说边出字，自带标点，中英夹杂识别好；内存占用最小`,
+      description: `边说边出字，自带标点，中英夹杂识别好；内存占用较小`,
       size: `约 134 MB`,
       memory: `约 0.5 GB`,
       license: `Apache-2.0`,
@@ -27303,6 +27303,15 @@ var i2 = {
       memory: `约 1.5 GB`,
       license: `Apache-2.0`,
       vad: !0,
+    },
+    {
+      id: `tinyasr-zh`,
+      title: `轻量中文 (TinyASR)`,
+      description: `边说边出字，自带标点；下载和内存占用都最小，适合配置较低的电脑，准确率不如其他模型，中英夹杂时英文容易认错`,
+      size: `约 41 MB`,
+      memory: `约 0.1 GB`,
+      license: `GPL-3.0-or-later`,
+      vad: !1,
     },
   ],
   d2 = {
@@ -27412,7 +27421,7 @@ function h2() {
     gap: 3,
     children: [
       R.jsx(X, {
-        children: `在本机离线识别：录音不离开这台电脑，不需要 Token，也不产生费用。模型与 sherpa-onnx 运行库（约 7 MB）都不随安装包分发，点「下载」时缺什么补什么；整句模型还会下载约 0.6 MB 的断句模型 silero_vad。应用内下载较慢时，可以用下面的链接在浏览器里下好，再点「导入」逐个选中；也可以在「高级」页设置网络代理。模型首次使用要载入几秒，闲置几分钟后自动释放内存。`,
+        children: `在本机离线识别：录音不离开这台电脑，不需要 API Key，也不产生费用。模型与运行库（不超过 7 MB）都不随安装包分发，点「下载」时缺什么补什么；整句模型还会下载约 0.6 MB 的断句模型 silero_vad。应用内下载较慢时，可以用下面的链接在浏览器里下好，再点「导入」逐个选中；也可以在「高级」页设置网络代理。模型首次使用要载入几秒，闲置几分钟后自动释放内存。`,
       }),
       R.jsx(Ty, {
         children: R.jsx(wy, {
@@ -27622,7 +27631,7 @@ function g2() {
               R.jsx(r2, {
                 title: `二遍识别`,
                 description: `边说边显示文字，句末重新识别并修正结果，可能稍晚定稿`,
-                control: R.jsx(W, { name: `nonstream` }),
+                control: R.jsx(W, { name: `nonstream`, defaultChecked: !0 }),
               }),
             R.jsx(r2, {
               title: `数字格式化`,
@@ -29912,7 +29921,7 @@ var v2 = [
                       paddingTop: 1,
                       paddingBottom: 3,
                       children: R.jsx(X, {
-                        children: `支持 Rime、LibIME（fcitx5）词库，每次导入形成一个独立的词库，与个人词库分开保存。已有的词条会跳过，名称留空时使用文件名`,
+                        children: `支持 Rime、LibIME（fcitx5）词库，每次导入形成一个独立的词库，与个人词库分开保存。已有的词条会跳过：内置词库已有的仍可照常输入，但不列入种子词库；名称留空时使用文件名`,
                       }),
                     }),
                     R.jsxs(V, {
@@ -30357,6 +30366,21 @@ id: `skin`,
                     ),
                   ),
                 }),
+                R.jsxs(V, {
+                  gap: 2.5,
+                  children: [
+                    R.jsx(ay, {
+                      caption: `自定义长按录音键`,
+                      name: `hotkey-custom-hold`,
+                      placeholder: `例如 F2、RCtrl、Ctrl+Alt+S（留空禁用）`,
+                    }),
+                    R.jsx(ay, {
+                      caption: `自定义点按开关键`,
+                      name: `hotkey-custom-toggle`,
+                      placeholder: `例如 F8、Ctrl+Shift+V（留空禁用）`,
+                    }),
+                  ],
+                }),
               ],
             }),
             R.jsx(g2, {}),
@@ -30383,6 +30407,10 @@ id: `skin`,
                         onChange: a,
                         options: [`TSF 上屏`, `SendInput`, `Ctrl+V 上屏`],
                       }),
+                    }),
+                    R.jsx(r2, {
+                      title: `识别完成后同时复制到剪贴板`,
+                      control: R.jsx(W, { name: `copy-clipboard` }),
                     }),
                     R.jsx(r2, {
                       title: `流式 inline 预编辑`,
@@ -30644,7 +30672,7 @@ id: `skin`,
             R.jsx(J, {
               children: R.jsx(cy, {
                 title: `U 模式（部件拆字）`,
-                description: `中文模式下按 Shift+U，输入一个字各组成部分的拼音连写即可候选出该字，候选上会反显它的读音。例如「晶」= 日+日+日，输入 ririri。空格上屏；数字选词。`,
+                description: `中文模式下全拼直接按 u，或按 Shift+U；双拼按 Shift+U。输入一个字各组成部分的拼音连写即可候选出该字，候选上会反显它的读音。例如「晶」= 日+日+日，输入 ririri。空格上屏；数字选词。`,
                 control: R.jsx(W, { name: `u-mode`, defaultChecked: !0 }),
               }),
             }),
@@ -31874,7 +31902,7 @@ id: `skin`,
               title: `辅助码`,
               text: R.jsxs(R.Fragment, {
                 children: [
-                  `辅助码方案支持自然码、蓝天小雨点、首右 2.0、首右 plus、小鹤和拼音加加，也可以把辅助码文件放进数据目录下的 `,
+                  `辅助码方案支持自然码、首右 2.0 和小鹤，也可以把辅助码文件放进数据目录下的 `,
                   R.jsx(`code`, {
                     className: `doc-code`,
                     children: `helpcodes\\custom`,
