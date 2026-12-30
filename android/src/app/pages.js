@@ -331,6 +331,7 @@ export const PAGES = {
         sw("vo.beep", "开始录音时播放提示音", false),
         sw("vo.beepEnd", "结束录音时播放提示音", false),
         sw("vo.mute", "录音时静音其他声音", true),
+        sel("vo.vol", "保留音量", ["静音", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%"], "静音", { when: on("vo.mute") }),
         sw("vo.inline", "流式 inline 预编辑", true, "识别出的文字直接显示在输入框"),
       ]),
     ],
