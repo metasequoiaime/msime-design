@@ -1,5 +1,35 @@
 # Android 设计参考
 
+## all-design-reference.html
+
+安卓端整套界面的交互参考稿，供 C++ 版实现使用。**构建产物**，双击即可离线打开；源码在 `index.html` 与 `src/app/`。画面不依赖安卓系统组件，颜色、尺寸、动效都给出明确数值，「设计规格」一节可以直接复制成 C++ 常量头文件。
+
+- **交互稿**：打开应用就是设置首页，分组与顺序和桌面端设置窗口的左侧边栏一致。右侧可以跳到任意页面、布局和面板。
+- **键盘布局**：全拼 26 / 9 / 14 键，小鹤、自然码、微软双拼，五笔 86，大千注音，笔画，手写，日语 9 / 26 键，英文，数字，符号。都能真实打字，词典是参考稿自带的小词典（`src/app/dict.js`），未收录的词打不出来属正常。
+- **键盘面板**：展开候选、表情、剪贴板、翻译、皮肤、更多工具、语音、布局、文本编辑、AI 回复与润色、符号、键盘调节、单手、悬浮。
+- **平板与折叠屏**：设置为左右双栏，键盘左右分离。
+- **手势**：长按空格语音输入，滑动空格移动光标，上滑字母输入角标，左滑或长按退格连续删除，长按逗号键打开表情，长按地球键选布局，长按回车换行。
+- 地址参数：`?route=p/skin` 打开指定页面（`home`、`welcome`、`chat`、`p/<页面 id>`），`?route=chat&panel=clip` 打开指定面板。
+
+### 源码
+
+| 文件 | 内容 |
+|---|---|
+| `pages.js` | 全部设置页的数据：分组、标题、控件、选项与默认值 |
+| `theme.js` | 由种子色计算 Material 3 角色色值（深浅各一套） |
+| `state.js` | 设置状态与布局列表 |
+| `ui.js`、`custom.js` | 手机、路由、设置行、弹层，以及统计、皮肤、词库等专用卡片 |
+| `layouts.js`、`ime.js`、`panels.js`、`dict.js` | 键位、输入逻辑与手势、面板、小词典 |
+| `models.js` | 可下载模型的清单、下载状态与界面（清单与 Windows C++ 版一致） |
+| `sync.js` | 数据同步：手动上传、云端设备与恢复 |
+| `chat.js` | 承载键盘的聊天页 |
+| `main.js`、`sheet.css`、`app.css` | 总稿页面与样式 |
+| `icons.js` | Material Symbols Rounded 图标（Apache-2.0） |
+
+- 设置项以 Windows / macOS C++ 版设置页为准，手机特有的项（手势、键盘尺寸、振动、手写等）参照旧安卓版和常见手机输入法；桌面端已有的功能不要另起名目。桌面端有增删时同步修改 `pages.js`。
+- 云服务、同步、更新、社区链接等都是示意，不会发出网络请求。
+- 首道双拼的键位表在参考仓库里没有找到，暂未放入布局列表。
+
 ## keyboard-design-reference.html
 
 Android 键盘的交互式界面设计参考稿，**构建产物**（单文件 HTML，双击用浏览器打开即可）。设计按 **msime-android** 仓库的实际实现还原：
@@ -21,7 +51,7 @@ Android 键盘的交互式界面设计参考稿，**构建产物**（单文件 H
 
 ### 源码与开发
 
-源码在本目录的 `index.html`、`src/keyboard.css`、`src/keyboard.js`。在仓库根目录运行 `pnpm run dev` 实时预览 <http://localhost:5173/android/index.html>，修改后运行 `pnpm run build` 重新生成本文件。请勿直接编辑产物，改源码后重新构建。
+源码在 `keyboard/index.html`、`src/keyboard.css`、`src/keyboard.js`。在仓库根目录运行 `pnpm run dev` 实时预览 <http://localhost:5173/android/keyboard/index.html>，修改后运行 `pnpm run build` 重新生成本文件。请勿直接编辑产物，改源码后重新构建。
 
 - 同步修改时请对照 `../msime-android` 的 `KeyboardLayouts.java`、`KeyboardView.java`、`ThemeManager.java` 与 `res/values{,-night}/colors.xml`。
 - 图标路径全部取自 `../msime-android/app/src/main/res/drawable/*.xml`。

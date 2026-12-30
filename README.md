@@ -22,7 +22,8 @@ pnpm run build   # 重新生成各平台参考稿单文件（含 Windows / macOS
 - 页面上只放组件标题和尺寸，不写大段说明；规格与交互细节写在各平台的 README。
 - 明暗主题各页共用，默认跟随系统，点标题栏右侧按钮切换后会记住；`?mode=dark` / `?mode=light` 可临时指定。
 - **Windows / macOS 参考稿使用 [Reshaped](https://reshaped.so) 的组件与主题风格**：React 组件与 Reshaped 的 `slate` 主题样式内联打包在各自的单文件 HTML 里；Reshaped 只用于设计参考稿，不是产品依赖。
-- **Android 键盘参考稿**按 msime-android 的 Gboard 1:1 规格与 Material You 配色还原，内嵌 Noto Sans SC 子集字体，无外部依赖。
+- **Android 参考稿**是给 C++ 版安卓端用的整套界面（设置、键盘布局、键盘面板、平板双栏、颜色与尺寸规格），原生 JS 编写，无外部依赖；皮肤默认随站点季节变化。
+- **Android 键盘标注稿**按 msime-android 的 Gboard 1:1 规格与 Material You 配色还原，内嵌 Noto Sans SC 子集字体，无外部依赖。
 
 ## 目录
 
@@ -40,7 +41,9 @@ pnpm run build   # 重新生成各平台参考稿单文件（含 Windows / macOS
 | [`macos/README.md`](macos/README.md) | macOS 参考稿的说明与维护约定 |
 | [`index.html`](index.html) | 总览首页，可直接双击打开 |
 | [`site/`](site/) | 公共外壳：标题栏、主题、与主站一致的配色 token，构建时内联进各参考稿 |
-| [`android/index.html`](android/index.html)、`android/src/` | Android 键盘参考稿的 Vite 入口与源码 |
+| [`android/index.html`](android/index.html)、`android/src/app/` | Android 界面参考稿的 Vite 入口与源码 |
+| `android/all-design-reference.html` | Android 界面参考稿构建产物，可直接双击离线打开 |
+| [`android/keyboard/index.html`](android/keyboard/index.html)、`android/src/keyboard.*` | Android 26 键标注稿的 Vite 入口与源码 |
 | `android/keyboard-design-reference.html` | Android 键盘设计参考稿构建产物（深色 / 浅色可切换，411dp 宽 Gboard 规格） |
 | [`android/README.md`](android/README.md) | Android 键盘参考稿的说明与维护约定 |
 | [`windows/toolbar/index.html`](windows/toolbar/index.html) | Windows 悬浮工具栏默认设计稿源码（悬浮工具栏） |

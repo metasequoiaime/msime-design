@@ -9,7 +9,8 @@ const pages = [
   { name: "windows-settings", entry: "windows/settings/index.html", artifact: "windows/settings-design-reference.html" },
   { name: "macos", entry: "macos/index.html", artifact: "macos/all-design-reference.html" },
   { name: "macos-settings", entry: "macos/settings/index.html", artifact: "macos/settings-design-reference.html" },
-  { name: "android", entry: "android/index.html", artifact: "android/keyboard-design-reference.html" },
+  { name: "android", entry: "android/index.html", artifact: "android/all-design-reference.html" },
+  { name: "android-keyboard", entry: "android/keyboard/index.html", artifact: "android/keyboard-design-reference.html" },
   {
     name: "windows-toolbar",
     entry: "windows/toolbar/index.html",
