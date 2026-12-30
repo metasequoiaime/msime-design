@@ -128,7 +128,7 @@ export class Keyboard {
     } else {
       this.top.className = "kb-top";
       const items = S["tb.items"];
-      this.top.innerHTML = `<button type="button" class="ti bk" data-k="hide" aria-label="收起键盘">${icon("chevron_left")}</button>${items.map((id) => `<button type="button" class="ti" data-k="tool" data-ins="${id}" aria-label="${TOOLS[id][1]}" title="${TOOLS[id][1]}">${icon(TOOLS[id][0])}</button>`).join("")}<i class="sep"></i><button type="button" class="ti" data-k="tool" data-ins="more" aria-label="更多工具">${icon("more_horiz")}</button><button type="button" class="ti" data-k="tool" data-ins="voice" aria-label="语音输入">${icon("mic_fill")}</button>`;
+      this.top.innerHTML = `<button type="button" class="ti bk" data-k="tool" data-ins="emoji" aria-label="表情">${icon("mood")}</button>${items.map((id) => `<button type="button" class="ti" data-k="tool" data-ins="${id}" aria-label="${TOOLS[id][1]}" title="${TOOLS[id][1]}">${icon(TOOLS[id][0])}</button>`).join("")}<i class="sep"></i><button type="button" class="ti" data-k="tool" data-ins="more" aria-label="更多工具">${icon("more_horiz")}</button><button type="button" class="ti" data-k="tool" data-ins="voice" aria-label="语音输入">${icon("mic_fill")}</button>`;
     }
     this.host?.inline?.(this.layout === "en" ? st.buf : S["cand.inline"] === "不显示" ? "" : S["cand.inline"] === "原始按键" ? st.buf : st.preedit);
   }

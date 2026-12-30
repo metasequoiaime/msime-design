@@ -41,7 +41,7 @@ Android 键盘的交互式界面设计参考稿，**构建产物**（单文件 H
   - 第二行 `a s d f g h j k l`，提示 `@ # $ - & - + ( )`
   - 第三行 Shift（Material `arrow_upward` + 下划线）/ `z x c v b n m`（提示 `` ` " . : ; ! ? ``）/ 退格（Material `backspace`）
   - 第四行 `?123`（accent 色圆角键）、表情+逗号（Material `mood` 图标 + `，`）、地球（Material `language`）、`拼音` 空格、`。`、回车（Material `keyboard_return`）
-- **工具栏**：按 Gboard 截图布局排列（按 699px 原稿比例缩放到 411px 面板）：返回圆钮（accent 圆底 + `chevron_left`）/ 齿轮设置 / 翻译（保留 msime-android 的 Material `translate` 文A 图标）/ 调色板（Material `palette`）/ 剪贴板（`ic_clipboard`）/ 竖分隔线 / 更多（`more_horiz`）/ 麦克风（Material `mic`）；图标颜色取文字色，分隔线取 Gboard `divider` token。
+- **工具栏**：按 Gboard 截图布局排列（按 699px 原稿比例缩放到 411px 面板）：表情圆钮（accent 圆底 + `mood`，点开表情面板）/ 齿轮设置 / 翻译（保留 msime-android 的 Material `translate` 文A 图标）/ 调色板（Material `palette`）/ 剪贴板（`ic_clipboard`）/ 竖分隔线 / 更多（`more_horiz`）/ 麦克风（Material `mic`）；图标颜色取文字色，分隔线取 Gboard `divider` token。
 - **Material You 配色 token**（`res/values/colors.xml` 的 Gboard 真机 token）：
   - 浅色：面板 `#EEEDF4`、字母键 `#FFFFFF`、按下 `#DCE2F9`、功能键 `#DCE2F9`、按下 `#C7D0F0`、accent `#DCE2F9`、文字 `#1A1B20`、副提示 `#44464F`。
   - 深色：面板 `#1E1F25`、字母键 `#38393F`、按下 `#404659`、功能键 `#404659`、按下 `#4F5670`、accent `#404659`、文字 `#E2E2E9`、副提示 `#C5C6D0`。
