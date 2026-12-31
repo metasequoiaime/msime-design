@@ -51,6 +51,7 @@ const CHANNELS = [
   ["TG", "Telegram 群组", "面向国际用户和开发者的即时讨论频道。", "t.me/msimegroup", "打开群组"],
 ];
 
+const TB = ["settings", "translate", "palette", "clip"];
 export const CUSTOM = {
   schemes: {
     live: ["input.", "kb.layout"],
@@ -74,11 +75,11 @@ export const CUSTOM = {
     live: ["tb.items", "tb.icon"],
     html: () => {
       const on = S["tb.items"];
-      return `<div class="tb-pv" style="--ti:${S["tb.icon"]}px"><span class="ti bk">${icon("chevron_left")}</span>${on.map((k) => `<span class="ti">${icon(TOOLS[k][0])}</span>`).join("")}<i class="sep"></i><span class="ti">${icon("more_horiz")}</span><span class="ti">${icon("mic_fill")}</span></div>
+      return `<div class="tb-pv" style="--ti:${S["tb.icon"]}px"><span class="ti">${icon("kb_mood")}</span>${on.map((k) => `<span class="ti">${icon(TOOLS[k][0])}</span>`).join("")}<i class="sep"></i><span class="ti">${icon("kb_more")}</span><span class="ti">${icon("kb_hide")}</span></div>
       <div class="tb-l">${on.map((k) => `<div class="row" data-item="${k}"><button type="button" class="ib drag" aria-label="拖动排序，方向键移动">${icon("drag_indicator")}</button><span class="tb-ic">${icon(TOOLS[k][0])}</span><span class="row-x"><span class="row-t">${TOOLS[k][1]}</span></span><button type="button" class="ib" data-do="toolbar" data-rm="${k}" aria-label="移除${TOOLS[k][1]}">${icon("close")}</button></div>`).join("")}</div>
-      <div class="tb-a">${Object.keys(TOOLS).filter((k) => !on.includes(k)).map((k) => `<button type="button" class="chip" data-do="toolbar" data-put="${k}">${icon("add", "show")}${TOOLS[k][1]}</button>`).join("")}</div>`;
+      <div class="tb-a">${Object.keys(TOOLS).filter((k) => !on.includes(k)).map((k) => `<button type="button" class="chip" data-do="toolbar" data-put="${k}">${icon("add", "show")}${TOOLS[k][1]}</button>`).join("")}</div>${on.join() === TB.join() ? "" : `<div class="tb-r"><button type="button" class="btn tonal sm" data-do="toolbar" data-reset>恢复默认</button></div>`}`;
     },
-    act: (t, ph) => { const on = S["tb.items"]; if (t.dataset.rm) set("tb.items", on.filter((x) => x !== t.dataset.rm)); else if (on.length >= 6) ph.snack("最多放置 6 个工具"); else set("tb.items", [...on, t.dataset.put]); },
+    act: (t, ph) => { const on = S["tb.items"]; if ("reset" in t.dataset) set("tb.items", [...TB]); else if (t.dataset.rm) set("tb.items", on.filter((x) => x !== t.dataset.rm)); else if (on.length >= 6) ph.snack("最多放置 6 个工具"); else set("tb.items", [...on, t.dataset.put]); },
     drag: (root) => {
       root.addEventListener("pointerdown", (e) => {
         const h = e.target.closest(".drag");
@@ -105,7 +106,7 @@ export const CUSTOM = {
   cloud: Y.cloud,
   target: Y.target,
   probe: Y.probe,
-  guide: { html: () => `<div class="gd">${[["swipe", "滑动空格", "移动光标", ""], ["swipe_up", "上滑按键", "输入角标符号", ""], ["mic", "长按空格", "语音输入", "voice"], ["language", "长按地球", "切换布局", "layout"]].map(([i, a, b, c]) => `<button type="button" data-chat="${c}">${icon(i)}<b>${a}</b><small>${b}</small></button>`).join("")}</div>` },
+  guide: { html: () => `<div class="gd">${[["swipe", "滑动空格", "移动光标", ""], ["swipe_up", "上滑按键", "输入角标符号", ""], ["mic", "长按空格", "语音输入", "voice"], ["language", "长按地球", "选中英日文", "layout"]].map(([i, a, b, c]) => `<button type="button" data-chat="${c}">${icon(i)}<b>${a}</b><small>${b}</small></button>`).join("")}</div>` },
   about: { live: ["ui.icon"], html: () => `<div class="ab">${frond({ cls: "ab-art", n: 17 })}${logo(S["ui.icon"])}<b>水杉输入法</b><small>版本 2.0.0</small></div>` },
   feedback: {
     // 与 Windows C++ 版 native_page_feedback.cpp 的内容一致

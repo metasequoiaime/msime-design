@@ -107,11 +107,11 @@ html[data-theme="light"] .screen.dark {
   --fn-text: #1a1b20;
   --icon: #1a1b20;
   --on-accent: #1a1b20;
-  --tb-icon: #1a1b20;
+  --tb-icon: #303031;
   --divider: #c4c7c5;
 }
 
-/* ---- 工具栏（Gboard 布局：返回 / 设置 / 翻译 / 调色板 / 剪贴板 / 分隔线 / 更多 / 语音） ---- */
+/* ---- 工具栏（Gboard 布局：返回 / 设置 / 翻译 / 调色板 / 剪贴板 / 分隔线 / 更多 / 收起键盘） ---- */
 .toolbar {
   position: relative;
   flex: none;
@@ -132,15 +132,12 @@ html[data-theme="light"] .screen.dark {
   display: block;
 }
 
-.tb-back {
+.tb-emoji {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
 }
 
-.tb-back > svg {
+.tb-emoji > svg {
   width: 24px;
   height: 24px;
 }
@@ -150,7 +147,7 @@ html[data-theme="light"] .screen.dark {
 .tb-palette > svg { width: 22px; height: 22px; }
 .tb-clipboard > svg { width: 22px; height: 23px; }
 .tb-more > svg { width: 22px; height: 22px; }
-.tb-mic > svg { width: 14px; height: 19px; }
+.tb-hide > svg { width: 24px; height: 24px; }
 
 .tb-btn:hover {
   opacity: 0.75;
@@ -161,23 +158,12 @@ html[data-theme="light"] .screen.dark {
   opacity: 0.5;
 }
 
-.tb-back:hover {
-  opacity: 1;
-  filter: brightness(0.96);
-}
-
-.tb-back:active,
-.tb-back.is-pressed {
-  opacity: 1;
-  filter: brightness(0.88);
-}
-
 .tb-sep {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 1.5px;
-  height: 23px;
+  width: 1px;
+  height: 22px;
   background: var(--divider);
 }
 
@@ -215,7 +201,7 @@ html[data-theme="light"] .screen.dark {
 .key .hint {
   position: absolute;
   top: 4px;
-  right: 6px;
+  right: 5px;
   font-size: 11px;
   line-height: 1;
   font-weight: 400;
@@ -238,8 +224,22 @@ html[data-theme="light"] .screen.dark {
   font-size: 13px;
 }
 
+/* 麦克风与方案名作为一组居中 */
+.key.space .ch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.key.space .ch svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.65;
+}
+
 .key.label-key {
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .key.icon-key > svg {

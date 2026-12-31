@@ -1,6 +1,6 @@
 /* 总稿页面：装配主手机、画廊、平板与规格表 */
 import { S, set, subscribe, LAYOUTS, DEMO } from "./state.js";
-import { SKINS, ROLE_GROUPS, scheme, seedOf, cssVars, camel } from "./theme.js";
+import { KEYBOARD, SKINS, ROLE_GROUPS, scheme, seedOf, cssVars, camel } from "./theme.js";
 import { GROUPS, PAGES } from "./pages.js";
 import { Phone } from "./ui.js";
 import { Keyboard } from "./ime.js";
@@ -12,7 +12,8 @@ const root = $("#and");
 /* ---------- 主题与键盘尺寸写成变量 ---------- */
 function paint() {
   const dark = isDark();
-  const r = scheme(seedOf(S["ui.skin"], season()), dark);
+  // 默认皮肤的键盘是一套固定的中性底色，不随季节变
+  const r = S["ui.skin"] === "season" ? { ...scheme(seedOf("season", season()), dark), ...KEYBOARD[+dark] } : scheme(seedOf(S["ui.skin"], season()), dark);
   root.classList.toggle("dark", dark);
   root.classList.toggle("plain-hot", !S["cand.hot"]);
   root.dataset.shape = S["kb.shape"];
@@ -25,12 +26,14 @@ subscribe((k) => { if (k === "*" || /^(ui|kb|tb|cand)\./.test(k)) paint(); });
 const query = new URLSearchParams(location.search);
 const main = new Phone($("#main"), { live: true, route: query.get("route") || "home", opts: { panel: query.get("panel") } });
 const open = (route, o) => { route === "home" ? main.reset("home") : main.reset(route, o); mark(); };
-const PANEL_LIST = [["cand", "候选"], ["emoji", "表情"], ["clip", "剪贴板"], ["translate", "翻译"], ["palette", "皮肤"], ["more", "工具"], ["voice", "语音"], ["layout", "布局"], ["edit", "文本编辑"], ["ai", "AI 回复与润色"], ["symfull", "符号"], ["num", "数字"], ["hand", "手写"], ["size", "键盘调节"], ["float", "悬浮"], ["one", "单手"]];
+const PANEL_LIST = [["cand", "展开候选"], ["emoji", "表情"], ["kao", "颜文字"], ["symfull", "符号"], ["find=符号", "搜索符号"], ["find=表情", "搜索表情"], ["erase", "删除键滑动"], ["sym", "?123"], ["num", "数字"], ["clip", "剪贴板"], ["phrases", "常用语"], ["more", "工具"], ["layout", "切换键盘"], ["quick", "快捷模式"], ["hand", "手写"], ["voice", "语音"], ["size", "调整键盘"], ["one", "单手"]];
+/* 真机还没有的设想 */
+const IDEAS = [["translate", "翻译面板"], ["palette", "皮肤面板"], ["edit", "文本编辑"], ["ai", "AI 回复与润色"], ["stick", "贴纸"], ["float", "悬浮"]];
 
 function side() {
   const b = (l, a) => `<button type="button" data-j="${a}">${l}</button>`;
   $("#side").innerHTML = `<div class="jump"><h3>设置</h3>${GROUPS.map(([g, ids]) => `<b>${g}</b><div>${ids.map((i) => b(PAGES[i].title, `p/${i}`) + (i === "ai" ? b("模型", "p/models") : "")).join("")}</div>`).join("")}<b>其他</b><div>${b("首页", "home") + b("搜索", "search") + b("首次引导", "welcome")}</div></div>
-  <div class="jump"><h3>键盘</h3>${["中文", "日文", "英文"].map((g) => `<b>${g}</b><div>${LAYOUTS.filter((l) => l.group === g).map((l) => b(l.name, `l:${l.id}`)).join("")}</div>`).join("")}<b>面板</b><div>${PANEL_LIST.map(([p, n]) => b(n, `k:${p}`)).join("")}</div><small>点一下手机，可以直接用电脑键盘打字。</small></div>`;
+  <div class="jump"><h3>键盘</h3>${["中文", "日文", "英文"].map((g) => `<b>${g}</b><div>${LAYOUTS.filter((l) => l.group === g && !l.idea).map((l) => b(l.name, `l:${l.id}`)).join("")}</div>`).join("")}<b>面板</b><div>${PANEL_LIST.map(([p, n]) => b(n, `k:${p}`)).join("")}</div><b>设想（真机还没有）</b><div>${LAYOUTS.filter((l) => l.idea).map((l) => b(l.name, `l:${l.id}`)).join("") + IDEAS.map(([p, n]) => b(n, `k:${p}`)).join("")}</div><small>点一下手机，可以直接用电脑键盘打字。</small></div>`;
 }
 // 「其他」与桌面端分组同名，合并到一行
 side();
@@ -48,7 +51,7 @@ function jump(j) {
     if (p !== "one") set("kb.mode", "标准");
     if (p === "one" && S["kb.mode"] !== "标准") set("kb.mode", "标准");
     open("chat", { panel: p === "cand" ? null : p });
-    if (p === "cand") { if (!["qp26", "qp9", "qp14"].includes(S["kb.layout"])) set("kb.layout", "qp26"); for (const c of { qp26: "shuishan", qp9: "74847426", qp14: "aguuagab" }[S["kb.layout"]]) main.kb.type(c); main.kb.openPanel("cand"); }
+    if (p === "cand") { if (!["qp26", "qp9", "qp14", "qp18"].includes(S["kb.layout"])) set("kb.layout", "qp26"); for (const c of { qp26: "shuishan", qp9: "74847426", qp14: "aguuagab", qp18: "shuishab" }[S["kb.layout"]]) main.kb.type(c); main.kb.openPanel("cand"); }
   } else open(j);
   mark();
 }
@@ -103,6 +106,7 @@ const page = (id, name) => thumb(gp, name, id, 412, 892, (n) => new Phone(n, { r
 page("welcome", "首次引导");
 page("home", "首页");
 page("search", "搜索");
+thumb(gp, "按住删除键左滑", "k:erase", 412, 892, (n) => new Phone(n, { route: "chat", opts: { panel: "erase" } }));
 for (const [, ids] of GROUPS) for (const id of ids) {
   page(`p/${id}`, PAGES[id].title);
   if (id !== "ai") continue;
@@ -119,20 +123,26 @@ const gk = $("#galPanels");
 const P = (name, j, o) => kbd(gk, name, `k:${j}`, { layout: "qp26", ...o });
 P("展开候选", "cand", { buf: "yi", panel: "cand" });
 P("表情", "emoji", { panel: "emoji" });
-P("颜文字", "emoji", { panel: "emoji", tab: "颜文字" });
-P("贴纸", "emoji", { panel: "emoji", tab: "贴纸" });
+P("最近使用", "emoji", { panel: "emoji", tab: "最近使用" });
+P("颜文字", "kao", { panel: "kao" });
+P("快捷模式", "quick", { panel: "quick" });
 P("剪贴板", "clip", { panel: "clip" });
 P("常用语", "clip", { panel: "clip", tab: "常用语" });
-P("皮肤", "palette", { panel: "palette" });
+P("设想 · 皮肤", "palette", { panel: "palette" });
 P("工具", "more", { panel: "more" });
 P("语音输入", "voice", { panel: "voice" });
-P("语言与布局", "layout", { panel: "layout" });
-P("文本编辑", "edit", { panel: "edit" });
+P("切换键盘", "layout", { panel: "layout" });
+P("设想 · 文本编辑", "edit", { panel: "edit" });
 P("符号", "symfull", { panel: "symfull" });
-P("AI 回复", "ai", { panel: "ai" });
-P("AI 润色", "ai", { panel: "ai", tab: "润色" });
-P("键盘调节", "size", { panel: "size" });
-P("翻译", "translate", { panel: "translate" });
+P("搜索 · 还没输入", "find=符号", { panel: "find=符号" });
+P("搜索 · 拼音或简拼", "find=符号=jt", { panel: "find=符号=jt" });
+P("搜索 · 照样子打", "find=符号=1/2", { panel: "find=符号=1/2" });
+P("搜索 · 换个大类", "find=符号=mao", { panel: "find=符号=mao" });
+P("搜索 · 表情", "find=表情=xiao", { panel: "find=表情=xiao" });
+P("设想 · AI 回复", "ai", { panel: "ai" });
+P("设想 · AI 润色", "ai", { panel: "ai", tab: "润色" });
+P("调整键盘", "size", { panel: "size" });
+P("设想 · 翻译", "translate", { panel: "translate" });
 P("单手", "one", { mode: "右手" });
 
 /* ---------- 平板 ---------- */

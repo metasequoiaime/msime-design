@@ -133,7 +133,10 @@ const NINE = {};
 export const GROUP14 = ["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"];
 const FOURTEEN = {};
 GROUP14.forEach((g) => { for (const c of g) FOURTEEN[c] = g[0]; });
-const ENC = { full: (c) => c, nine: (c) => NINE[c === "ü" ? "v" : c] || c, fourteen: (c) => FOURTEEN[c] || c };
+export const GROUP18 = ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l", "z", "xc", "v", "bn", "m"];
+const EIGHTEEN = {};
+GROUP18.forEach((g) => { for (const c of g) EIGHTEEN[c] = g[0]; });
+const ENC = { full: (c) => c, nine: (c) => NINE[c === "ü" ? "v" : c] || c, fourteen: (c) => FOURTEEN[c] || c, eighteen: (c) => EIGHTEEN[c] || c };
 const enc = (s, mode) => [...s].map(ENC[mode]).join("");
 const index = {};
 function idx(mode) {

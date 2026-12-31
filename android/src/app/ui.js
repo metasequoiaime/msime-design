@@ -23,7 +23,7 @@ const text = (r) => `<span class="row-x"><span class="row-t">${r.title}</span>${
 const BODY = {
   sw: (r) => `<button type="button" class="row" role="switch" aria-checked="${!!S[r.key]}" data-toggle="${r.key}">${text(r)}<span class="sw"><i>${icon("check")}</i></span></button>`,
   sel: (r, i) => `<button type="button" class="row" data-pick="${i}" aria-haspopup="dialog"><span class="row-x"><span class="row-t">${r.title}</span><span class="row-d" data-v>${esc(S[r.key])}</span></span>${icon("arrow_drop_down", "end")}</button>`,
-  seg: (r) => `<div class="row col">${r.title ? `<span class="row-t">${r.title}</span>` : ""}<div class="seg" role="radiogroup" aria-label="${r.title}">${r.options.map((o) => `<button type="button" role="radio" aria-checked="${S[r.key] === o}" data-set="${r.key}" data-value="${o}">${icon("check")}<span>${o}</span></button>`).join("")}</div></div>`,
+  seg: (r) => `<div class="row col">${r.title ? `<span class="row-t">${r.title}</span>` : ""}<div class="seg" role="radiogroup" aria-label="${r.title}">${r.options.map((o) => `<button type="button" role="radio" aria-checked="${S[r.key] === o}" data-set="${r.key}" data-value="${o}">${icon("check")}<span>${o}</span></button>`).join("")}</div>${r.desc ? `<span class="row-d" data-d>${r.desc(S)}</span>` : ""}</div>`,
   sl: (r) => `<label class="row col"><span class="row-line"><span class="row-t">${r.title}</span><output data-v>${fmt(r)}</output></span><input class="slider" type="range" data-range="${r.key}" min="${r.min}" max="${r.max}" step="${r.step}" value="${S[r.key]}" style="--p:${pct(r)}%"></label>`,
   chips: (r) => `<div class="row col">${r.title ? `<span class="row-t">${r.title}</span>` : ""}<div class="chips">${r.options.map((o) => `<button type="button" class="chip" aria-pressed="${S[r.key].includes(o)}" data-multi="${r.key}" data-value="${esc(o)}">${icon("check")}${esc(o)}</button>`).join("")}</div></div>`,
   txt: (r, i) => `<button type="button" class="row" data-text="${i}" aria-haspopup="dialog"><span class="row-x"><span class="row-t">${r.title}</span><span class="row-d" data-v>${r.secret ? "••••••••" : esc(S[r.key])}</span></span>${icon("edit", "end")}</button>`,
@@ -203,6 +203,8 @@ export class Phone {
       const ok = shown(r);
       w.classList.toggle("off", !ok);
       w.inert = !ok;
+      const d = w.querySelector("[data-d]");
+      if (d) d.textContent = r.desc(S);
       const v = w.querySelector("[data-v]");
       if (v) v.textContent = r.t === "sl" ? fmt(r) : r.t === "nav" ? (r.skin ? helpers.skinName() : val(r)) : r.secret ? "••••••••" : S[r.key];
       if (r.t === "sl" && r.key === k) { const n = w.querySelector("input"); if (+n.value !== S[k]) n.value = S[k]; n.style.setProperty("--p", `${pct(r)}%`); }
@@ -274,7 +276,9 @@ export class Phone {
       if ("home" in d) return this.reset("home");
       if (d.toggle) set(d.toggle, !S[d.toggle]);
       if (d.set) set(d.set, d.value);
-      if (d.multi) set(d.multi, S[d.multi].includes(d.value) ? S[d.multi].filter((x) => x !== d.value) : [...S[d.multi], d.value]);
+      const least = d.multi && this.rows.find((r) => r.key === d.multi)?.least;
+      if (least && S[d.multi].includes(d.value) && S[d.multi].length <= least) this.snack("至少保留一项");
+      else if (d.multi) set(d.multi, S[d.multi].includes(d.value) ? S[d.multi].filter((x) => x !== d.value) : [...S[d.multi], d.value]);
       if (d.pick) return this.pick(this.rows[d.pick]);
       if (d.text) return this.text(this.rows[d.text]);
       if (d.sheet) return this.open(SHEETS[d.sheet](d.arg));

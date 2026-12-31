@@ -49,6 +49,12 @@ export const SKINS = [
   { id: "graphite", name: "石墨", seed: "#6B6B6B" },
 ];
 
+/** 默认皮肤的键盘配色：浅色、深色，与安卓端一致 */
+export const KEYBOARD = [
+  { "kb-panel": "#EEEDF4", "kb-key": "#FFFFFF", "kb-key-pressed": "#DCE2F9", "kb-fn": "#CED4E9", "kb-fn-pressed": "#B9C1DB", "kb-text": "#1A1B20", "kb-hint": "#44464F" },
+  { "kb-panel": "#1E1F25", "kb-key": "#38393F", "kb-key-pressed": "#404659", "kb-fn": "#404659", "kb-fn-pressed": "#4F5670", "kb-text": "#E2E2E9", "kb-hint": "#C5C6D0" },
+];
+
 export function seedOf(skin, season) {
   const id = skin === "season" ? season || "winter" : skin;
   return (SKINS.find((s) => s.id === id) || SKINS[1]).seed;

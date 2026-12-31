@@ -21,6 +21,7 @@ export const LANGS = ["英语", "法语", "日语", "西班牙语", "俄语", "�
 const TRSVC = ["哔哩哔哩", "腾讯云", "阿里云", "小牛翻译", "自定义 DeepLX", "AI 辅助"];
 const FREQ = ["关闭", "一次置顶", "折半调频", "线性调频", "一次置前"];
 const TAIL = ["关", "引导键式", "直接紧跟式"];
+const helping = (s) => s["help.tail"] !== "关" || s["help.mid"] !== "关";
 const PROMPT = ["自定义一", "自定义二", "自定义三"];
 /** 在线翻译服务与它的凭据；中文候选和英文候选各选一家，同一家共用一份凭据 */
 const trService = (k, on) => {
@@ -115,24 +116,25 @@ export const PAGES = {
   },
   helpcode: {
     title: "辅助码", icon: "tag",
-    sub: (s) => (s["help.on"] ? `${s["help.sp"]} · 末尾${s["help.tail"]}` : "已关闭"),
+    sub: (s) => [s["help.tail"] !== "关" || s["help.mid"] !== "关" ? "双拼" : "", s["help.qp"] && "全拼"].filter(Boolean).join("、") || "已关闭",
     sections: [
       sec("双拼", [
-        sw("help.on", "双拼辅助码", true),
-        sel("help.sp", "方案", HELP, "小鹤", { when: on("help.on") }),
-        sw("help.same", "候选显示辅助码", true, "", on("help.on")),
-        seg("help.tail", "末尾辅助码", TAIL, "直接紧跟式", { when: on("help.on") }),
-        seg("help.mid", "句中辅助码", TAIL, "关", { when: on("help.on") }),
-        sel("help.tailKey", "末尾引导键", ["; 分号", "` 反引号", "A 大写字母"], "; 分号", { when: on("help.on") }),
-        sel("help.midKey", "句中引导键", ["` 反引号", "; 分号", "A 大写字母"], "` 反引号", { when: on("help.on") }),
+        seg("help.tail", "末尾辅助码", TAIL, "引导键式", { desc: (s) => ({ "引导键式": "打完整串拼音，按引导键，再敲一到两位辅助码", "直接紧跟式": "打完整串拼音，接着敲一位；要敲两位，其中一位用大写" })[s["help.tail"]] || "" }),
+        chips("help.tailKey", "末尾引导键", ["; 分号", "` 反引号", "A 大写字母"], ["; 分号", "` 反引号", "A 大写字母"], { least: 1, when: is("help.tail", "引导键式") }),
+        seg("help.mid", "句中辅助码", TAIL, "关", { desc: (s) => ({ "引导键式": "打到哪个字，就在那个音节后按引导键再敲辅助码", "直接紧跟式": "每个音节后直接敲辅助码，末尾辅助码由它接管" })[s["help.mid"]] || "" }),
+        chips("help.midKey", "句中引导键", ["` 反引号", "; 分号", "A 大写字母"], ["` 反引号"], { least: 1, when: is("help.mid", "引导键式") }),
+        chips("help.end", "两位辅助码的结束方式", ["/ 斜杠", "第二位大写"], ["/ 斜杠", "第二位大写"], { least: 1, when: is("help.mid", "直接紧跟式") }),
+        sw("help.endLed", "直接辅助码尾部触发", false, "句末也能按引导键", is("help.mid", "直接紧跟式")),
+        sel("help.sp", "方案", HELP, "小鹤", { when: helping }),
+        sw("help.same", "候选显示辅助码", true, "", helping),
       ]),
       sec("全拼", [
-        sw("help.qp", "全拼辅助码", false),
+        sw("help.qp", "全拼辅助码", false, "拼音后再敲字形码筛字"),
         sel("help.qps", "方案", HELP, "自然码", { when: on("help.qp") }),
         sw("help.qpSame", "候选显示辅助码", true, "", on("help.qp")),
       ]),
-      sec("", [sw("help.page", "翻页触发辅助码", false, "翻页后接着敲的字母当作辅助码")]),
-      sec("自定义辅助码", [act("导入辅助码文件", { icon: "upload", snack: "已打开文件选择器" }), act("刷新方案", { icon: "refresh", snack: "刷新成功，还没有自定义方案" })]),
+      sec("", [chips("help.page", "翻页后接着敲的字母当作辅助码", ["- / =", ", / .", "[ / ]", "Shift+Tab / Tab", "PageUp / PageDown"], [])], (s) => helping(s) || s["help.qp"]),
+      sec("自定义辅助码", [act("辅助码方案", { desc: "选择码表，导入导出自定义辅助码", icon: "chevron_right", snack: "已打开辅助码方案" })]),
     ],
   },
   ai: {
@@ -207,7 +209,7 @@ export const PAGES = {
         sw("sc.voice", "长按空格语音输入", true),
         sw("sc.spaceMove", "空格键滑动移动光标", true),
         sw("sc.up", "滑动输入符号", true, "在字母键上滑，输入角标符号"),
-        sw("sc.del", "左滑退格连续删除", true),
+        sw("sc.del", "按住删除键左右滑动", true, "左滑删除，右滑还原，松手生效；关闭后按住连续删除"),
         sw("sc.enter", "长按回车换行", true),
         sw("input.dbl", "双击空格输入句号", true),
       ]),
@@ -264,9 +266,11 @@ export const PAGES = {
         seg("cand.badge", "AI 联想徽标", ["机器人", "小鲸鱼"]),
       ]),
       sec("预编辑", [
-        seg("cand.pre", "候选栏", ["拼音分词", "不显示"]),
-        seg("cand.inline", "输入框内", ["原始按键", "拼音分词", "不显示"], "不显示"),
-        sl("cand.preSize", "字号", 10, 18, 1, 13, " sp", { when: is("cand.pre", "拼音分词") }),
+        seg("cand.pre", "候选栏预编辑", ["原始按键", "拼音分词", "不显示"], "拼音分词"),
+        sw("cand.preFull", "候选栏双拼显示全拼", true, "双拼时候选栏的预编辑换成全拼", is("input.scheme", "双拼")),
+        seg("cand.inline", "输入框预编辑", ["原始按键", "拼音分词", "不显示"], "拼音分词"),
+        sw("cand.inlineFull", "输入框双拼显示全拼", false, "双拼时输入框里的预编辑换成全拼", is("input.scheme", "双拼")),
+        sl("cand.preSize", "字号", 10, 18, 1, 13, " sp", { when: (s) => s["cand.pre"] !== "不显示" }),
       ]),
       sec("布局", [custom("layouts")]),
       sec("尺寸", [
@@ -278,14 +282,16 @@ export const PAGES = {
         sw("kb.split", "横屏分离式键盘", true, "平板横屏时生效"),
       ]),
       sec("按键", [
+        seg("kb.case", "字母键显示", ["小写", "大写"]),
+        seg("kb.case9", "九宫格字母显示", ["大写", "小写"]),
         sw("kb.pop", "按键弹出预览", true),
         sw("kb.num", "数字行", false),
-        sw("kb.sphint", "双拼键位提示", true),
+        sw("kb.sphint", "双拼键位提示", false),
         sw("kb.hint", "角标提示", true),
         sw("kb.glide", "滑行输入", false),
         seg("kb.pad", "数字键盘顺序", ["123 在上", "789 在上"]),
       ]),
-      sec("九键", [chips("kb.nine", "九键左侧符号", ["，", "。", "？", "！", "…", "、", "：", "～", "@"], ["，", "。", "？", "！", "…"])]),
+      sec("九键", [chips("kb.nine", "九键左侧符号", ["，", "。", "？", "！", "…", "、", "：", "～", "@"], ["，", "。", "？", "！"])]),
       sec("反馈", [
         sw("kb.haptic", "按键振动", true),
         sl("kb.hapticN", "振动强度", 1, 5, 1, 2, " 级", { when: on("kb.haptic") }),
@@ -303,7 +309,7 @@ export const PAGES = {
       sec("键帽", [
         seg("kb.shape", "形状", ["圆角", "胶囊", "无边框"]),
         sl("kb.radius", "圆角", 2, 16, 1, 6, " dp", { when: is("kb.shape", "圆角") }),
-        sw("kb.shadow", "键帽阴影", false),
+        sw("kb.shadow", "键帽阴影", true),
       ]),
       sec("应用图标", [custom("appicons")]),
     ],
@@ -486,13 +492,13 @@ export const PAGES = {
 
 /** 所有可选工具：id → [图标, 名称] */
 export const TOOLS = {
-  settings: ["settings", "设置"], translate: ["translate", "翻译"], palette: ["palette", "皮肤"], clip: ["content_paste", "剪贴板"],
-  emoji: ["mood", "表情"], edit: ["text_fields", "文本编辑"], layout: ["language", "布局"], hand: ["draw", "手写"],
-  size: ["height", "键盘调节"], ai: ["wand_stars", "AI 回复与润色"], num: ["dialpad", "数字"], sym: ["emoji_symbols", "符号"],
+  settings: ["kb_settings", "设置"], translate: ["kb_translate", "翻译"], palette: ["kb_palette", "皮肤"], clip: ["kb_clipboard", "剪贴板"],
+  trad: ["=简", "简繁"], phrases: ["short_text", "常用语"], symfull: ["kb_symbols", "符号"], punct: ["kb_punct", "中英标点"], width: ["=半", "全半角"],
+  one: ["kb_onehand", "单手模式"], dict: ["kb_dict", "词库与短语"], ai: ["wand_stars", "AI 联想"], layout: ["kb_keyboard", "切换键盘"], size: ["kb_resize", "调整键盘"],
 };
 
 export function defaults() {
-  const s = { "kb.layout": "qp26", "kb.mode": "标准", "ui.skin": "season", "ui.icon": "classic", "hw.color": "skin", "q.M": false, "tl.incog": false, "tb.items": ["settings", "translate", "palette", "clip"], "input.scheme": "全拼", "ai.tri": true, "ai.uni": true, "ai.nn": false, "ai.nnFast": true, "ai.gram": "g-wx", "vo.local": "a-stream", "sy.way": "WebDAV", "sy.last": "09:42" };
+  const s = { "kb.layout": "qp26", "kb.mode": "标准", enPunct: false, full: false, "ui.skin": "season", "ui.icon": "classic", "hw.color": "skin", "q.M": false, "tl.incog": false, "tb.items": ["settings", "translate", "palette", "clip"], "input.scheme": "全拼", "ai.tri": true, "ai.uni": true, "ai.nn": false, "ai.nnFast": true, "ai.gram": "g-wx", "vo.local": "a-stream", "sy.way": "WebDAV", "sy.last": "09:42" };
   for (const p of Object.values(PAGES)) for (const g of p.sections) for (const r of g.rows) if (r.key && !(r.key in s)) s[r.key] = Array.isArray(r.def) ? [...r.def] : r.def;
   return s;
 }

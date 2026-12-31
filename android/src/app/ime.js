@@ -3,7 +3,7 @@ import { icon } from "./icons.js";
 import { S, set, subscribe, layoutOf, esc, DEMO } from "./state.js";
 import { TOOLS, LANGS } from "./pages.js";
 import { INK } from "./custom.js";
-import { segment, lookup, readings, guess, phrasePy, toTrad, decodeShuangpin, decodeZhuyin, ZHUYIN_ROWS, wubi, stroke, romaji, japanese, dakuten, english, rank } from "./dict.js";
+import { segment, lookup, readings, guess, phrasePy, toTrad, decodeShuangpin, decodeZhuyin, ZHUYIN_ROWS, wubi, stroke, romaji, japanese, GROUP18, dakuten, english, rank } from "./dict.js";
 import { renderKeys, rowsOf } from "./layouts.js";
 import { PANELS, CLIPS, isOn } from "./panels.js";
 
@@ -12,6 +12,8 @@ const BOT = { 机器人: icon("smart_toy"), 小鲸鱼: `<svg class="mi" viewBox=
 /** 候选译文（示意，只收常见几个） */
 const GLOSS = { 水杉: "metasequoia", 水: "water", 睡: "sleep", 谁: "who", 税: "tax", 随: "follow", 你好: "hello", 你: "you", 米: "rice", 泥: "mud", 江: "river", 一: "one" };
 const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
+import { field, results, SCOPES } from "./find.js";
+import { Erase } from "./erase.js";
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
 
@@ -30,6 +32,7 @@ export class Keyboard {
   constructor(el, { host = null, phone = null, still = false, layout, panel, buf = "", sub, tab, mode, demo = false } = {}) {
     Object.assign(this, { el, host, phone, still, fixed: layout, mode, demo });
     this.clips = CLIPS.map((c) => ({ ...c }));
+    this.recent = [];
     this.st = { buf: "", shift: 0, cands: [], pick: null, panel: null, sub: sub || null, tr: "" };
     el.classList.add("kb");
     el.innerHTML = `<div class="kb-ext" hidden></div><div class="kb-main"><div class="pre" hidden></div><div class="kb-top"></div><div class="kb-area"></div><div class="kb-panel" hidden></div></div><div class="gut" hidden></div><div class="kb-foot"><i></i></div>`;
@@ -43,7 +46,7 @@ export class Keyboard {
     if (tab) { this.st.tab = tab; this.drawPanel(); }
     if (!still) this.bind();
   }
-  destroy() { this.off(); this.stopVoice(); clearTimeout(this.hwt); clearInterval(this.rep); clearTimeout(this.long); document.removeEventListener("pointerup", this.up); document.removeEventListener("pointercancel", this.up); }
+  destroy() { this.demoStop?.(); this.off(); this.stopVoice(); clearTimeout(this.hwt); clearInterval(this.rep); clearTimeout(this.long); document.removeEventListener("pointerup", this.up); document.removeEventListener("pointercancel", this.up); }
   get layout() { return this.st.sub || this.fixed || S["kb.layout"]; }
 
   changed(k) {
@@ -63,12 +66,20 @@ export class Keyboard {
     this.draw();
   }
 
+  /** 某一处的预编辑：样式三选一，双拼另有「显示全拼」 */
+  shownPreedit(style, full) {
+    const { st } = this;
+    if (style === "不显示") return "";
+    if (!this.layout.startsWith("sp-")) return style === "原始按键" ? st.buf : st.preedit;
+    const split = full ? st.preedit : st.typed;
+    return style === "原始按键" ? split.replaceAll("'", "") : split;
+  }
   /* ---------- 计算候选 ---------- */
   compute() {
     const { st } = this;
     const L = this.layout;
     st.sides = null;
-    st.preedit = "";
+    st.preedit = st.typed = "";
     st.segs = null;
     if (L === "hand") return;
     if (!st.buf) { st.cands = []; return; }
@@ -84,11 +95,14 @@ export class Keyboard {
       const f = st.segs[0]?.k;
       if (f) { const r = readings(f, "nine"); const more = []; for (let n = f.length - 1; n > 0; n--) more.push(...readings(f.slice(0, n), "nine")); st.sides = [...r, ...more].slice(0, 9); }
     } else if (L === "qp14") spell("fourteen", segment(st.buf, "fourteen"));
+    else if (L === "qp18") spell("eighteen", segment(st.buf, "eighteen"));
     else if (L.startsWith("sp-")) {
       const d = decodeShuangpin(layoutOf(L).sp, st.buf);
       spell("full", d.map((x) => ({ k: x.s, ok: !x.part && !x.bad })));
       st.len = d.map((x) => (x.part ? 1 : 2));
       st.preedit = d.map((x) => x.s).join("'");
+      let from = 0;
+      st.typed = st.len.map((n) => st.buf.slice(from, (from += n))).join("'");
     } else if (L === "zy") {
       const z = [...st.buf].map((c) => ZKEY[c]).join("");
       const d = decodeZhuyin(z);
@@ -110,38 +124,50 @@ export class Keyboard {
     const { st } = this;
     if (st.panel && KEEP_KEYS.has(st.panel)) { this.area.innerHTML = `<div class="area-p">${PANELS[st.panel](this)}</div>`; return; }
     const wide = this.phone?.wide && S["kb.split"];
+    this.busy = !!st.buf;
     this.area.innerHTML = renderKeys(this.layout, st, { split: wide });
     this.el.style.setProperty("--rows", rowsOf(this.layout));
     if (this.layout === "hand") this.mountInk();
   }
   drawTop() {
+    if (this.find) return this.drawFind();
     const { st } = this;
     const comp = this.composing && (st.cands.length || st.preedit);
-    this.pre.hidden = !(this.composing && st.panel !== "cand" && st.preedit && S["cand.pre"] !== "不显示");
-    this.pre.textContent = st.preedit || "";
-    if (this.composing || st.panel === "cand") {
+    const above = this.composing && st.preedit ? this.shownPreedit(S["cand.pre"], S["cand.preFull"]) : "";
+    this.pre.hidden = !above;
+    this.pre.textContent = above;
+    if (st.panel === "cand") {
+      const all = this.candList(), pages = Math.max(1, Math.ceil(all.length / 20));
+      st.page = Math.min(st.page || 0, pages - 1);
+      const go = (d, i, n) => `<button type="button" class="ti" data-k="page" data-ins="${d}"${st.page + d < 0 || st.page + d >= pages ? " disabled" : ""} aria-label="${n}">${icon(i)}</button>`;
+      this.top.className = "kb-top cands cx";
+      this.top.innerHTML = `${go(-1, "chevron_left", "上一页")}<span class="cx-n">${st.page + 1} / ${pages}</span>${go(1, "chevron_right", "下一页")}<span class="sp"></span><span class="cx-f">${["全部", "单字"].map((x) => `<button type="button" class="${x === (st.filter || "全部") ? "on" : ""}" data-k="filter" data-ins="${x}">${x}</button>`).join("")}</span><button type="button" class="ti" data-k="back" aria-label="退格">${icon("backspace")}</button><button type="button" class="ti" data-k="expand" aria-label="收起候选">${icon("keyboard_arrow_down")}</button>`;
+    } else if (this.composing) {
       const list = st.cands.slice(0, S["cand.n"]);
       const gloss = (c) => (S["tr.on"] && S["tr.to"] === "英语" && GLOSS[c.w]) || "";
       const any = list.some(gloss); // 只要有一个带译文，其余也留出那一行，中文才对得齐
       this.top.className = "kb-top cands";
-      this.top.innerHTML = `<div class="cs">${st.panel === "cand" ? `<span class="cs-p">${esc(st.preedit)}</span>` : comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}"><span class="cw">${esc(c.w)}</span>${gloss(c) || any ? `<small class="gloss">${gloss(c) || "&nbsp;"}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
+      this.top.innerHTML = `<div class="cs">${comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}"><span class="cw">${esc(c.w)}</span>${gloss(c) || any ? `<small class="gloss">${gloss(c) || "&nbsp;"}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
     } else {
       this.top.className = "kb-top";
       const items = S["tb.items"];
-      this.top.innerHTML = `<button type="button" class="ti bk" data-k="tool" data-ins="emoji" aria-label="表情">${icon("mood")}</button>${items.map((id) => `<button type="button" class="ti" data-k="tool" data-ins="${id}" aria-label="${TOOLS[id][1]}" title="${TOOLS[id][1]}">${icon(TOOLS[id][0])}</button>`).join("")}<i class="sep"></i><button type="button" class="ti" data-k="tool" data-ins="more" aria-label="更多工具">${icon("more_horiz")}</button><button type="button" class="ti" data-k="tool" data-ins="voice" aria-label="语音输入">${icon("mic_fill")}</button>`;
+      this.top.innerHTML = `<button type="button" class="ti" data-k="tool" data-ins="emoji" aria-label="表情">${icon("kb_mood")}</button>${items.map((id) => `<button type="button" class="ti" data-k="tool" data-ins="${id}" aria-label="${TOOLS[id][1]}" title="${TOOLS[id][1]}">${icon(TOOLS[id][0])}</button>`).join("")}<i class="sep"></i><button type="button" class="ti" data-k="tool" data-ins="more" aria-label="更多工具">${icon("kb_more")}</button><button type="button" class="ti" data-k="hide" aria-label="收起键盘">${icon("kb_hide")}</button>`;
     }
-    this.host?.inline?.(this.layout === "en" ? st.buf : S["cand.inline"] === "不显示" ? "" : S["cand.inline"] === "原始按键" ? st.buf : st.preedit);
+    const inline = this.layout === "en" ? st.buf : this.shownPreedit(S["cand.inline"], S["cand.inlineFull"]);
+    this.host?.inline?.(inline);
   }
+  candList() { const { st } = this; return st.cands.map((c, i) => ({ ...c, i })).filter((c) => (st.filter === "单字" ? [...c.w].length === 1 : true)); }
+  candPage() { const p = this.st.page || 0; return this.candList().slice(p * 20, p * 20 + 20); }
   drawPanel() {
     const p = this.st.panel;
     if (!p || !PANELS[p]) return;
     if (KEEP_KEYS.has(p)) return this.drawArea();
-    const y = this.panel.querySelector(".pb,.syg")?.scrollTop;
+    const y = this.panel.querySelector(".pb")?.scrollTop;
     const x = this.panel.querySelector(".sk-r")?.scrollLeft;
     const same = this.panel.dataset.p === p;
     this.panel.dataset.p = p;
     this.panel.innerHTML = PANELS[p](this);
-    if (same && y) this.panel.querySelector(".pb,.syg").scrollTop = y;
+    if (same && y) this.panel.querySelector(".pb").scrollTop = y;
     if (same && x) this.panel.querySelector(".sk-r").scrollLeft = x;
   }
 
@@ -150,11 +176,16 @@ export class Keyboard {
     const { st } = this;
     if (p === "float" || p === "one") { set("kb.mode", p === "float" ? (S["kb.mode"] === "悬浮" ? "标准" : "悬浮") : S["kb.mode"] === "右手" || S["kb.mode"] === "左手" ? "标准" : "右手"); return this.closePanel(); }
     if (p === "num" || p === "sym" || p === "hand") { this.closePanel(); st.sub = p; st.buf = ""; st.cands = []; this.compute(); return this.draw(); }
+    let tab = null;
+    if (p === "symfull") { p = "emoji"; tab = "符号"; }
+    if (p === "kao") { p = "emoji"; tab = "颜文字"; }
+    if (p === "phrases") { p = "clip"; tab = "常用语"; }
     if (p === "translate") p = "trans";
     this.closePanel();
     if (p === "trans") { this.trOn = true; if (this.still || !st.tr) st.tr = "明天下午三点开会"; return this.drawExt(); }
     if (p === "size") return this.sizer();
-    Object.assign(st, { panel: p, tab: null, find: "" });
+    if (p.startsWith("find")) { const [, scope = "符号", q = ""] = p.split("="); return this.openFind(scope, q); }
+    Object.assign(st, { panel: p, tab, find: "", page: 0 });
     if (!KEEP_KEYS.has(p)) {
       this.panel.hidden = false;
       this.top.hidden = this.area.hidden = this.pre.hidden = true;
@@ -166,7 +197,50 @@ export class Keyboard {
     if (!KEEP_KEYS.has(p)) this.pre.hidden = true;
     if (p === "voice") this.startVoice();
   }
+  openFind(scope, q = "") {
+    if (!/^(qp26|sp-|en)/.test(this.layout)) { this.st.sub = this.findSub = "en"; }
+    this.st.buf = "";
+    this.find = { scope, q };
+    this.compute();
+    this.draw();
+    if (!this.still) this.ext.animate([{ transform: "translateY(48px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220, easing: "cubic-bezier(.2,0,0,1)" });
+  }
+  closeFind() {
+    this.find = null;
+    this.findSub = null;
+    this.st.sub = null;
+    this.ext.hidden = true;
+    this.el.classList.remove("has-ext", "finding");
+  }
+  drawFind() {
+    this.ext.hidden = false;
+    this.el.classList.add("has-ext", "finding");
+    this.ext.innerHTML = field(this.find);
+    this.pre.hidden = true;
+    this.top.className = "kb-top cands";
+    this.top.innerHTML = results(this.find);
+  }
+  findKey(k, ins) {
+    const f = this.find;
+    const act = {
+      fback: () => { const { scope } = f; this.closeFind(); this.openPanel(scope === "符号" ? "symfull" : "emoji"); if (scope === "颜文字") { this.st.tab = scope; this.drawPanel(); } },
+      fclear: () => { f.q = ""; },
+      fscope: () => { f.scope = ins || SCOPES[(SCOPES.indexOf(f.scope) + 1) % SCOPES.length]; },
+      fword: () => { f.q = ins; },
+      fput: () => { this.host?.insert(ins); this.phone?.live && this.top.querySelector(`[data-ins="${CSS.escape(ins)}"]`)?.animate([{ transform: "scale(1)" }, { transform: "scale(1.18)" }, { transform: "scale(1)" }], 180); },
+      back: () => { if (!f.q) return act.fback(); f.q = [...f.q].slice(0, -1).join(""); },
+      space: () => { if (f.q) act.enter(); },
+      enter: () => { const w = this.top.querySelector(".fc.hot")?.dataset.ins; if (w) act.fput(ins = w); },
+      sym: () => { this.st.sub = "sym"; this.st.symEn = true; this.drawArea(); }, symlock: () => {},
+      abc: () => { this.st.sub = this.findSub; this.drawArea(); }, num: () => { this.st.sub = "num"; this.drawArea(); },
+      emoji: () => { f.scope = "表情"; }, symfull: () => { f.scope = "符号"; }, shift: () => {}, globe: () => {}, hide: () => { this.closeFind(); this.draw(); this.host?.hide?.(); },
+    };
+    const run = act[k];
+    if (run) run(); else f.q += (k === "ins" ? ins : k).toLowerCase();
+    if (this.find && k !== "fput" && k !== "enter") this.drawFind();
+  }
   closePanel() {
+    if (this.find) this.closeFind();
     this.stopVoice();
     this.st.panel = null;
     this.panel.hidden = true;
@@ -184,24 +258,23 @@ export class Keyboard {
     this.res = hit || "";
     this.ext.innerHTML = `<div class="tr-h"><button type="button" class="ti" data-k="trclose" aria-label="关闭翻译">${icon("close")}</button><span class="pill">中文</span>${icon("arrow_forward", "tr-a")}<button type="button" class="pill on" data-k="trto">${to}${icon("arrow_drop_down")}</button><span class="sp"></span>${tr ? `<button type="button" class="ti" data-k="trclear" aria-label="清空">${icon("backspace")}</button>` : ""}</div><div class="tr-b"><p class="tr-i">${esc(tr) || '<span class="ph0">输入要翻译的内容</span>'}<i class="caret"></i></p><div class="tr-o"><p>${hit ? esc(hit) : tr ? '<span class="ph0">参考稿未收录这句的译文</span>' : ""}</p>${hit ? `<button type="button" class="btn sm" data-k="trput">插入</button>` : ""}</div></div>`;
   }
+  /** 调整键盘：键盘变淡，上下两个把手分别管键盘高度和底部抬高 */
   sizer() {
     const s = document.createElement("div");
     s.className = "sizer";
-    const seg = () => ["标准", "左手", "右手", "悬浮"].map((m) => `<button type="button" role="radio" aria-checked="${S["kb.mode"] === m}" data-k="mode-set" data-ins="${m}"><span>${m}</span></button>`).join("");
-    s.innerHTML = `<button type="button" class="sz-h" aria-label="拖动调整高度"></button><div class="sz-c"><div class="seg">${seg()}</div><label><span>高度</span><input class="slider" type="range" min="80" max="125" step="5" value="${S["kb.h"]}" data-sz="kb.h"><output></output></label><label><span>间距</span><input class="slider" type="range" min="2" max="10" step="1" value="${S["kb.gx"]}" data-sz="kb.gx"><output></output></label><div class="sz-b"><button type="button" class="btn text" data-k="szreset">重置</button><button type="button" class="btn" data-k="abc">完成</button></div></div>`;
+    s.innerHTML = `<button type="button" class="sz-h" data-sz="kb.h" aria-label="拖动调整键盘高度"><i></i>键盘高度</button><div class="sz-b"><button type="button" data-k="szreset">恢复默认</button><button type="button" data-k="abc">完成</button></div><button type="button" class="sz-h lift" data-sz="kb.pb" aria-label="拖动调整底部抬高"><i></i>底部抬高</button>`;
     this.el.querySelector(".kb-main").append(s);
-    const sync = () => { for (const i of s.querySelectorAll("[data-sz]")) { const v = S[i.dataset.sz]; i.value = v; i.style.setProperty("--p", `${((v - i.min) / (i.max - i.min)) * 100}%`); i.nextElementSibling.textContent = v + (i.dataset.sz === "kb.h" ? "%" : ""); } s.querySelector(".seg").innerHTML = seg(); };
-    sync();
-    this.sync = sync;
     if (this.still) return;
-    s.addEventListener("input", (e) => { set(e.target.dataset.sz, +e.target.value); sync(); });
-    const h = s.querySelector(".sz-h");
-    h.addEventListener("pointerdown", (e) => { h.setPointerCapture(e.pointerId); const y = e.clientY, v = S["kb.h"]; h.onpointermove = (m) => { const n = Math.min(125, Math.max(80, Math.round((v + (y - m.clientY) / 2.4) / 5) * 5)); if (n !== S["kb.h"]) { set("kb.h", n); sync(); } }; h.onpointerup = () => { h.onpointermove = null; }; });
-    h.addEventListener("keydown", (e) => { const d = { ArrowUp: 5, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); set("kb.h", Math.min(125, Math.max(80, S["kb.h"] + d))); sync(); } });
+    const range = { "kb.h": [80, 125, 5, 2.4], "kb.pb": [0, 32, 4, 1] };
+    const put = (k, v) => { const [lo, hi, step] = range[k]; const n = Math.min(hi, Math.max(lo, Math.round(v / step) * step)); if (n !== S[k]) set(k, n); };
+    for (const h of s.querySelectorAll(".sz-h")) {
+      const k = h.dataset.sz;
+      h.addEventListener("pointerdown", (e) => { h.setPointerCapture(e.pointerId); const y = e.clientY, v = S[k]; h.onpointermove = (m) => put(k, v + (y - m.clientY) / range[k][3]); h.onpointerup = () => { h.onpointermove = null; }; });
+      h.addEventListener("keydown", (e) => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); put(k, S[k] + d * range[k][2]); } });
+    }
   }
-
-  /* ---------- 输入 ---------- */
   out(t) {
+    if (this.find) return this.findKey("ins", t);
     if (this.trOn) { this.st.tr += t; this.drawExt(); } else this.host?.insert(t);
   }
   commit(i = 0) {
@@ -223,6 +296,8 @@ export class Keyboard {
     const had = !!this.st.sides;
     this.compute();
     this.drawTop();
+    const busy = !!this.st.buf;
+    if (busy !== this.busy && !this.st.panel) this.drawArea();
     if (this.st.panel === "cand" || (this.layout === "qp9" && (had || this.st.sides))) this.drawArea();
     if (this.st.panel && !KEEP_KEYS.has(this.st.panel)) this.top.hidden = true;
   }
@@ -230,6 +305,7 @@ export class Keyboard {
   flush() { if (this.composing) { if (this.layout === "en") { this.out(this.st.buf); this.st.buf = ""; } else { let g = 12; while (this.st.buf && this.st.cands.length && g--) this.commit(0); this.st.buf = ""; } this.recalc(); } }
 
   press(k, ins = "") {
+    if (this.find) return this.findKey(k, ins);
     const { st, host, phone } = this;
     const L = this.layout;
     const go = {
@@ -244,23 +320,39 @@ export class Keyboard {
       redo: () => host?.redo(),
       shift: () => { st.shift = st.shift ? 0 : 1; this.drawArea(); },
       space: () => { if (st.buf || (L === "hand" && st.cands.length)) { if (st.cands.length) this.commit(0); } else { const now = Date.now(); if (S["input.dbl"] && now - (this.sp0 || 0) < 320 && host?.prev?.() === " ") { host.back(); this.out(L === "en" ? "." : "。"); this.sp0 = 0; } else { this.out(ins || " "); this.sp0 = now; } } },
-      enter: () => { if (st.buf) { this.out(["jp9", "zy", "st"].includes(L) ? st.preedit : L === "qp9" || L === "qp14" ? st.preedit.replace(/'/g, "") : L === "jp26" ? st.preedit : st.buf); st.buf = ""; return this.recalc(); } if (this.trOn) return this.press("trput"); host?.enter(); },
-      sym: () => { this.flush(); st.sub = "sym"; st.symPage = 0; this.compute(); this.draw(); },
+      enter: () => { if (st.buf) { this.out(["jp9", "zy", "st"].includes(L) ? st.preedit : L === "qp9" || L === "qp14" || L === "qp18" ? st.preedit.replace(/'/g, "") : L === "jp26" ? st.preedit : st.buf); st.buf = ""; return this.recalc(); } if (this.trOn) return this.press("trput"); host?.enter(); },
+      sym: () => { this.flush(); st.symEn = L === "en"; st.sub = "sym"; st.symLock = false; this.compute(); this.draw(); },
       num: () => { st.sub = "num"; this.draw(); },
-      sympage: () => { st.symPage = st.symPage ? 0 : 1; this.drawArea(); },
-      symfull: () => this.openPanel("symfull"),
-      abc: () => { if (st.panel || this.el.querySelector(".sizer")) return this.closePanel(); st.sub = null; this.layoutChanged(); },
+            symfull: () => this.openPanel("symfull"),
+      abc: () => { if (st.panel === "emoji") st.sub = null;
+        if (st.panel || this.el.querySelector(".sizer")) return this.closePanel(); st.sub = null; this.layoutChanged(); },
       globe: () => { if (st.sub) { st.sub = null; return this.layoutChanged(); } if (S["kb.layout"] === "en") set("kb.layout", this.cn || "qp26"); else { this.cn = S["kb.layout"]; set("kb.layout", "en"); } host?.badge?.(S["kb.layout"] === "en" ? "EN" : "中"); },
       emoji: () => { this.flush(); this.out(ins); },
       dot: () => { this.flush(); this.out(ins); },
-      ins: () => { this.flush(); this.out(ins); },
+      ins: () => {
+        this.flush();
+        this.out(ins);
+        if (st.panel === "emoji" && ins) { this.recent = [ins, ...this.recent.filter((x) => x !== ins)].slice(0, 32); if (st.tab === "符号" && !st.symLock) { st.sub = null; this.closePanel(); } }
+        else if (st.sub === "sym" && !st.symLock && !/[0-9]/.test(ins)) { st.sub = null; this.layoutChanged(); }
+      },
+      "quick-do": () => { this.closePanel(); phone?.snack(`参考稿没有接引擎：${ins} 开头即进入这个模式`); },
+      lang: () => { this.closeMenu(); if (ins === "sys") return phone?.snack("打开系统的输入法列表"); if (ins === "中文") return set("kb.layout", this.cn || "qp26"); if (!["en", "jp26"].includes(S["kb.layout"])) this.cn = S["kb.layout"]; set("kb.layout", ins === "英文" ? "en" : "jp26"); },
       side: () => { const f = ins; const seg = st.segs[0]; const n = f.length; if (n < seg.k.length) st.buf = `${st.buf.slice(0, n)}'${st.buf.slice(n)}`; st.pick = f; this.recalc(); },
       cand: () => this.commit(+ins),
       expand: () => (st.panel === "cand" ? this.closePanel() : this.openPanel("cand")),
-      filter: () => { st.filter = ins; this.drawArea(); },
+      filter: () => { st.filter = ins; st.page = 0; this.drawTop(); this.drawArea(); },
+      page: () => { st.page = (st.page || 0) + +ins; this.drawTop(); this.drawArea(); },
       hide: () => host?.hide(),
-      tool: () => { if (ins === "settings") return phone?.reset("home"); this.openPanel(ins === "layout" ? "layout" : ins); },
+      tool: () => {
+        const page = { settings: "home", translate: "p/translation", palette: "p/skin", ai: "p/ai", dict: "p/dict" }[ins];
+        if (page) return page === "home" ? phone?.reset("home") : phone?.go(page);
+        if (ins === "trad") return set("input.trad", S["input.trad"] === "繁体" ? "简体" : "繁体");
+        if (ins === "punct" || ins === "width") return set(ins === "punct" ? "enPunct" : "full", !S[ins === "punct" ? "enPunct" : "full"]);
+        this.openPanel(ins);
+      },
       tab: () => { st.tab = ins; this.drawPanel(); }, cat: () => { st.cat = ins; st.find = ""; this.drawPanel(); }, scat: () => { st.scat = ins; this.drawPanel(); },
+      symlock: () => { st.symLock = !st.symLock; st.panel ? this.drawPanel() : this.drawArea(); },
+      find: () => { const scope = ["符号", "颜文字"].includes(st.tab) ? st.tab : "表情"; this.closePanel(); this.openFind(scope); },
       tone: () => { st.tone = ins; this.drawPanel(); }, pol: () => { st.pol = ins; this.drawPanel(); },
       aire: () => { const b = this.panel.querySelectorAll(".ai-c"); b.forEach((x) => x.parentElement.prepend(x)); this.panel.querySelector(".ai .chips") && this.panel.querySelector(".ai").prepend(this.panel.querySelector(".ai .chips")); },
       aiput: () => { if (st.tab === "润色") host?.replace(ins); else host?.insert(ins); this.closePanel(); },
@@ -272,7 +364,7 @@ export class Keyboard {
       skin: () => set("ui.skin", ins), mode: () => set("ui.mode", ins), shape: () => set("kb.shape", ins),
       go: () => phone?.go(ins),
       "more-do": () => { if (ins[0] === ">") return ins === ">home" ? phone?.reset("home") : phone?.go(ins.slice(1)); if (ins[0] === "@") { const [key, v] = ins.slice(1).split("="); set(key, v ? (isOn(ins) ? "简体" : v) : !S[key]); return; } this.openPanel(ins); },
-      layoutset: () => { set("kb.layout", ins); this.closePanel(); },
+      layoutset: () => { this.closePanel(); if (ins === "hand") return this.openPanel("hand"); set("kb.layout", ins); },
       vlang: () => phone?.pick({ key: "vo.lang", title: "识别语言", options: ["简体中文", "English", "自动"] }),
       vpolish: () => { set("vo.polish", !S["vo.polish"]); this.drawPanel(); },
       vtoggle: () => (this.vt ? this.endVoice() : this.startVoice()),
@@ -285,7 +377,7 @@ export class Keyboard {
       trto: () => phone?.pick({ key: "tr.to", title: "目标语种", options: LANGS }),
       trput: () => { if (!this.res) return; host?.insert(this.res); this.trOn = false; st.tr = ""; this.drawExt(); },
       "mode-set": () => { set("kb.mode", ins); if (ins === "悬浮") this.closePanel(); else this.sync?.(); }, unmode: () => set("kb.mode", "标准"), flip: () => set("kb.mode", S["kb.mode"] === "左手" ? "右手" : "左手"),
-      szreset: () => { set("kb.h", 100); set("kb.gx", 6); set("kb.mode", "标准"); this.sync(); },
+      szreset: () => { set("kb.h", 100); set("kb.pb", 0); },
       daku: () => { if (st.buf) { st.buf = st.buf.slice(0, -1) + dakuten(st.buf.at(-1)); this.recalc(); } },
       kuten: () => { this.flush(); this.out("、"); },
     }[k];
@@ -306,13 +398,38 @@ export class Keyboard {
     this.type(k);
   }
   hold(k, ins) {
+    if (this.find) { if (k !== "back") return false; this.rep = setInterval(() => { if (this.find?.q) this.press("back"); }, 70); return true; }
     if (k === "space") { if (!S["sc.voice"]) return false; this.openPanel("voice"); return true; }
     if (k === "emoji") return this.openPanel("emoji"), true;
-    if (k === "globe") return this.openPanel("layout"), true;
+    if (k === "globe") return this.langMenu(), true;
     if (k === "enter" && S["sc.enter"]) return this.out("\n"), true;
     if (k === "back") { this.rep = setInterval(() => this.press("back"), 70); return true; }
-    if (ins) { this.flush(); this.out(ins); return true; }
     return false;
+  }
+  langMenu() {
+    this.closeMenu();
+    const m = document.createElement("div");
+    m.className = "lmenu";
+    m.innerHTML = [["中文", "中文"], ["日文", "日文"], ["英文", "英文"], ["切换输入法", "sys"]].map(([n, v]) => `<button type="button" data-k="lang" data-ins="${v}">${n}</button>`).join("");
+    this.area.parentElement.append(m);
+    this.menu = m;
+  }
+  closeMenu() { this.menu?.remove(); this.menu = null; }
+  /** 长按字母：弹出角标符号和大写，手指左右挪选，松手上屏 */
+  choices(cur) {
+    const { n } = cur, { k, hint } = n.dataset;
+    if (!hint || k.length !== 1) return false;
+    const list = /[a-z]/.test(k) ? [hint, k.toUpperCase()] : [hint];
+    this.pop?.remove();
+    const a = this.el.getBoundingClientRect(), b = n.getBoundingClientRect(), z = a.width / this.el.offsetWidth, w = 42 * list.length + 8;
+    const p = (this.pop = document.createElement("div"));
+    p.className = "alts";
+    p.innerHTML = list.map((c, i) => `<i class="${i ? "" : "on"}">${esc(c)}</i>`).join("");
+    const left = Math.max(4, Math.min(this.el.offsetWidth - w - 4, (b.left - a.left) / z));
+    p.style.cssText = `left:${left}px;top:${(b.top - a.top) / z - 56}px`;
+    this.el.append(p);
+    cur.alts = { list, i: 0, x: a.left + (left + 4) * z, z };
+    return true;
   }
 
   /* ---------- 指针 ---------- */
@@ -327,10 +444,13 @@ export class Keyboard {
       c.n.classList.remove("down");
       this.pop?.remove();
       this.pop = null;
+      if (c.alts) { if (e.type !== "pointercancel") { this.flush(); this.out(c.alts.list[c.alts.i]); } return; }
+      if (c.erase) return c.erase.end(e.type !== "pointercancel");
       if (e.type === "pointercancel" || c.used) return;
       this.press(c.n.dataset.k, c.alt || c.n.dataset.ins || (c.n.dataset.flick ? c.n.dataset.flick[0] : ""));
     };
     this.el.addEventListener("pointerdown", (e) => {
+      if (this.menu && !e.target.closest(".lmenu")) this.closeMenu();
       const n = e.target.closest(".k");
       if (!n || e.button) return;
       e.preventDefault();
@@ -338,14 +458,16 @@ export class Keyboard {
       if (cur) this.up({ type: "pointerup" });
       cur = { n, x: e.clientX, y: e.clientY, used: false, steps: 0 };
       n.classList.add("down");
+      if (n.dataset.k === "back") try { this.el.setPointerCapture(e.pointerId); } catch { /* 合成事件没有可捕获的指针 */ }
       this.preview(n);
       if (S["kb.haptic"] && e.pointerType === "touch") navigator.vibrate?.(4 + S["kb.hapticN"] * 3);
-      this.long = setTimeout(() => { if (cur && !cur.alt && !cur.steps && this.hold(n.dataset.k, n.dataset.hint)) { cur.used = true; n.classList.remove("down"); this.pop?.remove(); } }, 420);
+      this.long = setTimeout(() => { if (!cur) return; if (n.dataset.k === "back" && S["sc.del"] && this.erase(cur, cur.at ?? cur.x)) return; if (!cur.alt && !cur.steps && !cur.hint && this.choices(cur)) return; if (!cur.alt && !cur.steps && this.hold(n.dataset.k, n.dataset.hint)) { cur.used = true; n.classList.remove("down"); this.pop?.remove(); } }, n.dataset.k === "back" ? 320 : 420);
     });
     document.addEventListener("pointerup", this.up);
     document.addEventListener("pointercancel", this.up);
     this.el.addEventListener("pointermove", (e) => {
       if (!cur || cur.used) return;
+      cur.at = e.clientX;
       const dx = e.clientX - cur.x, dy = e.clientY - cur.y;
       const { k, hint, flick } = cur.n.dataset;
       if (flick) {
@@ -356,7 +478,9 @@ export class Keyboard {
         return;
       }
       if (k === "space" && S["sc.spaceMove"] && (Math.abs(dx) > 14 || cur.steps)) { const s = Math.trunc(dx / 9); if (s !== cur.steps) { this.host?.move(s - cur.steps); cur.steps = s || 0.1; } clearTimeout(this.long); cur.slid = true; return; }
-      if (k === "back" && S["sc.del"] && dx < -26 * (cur.steps + 1)) { cur.steps++; clearTimeout(this.long); this.press("back"); cur.slid = true; return; }
+      if (cur.alts) { const t = cur.alts; t.i = Math.max(0, Math.min(t.list.length - 1, Math.floor((e.clientX - t.x) / (42 * t.z)))); this.pop?.querySelectorAll("i").forEach((x, j) => x.classList.toggle("on", j === t.i)); return; }
+      if (cur.erase) return cur.erase.move(e.clientX);
+      if (k === "back" && S["sc.del"] && dx < -12) { if (this.erase(cur, cur.x)) cur.erase.move(e.clientX); return; }
       if (hint && S["sc.up"]) { const on = dy < -18; if (on !== !!cur.hint) { cur.hint = on; if (this.pop) this.pop.firstChild.textContent = on ? hint : cur.n.querySelector(".c").textContent; } }
     });
     // 上滑与滑动结束的收尾先于通用抬起处理
@@ -366,17 +490,14 @@ export class Keyboard {
       if (!n || (n.classList.contains("k") && e.detail)) return;
       this.press(n.dataset.k, n.dataset.ins);
     });
-    this.el.addEventListener("input", (e) => {
-      if (!("emoji" in e.target.dataset)) return;
-      this.st.find = e.target.value.trim();
-      const p = e.target.selectionStart;
-      if (e.isComposing) return;
-      this.drawPanel();
-      const i = this.panel.querySelector("[data-emoji]");
-      i.focus();
-      i.setSelectionRange(p, p);
-    });
-    this.el.addEventListener("compositionend", (e) => e.target.dispatchEvent(new Event("input", { bubbles: true })));
+  }
+  /** 开始按住删除键的滑动；返回 false 时照旧连续退格 */
+  erase(cur, x) {
+    const er = Erase.begin(this, cur.n, x);
+    if (!er) return false;
+    clearTimeout(this.long);
+    cur.erase = er;
+    return true;
   }
   preview(n) {
     this.pop?.remove();
@@ -404,12 +525,14 @@ export class Keyboard {
       if (this.composing && L !== "zy" && /[1-9]/.test(c) && !["qp9", "st"].includes(L)) { this.commit(+c - 1); return true; }
       if (L === "qp9" && /[a-z]/.test(c)) k = String("abc|def|ghi|jkl|mno|pqrs|tuv|wxyz".split("|").findIndex((g) => g.includes(c)) + 2);
       else if (L === "qp14" && /[a-z]/.test(c)) k = ["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"].find((g) => g.includes(c))[0];
+      else if (L === "qp18" && /[a-z]/.test(c)) k = GROUP18.find((g) => g.includes(c))[0];
       else if (L === "st") k = { h: "1", s: "2", p: "3", n: "4", z: "5" }[c] || c;
       else k = c;
       n = this.area.querySelector(`[data-k="${CSS.escape(k)}"]`) || [...this.area.querySelectorAll("[data-ins]")].find((x) => x.dataset.ins === k);
       if (!n) { if (/[,.?!]/.test(c)) { this.flush(); this.out(L === "en" ? c : { ",": "，", ".": "。", "?": "？", "!": "！" }[c]); return true; } return false; }
       if (e.shiftKey && /[a-z]/.test(c) && !this.st.shift) this.st.shift = 1;
     }
+    if (this.find && !n && e.key.length === 1) { this.press("ins", e.key); return true; }
     if (!k || (this.st.panel && !["back", "enter", "left", "right"].includes(k))) return false;
     if (n) { n.classList.add("down"); setTimeout(() => n.classList.remove("down"), 110); }
     this.press(n?.dataset.k || k, n?.dataset.ins || (n?.dataset.flick ? n.dataset.flick[0] : ""));
