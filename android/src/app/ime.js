@@ -13,7 +13,7 @@ const BOT = { 机器人: icon("smart_toy"), 小鲸鱼: `<svg class="mi" viewBox=
 const GLOSS = { 水杉: "metasequoia", 水: "water", 睡: "sleep", 谁: "who", 税: "tax", 随: "follow", 你好: "hello", 你: "you", 米: "rice", 泥: "mud", 江: "river", 一: "one" };
 const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
 import { field, results, SCOPES } from "./find.js";
-import { Erase } from "./erase.js";
+import { Erase, Slide } from "./erase.js";
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
 
@@ -445,8 +445,11 @@ export class Keyboard {
       this.pop?.remove();
       this.pop = null;
       if (c.alts) { if (e.type !== "pointercancel") { this.flush(); this.out(c.alts.list[c.alts.i]); } return; }
+      c.wipe?.end(e.type !== "pointercancel");
       if (c.erase) return c.erase.end(e.type !== "pointercancel");
+      if (c.wipe) return;
       if (e.type === "pointercancel" || c.used) return;
+      this.wiped = null;
       this.press(c.n.dataset.k, c.alt || c.n.dataset.ins || (c.n.dataset.flick ? c.n.dataset.flick[0] : ""));
     };
     this.el.addEventListener("pointerdown", (e) => {
@@ -461,7 +464,7 @@ export class Keyboard {
       if (n.dataset.k === "back") try { this.el.setPointerCapture(e.pointerId); } catch { /* 合成事件没有可捕获的指针 */ }
       this.preview(n);
       if (S["kb.haptic"] && e.pointerType === "touch") navigator.vibrate?.(4 + S["kb.hapticN"] * 3);
-      this.long = setTimeout(() => { if (!cur) return; if (n.dataset.k === "back" && S["sc.del"] && this.erase(cur, cur.at ?? cur.x)) return; if (!cur.alt && !cur.steps && !cur.hint && this.choices(cur)) return; if (!cur.alt && !cur.steps && this.hold(n.dataset.k, n.dataset.hint)) { cur.used = true; n.classList.remove("down"); this.pop?.remove(); } }, n.dataset.k === "back" ? 320 : 420);
+      this.long = setTimeout(() => { if (!cur) return; if (n.dataset.k === "back" && S["sc.del"]) { if (cur.wipe) return; if (this.wiped) { cur.wipe = new Slide(this, n, cur.y, 1, true); return; } if (this.erase(cur, cur.at ?? cur.x)) { cur.wipe = new Slide(this, n, cur.y, -1, true); return; } } if (!cur.alt && !cur.steps && !cur.hint && this.choices(cur)) return; if (!cur.alt && !cur.steps && this.hold(n.dataset.k, n.dataset.hint)) { cur.used = true; n.classList.remove("down"); this.pop?.remove(); } }, n.dataset.k === "back" ? 320 : 420);
     });
     document.addEventListener("pointerup", this.up);
     document.addEventListener("pointercancel", this.up);
@@ -479,7 +482,26 @@ export class Keyboard {
       }
       if (k === "space" && S["sc.spaceMove"] && (Math.abs(dx) > 14 || cur.steps)) { const s = Math.trunc(dx / 9); if (s !== cur.steps) { this.host?.move(s - cur.steps); cur.steps = s || 0.1; } clearTimeout(this.long); cur.slid = true; return; }
       if (cur.alts) { const t = cur.alts; t.i = Math.max(0, Math.min(t.list.length - 1, Math.floor((e.clientX - t.x) / (42 * t.z)))); this.pop?.querySelectorAll("i").forEach((x, j) => x.classList.toggle("on", j === t.i)); return; }
+      if (cur.wipe) {
+        // 往左和往上先滑哪边就算哪边
+        if (!cur.erase || Math.abs(dy) > Math.abs(dx)) {
+          cur.wipe.move(e.clientY);
+          if (cur.wipe.heading && cur.erase) { cur.erase.end(false); cur.erase = null; }
+          return;
+        }
+        cur.erase.move(e.clientX);
+        if (cur.erase.count || dx < -12) { cur.wipe.end(false); cur.wipe = null; }
+        return;
+      }
       if (cur.erase) return cur.erase.move(e.clientX);
+      if (k === "back" && S["sc.del"] && Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+        const dir = dy < 0 ? -1 : 1;
+        if (dir > 0 ? !this.wiped : !this.st.buf && !this.host?.before()) return;
+        clearTimeout(this.long);
+        this.pop?.remove();
+        cur.wipe = new Slide(this, cur.n, cur.y, dir, false);
+        return cur.wipe.move(e.clientY);
+      }
       if (k === "back" && S["sc.del"] && dx < -12) { if (this.erase(cur, cur.x)) cur.erase.move(e.clientX); return; }
       if (hint && S["sc.up"]) { const on = dy < -18; if (on !== !!cur.hint) { cur.hint = on; if (this.pop) this.pop.firstChild.textContent = on ? hint : cur.n.querySelector(".c").textContent; } }
     });

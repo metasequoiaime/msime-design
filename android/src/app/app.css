@@ -516,6 +516,9 @@ button.ti:active { background: color-mix(in srgb, currentColor 16%, transparent)
 .ru-k .mi { font-size: 22px; }
 .touch { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: rgb(255 255 255 / .28); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .85), 0 1px 5px rgb(0 0 0 / .35); pointer-events: none; }
 .caret.still { animation: none; }
+.wipe { position: absolute; z-index: 9; translate: -50% calc(-100% - 6px); min-width: 112px; height: 44px; padding: 0 12px; box-sizing: border-box; display: grid; place-items: center; border-radius: 12px; background: var(--surface-container-highest); color: var(--on-surface); font-size: 15px; white-space: nowrap; box-shadow: 0 3px 12px rgb(0 0 0 / .24); pointer-events: none; }
+.wipe.on { background: #c62828; color: #fff; }
+.wipe.undo.on { background: var(--kb-accent); color: var(--kb-on-accent); }
 
 /* 搜索：上面一行是搜索框，候选栏的位置放结果，键盘原地不动 */
 .finding .kb-ext { padding: 6px 6px 0; box-shadow: none; }

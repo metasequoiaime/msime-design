@@ -1,4 +1,4 @@
-/* 按住删除键：拉出一条滑轨，左滑直接删、右滑直接还原 */
+/* 按住删除键：拉出一条滑轨，左滑直接删、右滑直接还原；上滑松手清空，清空后下滑松手撤回 */
 import { icon } from "./icons.js";
 import { S } from "./state.js";
 
@@ -16,6 +16,48 @@ export function units(text) {
     end += cost;
     return { n, at: end - cost * 0.4 };
   });
+}
+
+/** 键正上方的小窗：上滑清空、下滑撤回。手指过了门槛变色，变色时松手才算 */
+export class Slide {
+  /** dir 为 -1 是上滑清空，1 是下滑撤回；held 是长按出现的，门槛低一档 */
+  constructor(kb, key, y, dir, held) {
+    Object.assign(this, { kb, y, dir, held, on: false, heading: false });
+    const a = kb.el.getBoundingClientRect(), r = key.getBoundingClientRect(), z = (this.z = a.width / kb.el.offsetWidth || 1);
+    const el = (this.el = document.createElement("div"));
+    el.className = `wipe${dir > 0 ? " undo" : ""}`;
+    el.textContent = dir < 0 ? "↑ 上滑清空" : "↓ 下滑撤回";
+    kb.el.append(el);
+    el.style.left = `${Math.min((r.left - a.left + r.width / 2) / z, kb.el.offsetWidth - el.offsetWidth / 2 - 4)}px`;
+    el.style.top = `${(r.top - a.top) / z}px`;
+  }
+  move(y) {
+    const far = ((y - this.y) * this.dir) / this.z;
+    if (far > 8) this.heading = true;
+    const on = far > (this.held ? (this.on ? 8 : 12) : this.on ? 24 : 36);
+    if (on === this.on) return;
+    this.on = on;
+    this.el.classList.toggle("on", on);
+    if (on && navigator.userActivation?.hasBeenActive && S["kb.haptic"]) navigator.vibrate?.(8);
+  }
+  end(keep = true) {
+    this.el.remove();
+    if (!keep || !this.on) return;
+    const { kb } = this, { host, st } = kb;
+    if (this.dir > 0) {
+      const was = kb.wiped;
+      kb.wiped = null;
+      if (was.buf) { st.buf = was.buf; kb.recalc(); } else host?.undo();
+    } else if (st.buf) {
+      kb.wiped = { buf: st.buf };
+      st.buf = "";
+      kb.recalc();
+      if (st.panel === "cand") kb.closePanel();
+    } else {
+      kb.wiped = {};
+      host?.erase([...(host.before() || "")].length);
+    }
+  }
 }
 
 export class Erase {
