@@ -16,7 +16,7 @@ export function key(k, face, { w = W, cls = "", hint = "", sub = "", label = "",
 }
 const row = (x, cls = "") => `<div class="kr ${cls}">${x}</div>`;
 const back = (w = F) => key("back", icon("backspace"), { w, cls: "fn ic", label: "退格" });
-const enter = (w = F, st = {}) => (st.buf ? key("enter", "确定", { w, cls: "acc sm", label: "确定" }) : key("enter", icon("keyboard_return"), { w, cls: "acc ic", label: "回车" }));
+const enter = (w = F, st = {}) => (st.buf ? key("enter", "确定", { w, cls: "acc sm", label: "确定" }) : st.done ? key("enter", "完成", { w, cls: "acc sm", label: "完成" }) : key("enter", icon("keyboard_return"), { w, cls: "acc ic", label: "回车" }));
 const globe = (w = W) => key("globe", icon("language"), { w, cls: "fn ic", label: "切换中英文，长按弹出切换输入法" });
 const comma = (c = "，") => key("emoji", `${icon("mood")}<b>${half(c)}</b>`, { cls: "emo", label: "逗号，长按选单手模式、表情、设置", ins: c });
 const spaceFace = (n) => (n && S["sc.voice"] ? icon("kb_mic") : "") + n;

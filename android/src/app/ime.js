@@ -1,7 +1,7 @@
 /* 键盘：状态机、候选、手势与面板。每种布局都可真实打字。 */
 import { icon } from "./icons.js";
 import { S, set, subscribe, layoutOf, esc, DEMO } from "./state.js";
-import { TOOLS, LANGS } from "./pages.js";
+import { TOOLS } from "./pages.js";
 import { INK } from "./custom.js";
 import { segment, lookup, readings, guess, phrasePy, toTrad, decodeShuangpin, decodeZhuyin, ZHUYIN_ROWS, wubi, stroke, romaji, japanese, GROUP18, dakuten, english, rank } from "./dict.js";
 import { renderKeys, rowsOf } from "./layouts.js";
@@ -28,6 +28,11 @@ const TRANS = {
   我在路上: { 英语: "I'm on my way", 日语: "向かっています", 韩语: "가는 중이에요", 法语: "Je suis en route", 德语: "Ich bin unterwegs", 西班牙语: "Voy en camino", 俄语: "Я в пути", 泰语: "กำลังเดินทาง", 越南语: "Tôi đang trên đường", 意大利语: "Sono per strada" },
 };
 
+const row = (t) => { const s = t.replace(/[。！？]$/, ""); return Object.entries(TRANS).find(([zh, x]) => zh === s || Object.values(x).includes(t)); };
+const translate = (t, to) => { const r = row(t); return r ? (to === "中文" ? r[0] : r[1][to]) : ""; };
+/** 按文字认语种，分不清的拉丁字母算英语；与真机一致 */
+const tongue = (t) => [["日语", /[\u3040-\u30ff]/], ["韩语", /[\uac00-\ud7af]/], ["泰语", /[\u0e00-\u0e7f]/], ["俄语", /[\u0400-\u04ff]/], ["中文", /[\u4e00-\u9fff]/], ["越南语", /[ăđơưạ-ỹ]/i], ["英语", /[a-z]/i]].find(([, r]) => r.test(t))?.[0] || "";
+
 export class Keyboard {
   constructor(el, { host = null, phone = null, still = false, layout, panel, buf = "", sub, tab, mode, demo = false } = {}) {
     Object.assign(this, { el, host, phone, still, fixed: layout, mode, demo });
@@ -53,7 +58,7 @@ export class Keyboard {
     if (k === "*" || /^(kb|input|ui)\./.test(k)) this.layoutChanged(k === "kb.layout" || k === "*");
     else if (/^(tb|cand|tr|ai)\./.test(k)) this.drawTop();
     if (this.st.panel && PANELS[this.st.panel] && !k.startsWith("vo.")) this.drawPanel();
-    if (k === "tr.to") this.drawExt();
+    if (k.startsWith("trb.")) this.drawTop();
   }
   layoutChanged(drop) {
     if (drop) { this.st.buf = ""; this.st.pick = null; if (!this.fixed) this.st.sub = null; }
@@ -116,6 +121,7 @@ export class Keyboard {
     else if (L === "en") { st.cands = english(st.buf); st.preedit = ""; }
     if (S["input.trad"] === "繁体" && !/^(jp|en)/.test(L)) st.cands = st.cands.map((c) => ({ ...c, w: toTrad(c.w) }));
   }
+  get translating() { return !!this.trOn && this.trOn !== "offer" && (S["trb.on"] || this.still); }
   get composing() { return !!this.st.buf || (this.layout === "hand" && this.st.cands.length > 0); }
 
   /* ---------- 绘制 ---------- */
@@ -154,7 +160,8 @@ export class Keyboard {
       this.top.innerHTML = `<button type="button" class="ti" data-k="tool" data-ins="emoji" aria-label="表情">${icon("kb_mood")}</button>${items.map((id) => `<button type="button" class="ti" data-k="tool" data-ins="${id}" aria-label="${TOOLS[id][1]}" title="${TOOLS[id][1]}">${icon(TOOLS[id][0])}</button>`).join("")}<i class="sep"></i><button type="button" class="ti" data-k="tool" data-ins="more" aria-label="更多工具">${icon("kb_more")}</button><button type="button" class="ti" data-k="hide" aria-label="收起键盘">${icon("kb_hide")}</button>`;
     }
     const inline = this.layout === "en" ? st.buf : this.shownPreedit(S["cand.inline"], S["cand.inlineFull"]);
-    this.host?.inline?.(inline);
+    if (this.trOn) { this.pre.hidden = true; this.drawExt(); }
+    this.host?.inline?.(this.trOn ? this.res : inline);
   }
   candList() { const { st } = this; return st.cands.map((c, i) => ({ ...c, i })).filter((c) => (st.filter === "单字" ? [...c.w].length === 1 : true)); }
   candPage() { const p = this.st.page || 0; return this.candList().slice(p * 20, p * 20 + 20); }
@@ -180,9 +187,17 @@ export class Keyboard {
     if (p === "symfull") { p = "emoji"; tab = "符号"; }
     if (p === "kao") { p = "emoji"; tab = "颜文字"; }
     if (p === "phrases") { p = "clip"; tab = "常用语"; }
-    if (p === "translate") p = "trans";
+    if (p.startsWith("translate")) {
+      const [, how = "", said = ""] = p.split("=");
+      if (this.trOn && !how) return this.closeTranslate();
+      this.flush();
+      this.closePanel();
+      this.trOn = how === "offer" ? "offer" : true;
+      st.tr = said;
+      this.drawTop();
+      return how === "pick" ? this.openPanel("trlang") : undefined;
+    }
     this.closePanel();
-    if (p === "trans") { this.trOn = true; if (this.still || !st.tr) st.tr = "明天下午三点开会"; return this.drawExt(); }
     if (p === "size") return this.sizer();
     if (p.startsWith("find")) { const [, scope = "符号", q = ""] = p.split("="); return this.openFind(scope, q); }
     Object.assign(st, { panel: p, tab, find: "", page: 0 });
@@ -249,14 +264,38 @@ export class Keyboard {
     this.draw();
   }
   drawExt() {
+    const { st } = this;
     this.ext.hidden = !this.trOn;
     this.el.classList.toggle("has-ext", !!this.trOn);
+    this.res = "";
+    const done = this.translating && !!st.tr;
+    if (done !== !!st.done) { st.done = done; this.drawArea(); }
     if (!this.trOn) return;
-    const { tr } = this.st;
-    const to = S["tr.to"];
-    const hit = TRANS[tr.replace(/[。！？]$/, "")]?.[to];
-    this.res = hit || "";
-    this.ext.innerHTML = `<div class="tr-h"><button type="button" class="ti" data-k="trclose" aria-label="关闭翻译">${icon("close")}</button><span class="pill">中文</span>${icon("arrow_forward", "tr-a")}<button type="button" class="pill on" data-k="trto">${to}${icon("arrow_drop_down")}</button><span class="sp"></span>${tr ? `<button type="button" class="ti" data-k="trclear" aria-label="清空">${icon("backspace")}</button>` : ""}</div><div class="tr-b"><p class="tr-i">${esc(tr) || '<span class="ph0">输入要翻译的内容</span>'}<i class="caret"></i></p><div class="tr-o"><p>${hit ? esc(hit) : tr ? '<span class="ph0">参考稿未收录这句的译文</span>' : ""}</p>${hit ? `<button type="button" class="btn sm" data-k="trput">插入</button>` : ""}</div></div>`;
+    if (!S["trb.on"] && !this.still || this.trOn === "offer") {
+      const b = (k, n, c = "") => `<button type="button" class="tr-p${c}" data-k="${k}">${n}</button>`;
+      this.ext.innerHTML = `<div class="tr-n"><p>打进翻译框的文字会发给哔哩哔哩（index-translate.bilibili.com）翻译，译文写进输入框。</p><div>${b("trclose", "不用了")}${b("trother", "换一家")}${b("traccept", "开启", " on")}</div></div>`;
+      return;
+    }
+    const t = st.tr.trim();
+    const from = S["trb.from"], to = S["trb.to"];
+    const seen = from === "自动检测" ? tongue(t) : from;
+    this.res = !t ? "" : seen === to ? st.tr : translate(t, to);
+    const lost = !!t && !this.res;
+    const name = from === "自动检测" && seen ? `${seen} · 自动` : from;
+    const pick = (k, n, label) => `<span class="tr-c"><button type="button" class="tr-l" data-k="${k}" aria-label="${label}，${n}">${n}${icon("arrow_drop_down")}</button></span>`;
+    const pre = st.buf ? `<u>${esc(this.layout === "en" ? st.buf : st.preedit)}</u>` : "";
+    this.ext.innerHTML = `<div class="tr-h"><button type="button" class="ti" data-k="trclose" aria-label="关闭翻译">${icon("arrow_back")}</button>${pick("trfrom", name, "源语言")}<button type="button" class="ti sw2" data-k="trswap" aria-label="互换两种语言">${icon("swap_horiz")}</button>${pick("trto", to, "目标语言")}<span class="ti"></span></div><div class="tr-b"><p>${esc(st.tr)}${pre}<i class="caret"></i>${st.tr || pre ? "" : '<span class="ph0">输入要翻译的文字</span>'}</p>${lost ? `<button type="button" class="tr-p" data-k="trretry">重试</button>` : ""}${st.tr || pre ? `<button type="button" class="ti" data-k="trclear" aria-label="清空">${icon("close")}</button>` : ""}</div>`;
+    const p = this.ext.querySelector(".tr-b p");
+    p.scrollLeft = p.scrollWidth;
+  }
+  closeTranslate() {
+    const { res } = this;
+    this.trOn = false;
+    this.st.tr = this.st.buf = "";
+    this.host?.inline?.("");
+    if (res) this.host?.insert(res);
+    this.recalc();
+    this.drawExt();
   }
   /** 调整键盘：键盘变淡，上下两个把手分别管键盘高度和底部抬高 */
   sizer() {
@@ -275,7 +314,7 @@ export class Keyboard {
   }
   out(t) {
     if (this.find) return this.findKey("ins", t);
-    if (this.trOn) { this.st.tr += t; this.drawExt(); } else this.host?.insert(t);
+    if (this.translating) { this.st.tr += t; this.drawTop(); } else this.host?.insert(t);
   }
   commit(i = 0) {
     const { st } = this;
@@ -312,7 +351,7 @@ export class Keyboard {
       back: () => {
         if (L === "hand" && this.ink?.length) return this.clearInk(), this.recalc();
         if (st.buf) { st.buf = st.buf.slice(0, -1); st.pick = null; this.recalc(); if (!st.buf && st.panel === "cand") this.closePanel(); return; }
-        if (this.trOn) { st.tr = [...st.tr].slice(0, -1).join(""); return this.drawExt(); }
+        if (this.translating && st.tr) { st.tr = [...st.tr].slice(0, -1).join(""); return this.drawTop(); }
         host?.back();
       },
       clear: () => { if (L === "hand") { this.clearInk(); return this.recalc(); } st.buf = ""; this.recalc(); },
@@ -320,7 +359,7 @@ export class Keyboard {
       redo: () => host?.redo(),
       shift: () => { st.shift = st.shift ? 0 : 1; this.drawArea(); },
       space: () => { if (st.buf || (L === "hand" && st.cands.length)) { if (st.cands.length) this.commit(0); } else { const now = Date.now(); if (S["input.dbl"] && now - (this.sp0 || 0) < 320 && host?.prev?.() === " ") { host.back(); this.out(L === "en" ? "." : "。"); this.sp0 = 0; } else { this.out(ins || " "); this.sp0 = now; } } },
-      enter: () => { if (st.buf) { this.out(["jp9", "zy", "st"].includes(L) ? st.preedit : L === "qp9" || L === "qp14" || L === "qp18" ? st.preedit.replace(/'/g, "") : L === "jp26" ? st.preedit : st.buf); st.buf = ""; return this.recalc(); } if (this.trOn) return this.press("trput"); host?.enter(); },
+      enter: () => { if (st.buf) { this.out(["jp9", "zy", "st"].includes(L) ? st.preedit : L === "qp9" || L === "qp14" || L === "qp18" ? st.preedit.replace(/'/g, "") : L === "jp26" ? st.preedit : st.buf); st.buf = ""; return this.recalc(); } if (this.translating && st.tr) return this.press("trput"); host?.enter(); },
       sym: () => { this.flush(); st.symEn = L === "en"; st.sub = "sym"; st.symLock = false; this.compute(); this.draw(); },
       num: () => { st.sub = "num"; this.draw(); },
             symfull: () => this.openPanel("symfull"),
@@ -342,9 +381,9 @@ export class Keyboard {
       expand: () => (st.panel === "cand" ? this.closePanel() : this.openPanel("cand")),
       filter: () => { st.filter = ins; st.page = 0; this.drawTop(); this.drawArea(); },
       page: () => { st.page = (st.page || 0) + +ins; this.drawTop(); this.drawArea(); },
-      hide: () => host?.hide(),
+      hide: () => { if (this.trOn) this.closeTranslate(); host?.hide(); },
       tool: () => {
-        const page = { settings: "home", translate: "p/translation", palette: "p/skin", ai: "p/ai", dict: "p/dict" }[ins];
+        const page = { settings: "home", palette: "p/skin", ai: "p/ai", dict: "p/dict" }[ins];
         if (page) return page === "home" ? phone?.reset("home") : phone?.go(page);
         if (ins === "trad") return set("input.trad", S["input.trad"] === "繁体" ? "简体" : "繁体");
         if (ins === "punct" || ins === "width") return set(ins === "punct" ? "enPunct" : "full", !S[ins === "punct" ? "enPunct" : "full"]);
@@ -373,9 +412,12 @@ export class Keyboard {
       selmode: () => { host?.toggleSel(); this.drawPanel(); }, all: () => { host?.all(); this.drawPanel(); },
       copy: () => { const t = host?.copy(); if (t) { this.clips.unshift({ t, at: "刚刚" }); phone?.snack("已复制"); } }, cut: () => { const t = host?.copy(); if (t) { this.clips.unshift({ t, at: "刚刚" }); host.back(); } },
       paste: () => host?.insert(this.clips[0]?.t || ""),
-      trclose: () => { this.trOn = false; st.tr = ""; this.drawExt(); }, trclear: () => { st.tr = ""; this.drawExt(); },
-      trto: () => phone?.pick({ key: "tr.to", title: "目标语种", options: LANGS }),
-      trput: () => { if (!this.res) return; host?.insert(this.res); this.trOn = false; st.tr = ""; this.drawExt(); },
+      trclose: () => this.closeTranslate(), trclear: () => { st.tr = st.buf = ""; this.recalc(); this.drawTop(); },
+      trfrom: () => { this.side = "from"; this.openPanel("trlang"); }, trto: () => { this.side = "to"; this.openPanel("trlang"); },
+      trset: () => { const [me, other] = this.side === "from" ? ["trb.from", "trb.to"] : ["trb.to", "trb.from"]; const old = S[me]; if (S[other] === ins) set(other, old === "自动检测" ? (ins === "中文" ? "英语" : "中文") : old); set(me, ins); this.closePanel(); },
+      trswap: () => { const { res } = this; const to = S["trb.to"], from = S["trb.from"] === "自动检测" ? tongue(st.tr) || (to === "中文" ? "英语" : "中文") : S["trb.from"]; if (res) st.tr = res; set("trb.from", to); set("trb.to", from === to ? (to === "中文" ? "英语" : "中文") : from); },
+      trretry: () => phone?.snack("参考稿未收录这句的译文"), trother: () => phone?.go("p/translation"), traccept: () => { this.trOn = true; set("trb.on", true); this.drawTop(); },
+      trput: () => { if (!this.res) return; const { res } = this; st.tr = ""; this.res = ""; host?.inline(""); host?.insert(res); this.drawTop(); },
       "mode-set": () => { set("kb.mode", ins); if (ins === "悬浮") this.closePanel(); else this.sync?.(); }, unmode: () => set("kb.mode", "标准"), flip: () => set("kb.mode", S["kb.mode"] === "左手" ? "右手" : "左手"),
       szreset: () => { set("kb.h", 100); set("kb.pb", 0); },
       daku: () => { if (st.buf) { st.buf = st.buf.slice(0, -1) + dakuten(st.buf.at(-1)); this.recalc(); } },

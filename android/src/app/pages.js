@@ -24,10 +24,10 @@ const TAIL = ["关", "引导键式", "直接紧跟式"];
 const helping = (s) => s["help.tail"] !== "关" || s["help.mid"] !== "关";
 const PROMPT = ["自定义一", "自定义二", "自定义三"];
 /** 在线翻译服务与它的凭据；中文候选和英文候选各选一家，同一家共用一份凭据 */
-const trService = (k, on) => {
+const trService = (k, on, name = "在线翻译服务") => {
   const at = (...v) => (s) => s[on] && v.includes(s[k]);
   return [
-    sel(k, "在线翻译服务", TRSVC, "哔哩哔哩", { when: (s) => s[on] }),
+    sel(k, name, TRSVC, "哔哩哔哩", { when: (s) => s[on] }),
     sel("tr.model", "翻译模型", ["Index-Translate-2B", "Index-Translate-9B"], "Index-Translate-2B", { when: at("哔哩哔哩") }),
     txt("tr.txId", "SecretId", "demo-secret-id", { when: at("腾讯云") }),
     txt("tr.txKey", "SecretKey", "demo-secret-key", { secret: true, when: at("腾讯云") }),
@@ -182,6 +182,10 @@ export const PAGES = {
     title: "翻译与英文候选", icon: "translate",
     sub: (s) => (s["tr.on"] ? `中文 → ${s["tr.to"]}` : "已关闭"),
     sections: [
+      sec("翻译框", [
+        sw("trb.on", "边打边译", false, "点工具栏的「翻译」，打的字译好写进输入框"),
+        ...trService("trb.svc", "trb.on", "翻译框用的服务"),
+      ]),
       sec("中文候选", [
         sw("tr.on", "中文候选翻译", true),
         sel("tr.to", "目标语种", LANGS, "英语", { when: on("tr.on") }),
@@ -501,7 +505,7 @@ export const TOOLS = {
 };
 
 export function defaults() {
-  const s = { "kb.layout": "qp26", "kb.mode": "标准", enPunct: false, full: false, "ui.skin": "season", "ui.icon": "classic", "hw.color": "skin", "q.M": false, "tl.incog": false, "tb.items": ["settings", "translate", "palette", "clip"], "input.scheme": "全拼", "ai.tri": true, "ai.uni": true, "ai.nn": false, "ai.nnFast": true, "ai.gram": "g-wx", "vo.local": "a-stream", "sy.way": "WebDAV", "sy.last": "09:42" };
+  const s = { "trb.from": "自动检测", "trb.to": "英语", "kb.layout": "qp26", "kb.mode": "标准", enPunct: false, full: false, "ui.skin": "season", "ui.icon": "classic", "hw.color": "skin", "q.M": false, "tl.incog": false, "tb.items": ["settings", "translate", "palette", "clip"], "input.scheme": "全拼", "ai.tri": true, "ai.uni": true, "ai.nn": false, "ai.nnFast": true, "ai.gram": "g-wx", "vo.local": "a-stream", "sy.way": "WebDAV", "sy.last": "09:42" };
   for (const p of Object.values(PAGES)) for (const g of p.sections) for (const r of g.rows) if (r.key && !(r.key in s)) s[r.key] = Array.isArray(r.def) ? [...r.def] : r.def;
   return s;
 }

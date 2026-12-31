@@ -675,17 +675,27 @@ button.ti:active { background: color-mix(in srgb, currentColor 16%, transparent)
 .vo-m { display: grid !important; place-items: center; width: 68px; height: 68px; border-radius: 26px; background: var(--primary) !important; color: var(--on-primary); transition: border-radius .3s var(--ease); }
 .vo:not(.on) .vo-m { border-radius: 50%; }
 .vo-m .mi { font-size: 28px; }
-/* 翻译条 */
-.kb-ext { padding: 4px 8px 6px; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--outline-variant) 60%, transparent); }
-.tr-h { display: flex; align-items: center; gap: 6px; height: 42px; }
-.tr-h .sp { flex: 1; }
-.tr-a { color: var(--kb-hint); font-size: 18px; }
-.tr-h .pill.on { padding-right: 4px !important; }
-.tr-b { margin: 2px 2px 4px; padding: 10px 14px; border-radius: 18px; background: var(--kb-key); }
-.tr-b p { margin: 0; font-size: 15px; line-height: 1.45; }
-.tr-o { display: flex; align-items: center; gap: 10px; min-height: 34px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--outline-variant); }
-.tr-o p { flex: 1; color: var(--primary); font-weight: 500; }
-.tr-o .ph0 { font-weight: 400; font-size: 13.5px; }
+/* 翻译框：语言行 40，框行 44 */
+.kb-ext { padding: 0; }
+.tr-h { display: flex; align-items: center; height: 40px; padding: 0 4px; }
+.tr-h .ti { width: 44px; height: 40px; }
+.tr-h .ti, .tr-b .ti { color: var(--kb-hint); }
+.tr-h .sw2 .mi { font-size: 20px; }
+.tr-c { flex: 1; display: grid; place-items: center; min-width: 0; }
+.tr-l { display: flex !important; align-items: center; height: 40px; padding: 0 4px 0 14px !important; border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.tr-l .mi { color: var(--kb-hint); font-size: 20px; }
+.tr-b { display: flex; align-items: center; height: 38px; margin: 3px 8px; border-radius: 19px; background: var(--kb-key); }
+.tr-b p { flex: 1; min-width: 0; margin: 0; padding: 0 4px 0 16px; overflow: hidden; font-size: 16px; white-space: nowrap; }
+.tr-b .ti .mi { font-size: 17px; }
+.tr-p { height: 32px; padding: 0 14px !important; border-radius: 16px; background: var(--kb-fn) !important; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.tr-p.on { background: var(--primary) !important; color: var(--on-primary); }
+.tr-b .tr-p { height: 28px; }
+.tr-n { padding: 4px 16px 0; }
+.tr-n p { margin: 0; font-size: 13px; line-height: 1.5; }
+.tr-n div { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 44px; }
+.tr-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tr-g button { height: 60px; padding: 0 14px; border-radius: 14px; background: var(--kb-key); font-size: 14px; font-weight: 500; }
+.tr-g button[aria-pressed=true] { background: var(--primary); color: var(--on-primary); }
 .kb .ph0 { color: var(--kb-hint); }
 .has-ext .pre { bottom: auto; top: -26px; border-radius: 12px 12px 12px 0; box-shadow: 0 2px 8px rgb(0 0 0 / .18); }
 /* 键盘调节 */

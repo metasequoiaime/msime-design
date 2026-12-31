@@ -26,9 +26,9 @@ subscribe((k) => { if (k === "*" || /^(ui|kb|tb|cand)\./.test(k)) paint(); });
 const query = new URLSearchParams(location.search);
 const main = new Phone($("#main"), { live: true, route: query.get("route") || "home", opts: { panel: query.get("panel") } });
 const open = (route, o) => { route === "home" ? main.reset("home") : main.reset(route, o); mark(); };
-const PANEL_LIST = [["cand", "展开候选"], ["emoji", "表情"], ["kao", "颜文字"], ["symfull", "符号"], ["find=符号", "搜索符号"], ["find=表情", "搜索表情"], ["erase", "删除键滑动"], ["sym", "?123"], ["num", "数字"], ["clip", "剪贴板"], ["phrases", "常用语"], ["more", "工具"], ["layout", "切换键盘"], ["quick", "快捷模式"], ["hand", "手写"], ["voice", "语音"], ["size", "调整键盘"], ["one", "单手"]];
+const PANEL_LIST = [["cand", "展开候选"], ["emoji", "表情"], ["kao", "颜文字"], ["symfull", "符号"], ["find=符号", "搜索符号"], ["find=表情", "搜索表情"], ["erase", "删除键滑动"], ["sym", "?123"], ["num", "数字"], ["clip", "剪贴板"], ["phrases", "常用语"], ["more", "工具"], ["layout", "切换键盘"], ["quick", "快捷模式"], ["hand", "手写"], ["voice", "语音"], ["translate", "翻译框"], ["size", "调整键盘"], ["one", "单手"]];
 /* 真机还没有的设想 */
-const IDEAS = [["translate", "翻译面板"], ["palette", "皮肤面板"], ["edit", "文本编辑"], ["ai", "AI 回复与润色"], ["stick", "贴纸"], ["float", "悬浮"]];
+const IDEAS = [["palette", "皮肤面板"], ["edit", "文本编辑"], ["ai", "AI 回复与润色"], ["stick", "贴纸"], ["float", "悬浮"]];
 
 function side() {
   const b = (l, a) => `<button type="button" data-j="${a}">${l}</button>`;
@@ -142,7 +142,11 @@ P("搜索 · 表情", "find=表情=xiao", { panel: "find=表情=xiao" });
 P("设想 · AI 回复", "ai", { panel: "ai" });
 P("设想 · AI 润色", "ai", { panel: "ai", tab: "润色" });
 P("调整键盘", "size", { panel: "size" });
-P("设想 · 翻译", "translate", { panel: "translate" });
+P("翻译框 · 第一次用", "translate=offer", { panel: "translate=offer" });
+P("翻译框 · 还没输入", "translate", { panel: "translate" });
+P("翻译框 · 有译文", "translate==明天下午三点开会", { panel: "translate==明天下午三点开会" });
+P("翻译框 · 选语言", "translate=pick=你好", { panel: "translate=pick=你好" });
+P("翻译框 · 没译出来", "translate==周六去看水杉", { panel: "translate==周六去看水杉" });
 P("单手", "one", { mode: "右手" });
 
 /* ---------- 平板 ---------- */

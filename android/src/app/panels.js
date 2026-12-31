@@ -2,7 +2,7 @@
 import { icon } from "./icons.js";
 import { S, LAYOUTS, layoutOf, esc } from "./state.js";
 import { SKINS, scheme, seedOf } from "./theme.js";
-import { TOOLS } from "./pages.js";
+import { TOOLS, LANGS } from "./pages.js";
 import { renderKeys } from "./layouts.js";
 import { frond } from "./art.js";
 
@@ -90,6 +90,7 @@ export const PANELS = {
     return `<div class="ptabs" role="tablist">${["最近使用", "表情", "颜文字", "符号"].map((x) => `<button type="button" role="tab" aria-selected="${x === t}" data-k="tab" data-ins="${x}">${x}</button>`).join("")}</div>${cats.length ? `<div class="pcats">${cats.map(([c, n]) => `<button type="button" class="${c === cur ? "on" : ""}" data-k="${sym ? "scat" : "cat"}" data-ins="${c}">${n}</button>`).join("")}</div>` : ""}<div class="pb">${body}</div><div class="pf">${foot.map(([a, n, on]) => `<button type="button" class="${on ? "on" : ""}" data-k="${a}">${n}</button>`).join("")}</div>`;
   },
   stick: () => `${head("贴纸")}<div class="pb"><div class="stk-g">${STICK.map((x, i) => `<button type="button" class="stk s${i % 4}" data-k="sticker" data-ins="${x}">${frond({ n: 9 })}<b>${x}</b></button>`).join("")}</div></div>`,
+  trlang: (k) => { const from = k.side === "from", now = S[from ? "trb.from" : "trb.to"]; return `${head(from ? "源语言" : "目标语言")}<div class="pb"><div class="tr-g">${[...(from ? ["自动检测"] : []), "中文", ...LANGS].map((n) => `<button type="button" aria-pressed="${n === now}" data-k="trset" data-ins="${n}">${n}</button>`).join("")}</div></div>`; },
   quick: () => `${head("快捷模式")}<div class="pb"><div class="qk-g">${QUICKS.map(([n, c, e]) => `<button type="button" data-k="quick-do" data-ins="${c}"><b>${n} ${c}</b><small>例 ${e}</small></button>`).join("")}</div></div>`,
   clip: (k) => {
     const t = k.st.tab || "剪贴板";
