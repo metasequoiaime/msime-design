@@ -56,7 +56,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (action === "globe") {
-    showToast("切换输入语言");
+    showToast("切换中英文，长按弹出切换输入法");
     flash(btn);
     return;
   }
@@ -66,7 +66,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (btn.dataset.insert === "，") {
-    showToast("表情与逗号");
+    showToast("逗号，长按选单手模式、表情、设置");
   }
   flash(btn);
 });

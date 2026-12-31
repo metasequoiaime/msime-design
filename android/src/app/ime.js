@@ -146,7 +146,7 @@ export class Keyboard {
       const list = st.cands.slice(0, S["cand.n"]);
       const gloss = (c) => (S["tr.on"] && S["tr.to"] === "英语" && GLOSS[c.w]) || "";
       const any = list.some(gloss); // 只要有一个带译文，其余也留出那一行，中文才对得齐
-      this.top.className = "kb-top cands";
+      this.top.className = `kb-top cands${(S["tr.on"] && S["tr.to"] === "英语") || this.layout === "wb" ? " noted" : ""}`;
       this.top.innerHTML = `<div class="cs">${comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}"><span class="cw">${esc(c.w)}</span>${gloss(c) || any ? `<small class="gloss">${gloss(c) || "&nbsp;"}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
     } else {
       this.top.className = "kb-top";
@@ -400,24 +400,28 @@ export class Keyboard {
   hold(k, ins) {
     if (this.find) { if (k !== "back") return false; this.rep = setInterval(() => { if (this.find?.q) this.press("back"); }, 70); return true; }
     if (k === "space") { if (!S["sc.voice"]) return false; this.openPanel("voice"); return true; }
-    if (k === "emoji") return this.openPanel("emoji"), true;
     if (k === "globe") return this.langMenu(), true;
     if (k === "enter" && S["sc.enter"]) return this.out("\n"), true;
     if (k === "back") { this.rep = setInterval(() => this.press("back"), 70); return true; }
     return false;
   }
+  /** 长按地球键：屏幕正中的卡片，背后压暗，点一项或点外面收起 */
   langMenu() {
     this.closeMenu();
+    const now = { en: "英文", jp26: "日文", jp9: "日文" }[S["kb.layout"]] || "中文";
     const m = document.createElement("div");
-    m.className = "lmenu";
-    m.innerHTML = [["中文", "中文"], ["日文", "日文"], ["英文", "英文"], ["切换输入法", "sys"]].map(([n, v]) => `<button type="button" data-k="lang" data-ins="${v}">${n}</button>`).join("");
-    this.area.parentElement.append(m);
+    m.className = "lpick";
+    m.innerHTML = `<div class="lmenu" role="dialog" aria-label="切换输入法"><h3>切换输入法</h3>${["中文", "日文", "英文"].map((v) => `<button type="button" data-k="lang" data-ins="${v}"${v === now ? ' class="on" aria-current="true"' : ""}><span>${v}</span>${v === now ? icon("check") : ""}</button>`).join("")}<p><button type="button" class="lo" data-k="lang" data-ins="sys">其他输入法</button></p></div>`;
+    m.addEventListener("pointerdown", (e) => { if (e.target === m) { e.preventDefault(); this.closeMenu(); } });
+    m.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b && !this.el.contains(m)) this.press("lang", b.dataset.ins); });
+    (this.phone?.view || this.el).append(m);
     this.menu = m;
   }
   closeMenu() { this.menu?.remove(); this.menu = null; }
-  /** 长按字母：弹出角标符号和大写，手指左右挪选，松手上屏 */
+  /** 长按字母：弹出角标符号和大写，手指左右挪选，松手上屏。长按逗号键：单手、表情、设置三个圆钮，默认选中间的表情 */
   choices(cur) {
     const { n } = cur, { k, hint } = n.dataset;
+    if (k === "emoji") return this.toolPop(cur), true;
     if (!hint || k.length !== 1) return false;
     const list = /[a-z]/.test(k) ? [hint, k.toUpperCase()] : [hint];
     this.pop?.remove();
@@ -430,6 +434,18 @@ export class Keyboard {
     this.el.append(p);
     cur.alts = { list, i: 0, x: a.left + (left + 4) * z, z };
     return true;
+  }
+  toolPop(cur) {
+    const list = [["one", "kb_onehand"], ["emoji", "kb_mood"], ["settings", "kb_settings"]];
+    this.pop?.remove();
+    const a = this.el.getBoundingClientRect(), b = cur.n.getBoundingClientRect(), z = a.width / this.el.offsetWidth, w = 42 * 3 + 8;
+    const p = (this.pop = document.createElement("div"));
+    p.className = "alts tools";
+    p.innerHTML = list.map(([, i], j) => `<i class="${j === 1 ? "on" : ""}">${icon(i)}</i>`).join("");
+    const left = Math.max(4, Math.min(this.el.offsetWidth - w - 4, (b.left + b.width / 2 - a.left) / z - w / 2));
+    p.style.cssText = `left:${left}px;top:${(b.top - a.top) / z - 58}px`;
+    this.el.append(p);
+    cur.alts = { list, i: 1, x: a.left + (left + 4) * z, z, tool: true };
   }
 
   /* ---------- 指针 ---------- */
@@ -444,7 +460,7 @@ export class Keyboard {
       c.n.classList.remove("down");
       this.pop?.remove();
       this.pop = null;
-      if (c.alts) { if (e.type !== "pointercancel") { this.flush(); this.out(c.alts.list[c.alts.i]); } return; }
+      if (c.alts) { if (e.type === "pointercancel") return; const v = c.alts.list[c.alts.i]; if (c.alts.tool) return this.press("tool", v[0]); this.flush(); this.out(v); return; }
       c.wipe?.end(e.type !== "pointercancel");
       if (c.erase) return c.erase.end(e.type !== "pointercancel");
       if (c.wipe) return;

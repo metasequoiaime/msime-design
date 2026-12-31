@@ -410,7 +410,7 @@ export const PAGES = {
   stats: {
     title: "统计", icon: "monitoring", parentLabel: "数据",
     sub: () => "今日 6,614 字",
-    sections: [sec("", [custom("stats")]), sec("记录", [sw("st.on", "启用输入统计", true, "只记录字数与时长，不记录内容"), sel("st.keep", "自动清理", ["永久保留", "保留最近 30 天", "保留最近 90 天", "保留最近 180 天", "保留最近 365 天"]), act("清空统计", { icon: "delete", danger: true, confirm: ["清空统计？", "所有历史数据都会删除，无法恢复。", "清空", "统计已清空"] })])],
+    sections: [sec("", [custom("stats")]), sec("记录", [sw("st.on", "启用输入统计", true, "只记录字数与时长，不记录内容"), sel("st.keep", "自动清理", ["永久保留", "保留最近 30 天", "保留最近 90 天", "保留最近 180 天", "保留最近 365 天"]), act("清空统计", { end: true, confirm: ["清空统计？", "所有历史数据都会删除，无法恢复。", "清空", "统计已清空"] })])],
   },
   // 与桌面端一致：手动上传快照、按设备恢复，没有自动同步
   sync: {
