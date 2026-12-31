@@ -12,7 +12,7 @@ const half = (c) => HALF[c] || c;
 const W = 34.7, F = 54.53;
 
 export function key(k, face, { w = W, cls = "", hint = "", sub = "", label = "", ins = "", flick = "" } = {}) {
-  return `<button type="button" tabindex="-1" class="k ${cls}" style="flex-grow:${w}" data-k="${esc(k)}"${ins ? ` data-ins="${esc(ins)}"` : ""}${hint ? ` data-hint="${esc(hint)}"` : ""}${flick ? ` data-flick="${flick}"` : ""}${label ? ` aria-label="${label}"` : ""}><span class="cap-k"><span class="c">${face}</span>${hint && S["kb.hint"] ? `<span class="h">${esc(half(hint))}</span>` : ""}${sub}</span></button>`;
+  return `<button type="button" tabindex="-1" class="k ${cls}${/^[A-Za-zぁ-んァ-ヶ]{1,4}$/.test(face) ? " lt" : ""}" style="flex-grow:${w}" data-k="${esc(k)}"${ins ? ` data-ins="${esc(ins)}"` : ""}${hint ? ` data-hint="${esc(hint)}"` : ""}${flick ? ` data-flick="${flick}"` : ""}${label ? ` aria-label="${label}"` : ""}><span class="cap-k"><span class="c">${face}</span>${hint && S["kb.hint"] ? `<span class="h">${esc(half(hint))}</span>` : ""}${sub}</span></button>`;
 }
 const row = (x, cls = "") => `<div class="kr ${cls}">${x}</div>`;
 const back = (w = F) => key("back", icon("backspace"), { w, cls: "fn ic", label: "退格" });

@@ -428,7 +428,10 @@ button.ti:active { background: color-mix(in srgb, currentColor 16%, transparent)
 /* 键与键之间的空隙也归最近的键响应 */
 .k::before { content: ""; position: absolute; inset: calc(var(--gy, 12px) / -2) calc(var(--gx, 6px) / -2); }
 .cap-k { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--kr, 6px); background: var(--kb-key); box-shadow: var(--kb-shadow, none); transition: background-color .1s; }
-.k .cap-k { font-family: "Noto Sans SC", var(--font); }
+.k .cap-k { font-family: "Noto Sans SC", var(--font); margin: calc((1 - var(--ks, 1)) * 24px) calc((1 - var(--ks, 1)) * 17px); }
+/* 按键大小让所有键面收放同样多，缝处处一样宽，点按区不变 */
+.k .c, .k .h, .k .f { zoom: var(--klb, 1); }
+.k.lt .c { zoom: var(--klt, 1); }
 .k .c { font-size: 22px; line-height: 1; display: inline-flex; align-items: center; white-space: nowrap; }
 .k .h { position: absolute; top: 3px; right: 5px; color: var(--kb-hint); font-size: 10.5px; line-height: 1.1; }
 .k.fn .cap-k { background: var(--kb-fn); }

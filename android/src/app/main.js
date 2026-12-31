@@ -17,7 +17,7 @@ function paint() {
   root.classList.toggle("dark", dark);
   root.classList.toggle("plain-hot", !S["cand.hot"]);
   root.dataset.shape = S["kb.shape"];
-  root.style.cssText = `${cssVars(r)};--bg:${dark ? r["surface-dim"] : r["surface-container"]};--card:${dark ? r["surface-container-high"] : "#FFFFFF"};--pane:${dark ? r["surface-container-low"] : r["surface-container-low"]};--kbh:${S["kb.h"] / 100};--gx:${S["kb.gx"]}px;--gy:${S["kb.gy"]}px;--kr:${S["kb.shape"] === "胶囊" ? 22 : S["kb.radius"]}px;--kbpb:${S["kb.pb"]}px;--ti:${S["tb.icon"]}px;--cand:${S["cand.size"]}px;--cand-font:'${S["cand.fontEn"]}','${S["cand.font"]}','${S["cand.fontJa"]}',var(--font);--pre:${S["cand.preSize"]}px;--kb-shadow:${S["kb.shadow"] ? `0 1px 0 ${dark ? "rgb(0 0 0 / .5)" : "rgb(0 0 0 / .2)"}` : "none"};color-scheme:${dark ? "dark" : "light"}`;
+  root.style.cssText = `${cssVars(r)};--bg:${dark ? r["surface-dim"] : r["surface-container"]};--card:${dark ? r["surface-container-high"] : "#FFFFFF"};--pane:${dark ? r["surface-container-low"] : r["surface-container-low"]};--kbh:${S["kb.h"] / 100};--ks:${S["kb.size"] / 100};--klt:${S["kb.letter"] / 100};--klb:${S["kb.label"] / 100};--gx:${S["kb.gx"]}px;--gy:${S["kb.gy"]}px;--kr:${S["kb.shape"] === "胶囊" ? 22 : S["kb.radius"]}px;--kbpb:${S["kb.pb"]}px;--ti:${S["tb.icon"]}px;--cand:${S["cand.size"]}px;--cand-font:'${S["cand.fontEn"]}','${S["cand.font"]}','${S["cand.fontJa"]}',var(--font);--pre:${S["cand.preSize"]}px;--kb-shadow:${S["kb.shadow"] ? `0 1px 0 ${dark ? "rgb(0 0 0 / .5)" : "rgb(0 0 0 / .2)"}` : "none"};color-scheme:${dark ? "dark" : "light"}`;
 }
 paint();
 subscribe((k) => { if (k === "*" || /^(ui|kb|tb|cand)\./.test(k)) paint(); });
