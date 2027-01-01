@@ -520,7 +520,7 @@ export class Keyboard {
       clearInterval(this.rep);
       c.n.classList.remove("down");
       c.glide?.end(false);
-      this.pop?.remove();
+      this.fadePop();
       this.pop = null;
       if (c.alts) { if (e.type === "pointercancel") return; const v = c.alts.list[c.alts.i]; if (c.alts.tool) return this.press("tool", v[0]); this.flush(); this.out(v); return; }
       c.wipe?.end(e.type !== "pointercancel");
@@ -599,14 +599,25 @@ export class Keyboard {
     cur.erase = er;
     return true;
   }
+  /** 气泡至少露面 120 毫秒，抬手后再用 80 毫秒淡出；长按备选立即收起 */
+  fadePop() {
+    const p = this.pop;
+    if (!p || !p.shownAt) return p?.remove();
+    this.fading?.remove();
+    this.fading = p;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => { p.style.transition = "opacity 80ms linear"; p.style.opacity = 0; setTimeout(() => p.remove(), still ? 0 : 80); }, Math.max(0, 120 - (performance.now() - p.shownAt)));
+  }
   preview(n, always = false) {
     this.pop?.remove();
+    this.fading?.remove();
     this.pop = null;
     const f = n.dataset.flick;
     if (!f && (!(always || S["kb.pop"]) || n.matches(".fn,.acc,.ic,.space,.sm"))) return;
     const a = this.el.getBoundingClientRect(), b = n.getBoundingClientRect(), z = a.width / this.el.offsetWidth;
     const p = document.createElement("div");
     p.className = `pop${f ? " flick" : ""}`;
+    if (!f) p.shownAt = performance.now();
     p.innerHTML = f ? [...f].map((c, i) => `<i class="p${i}${i ? "" : " on"}">${c}</i>`).join("") : `<b>${n.querySelector(".c").innerHTML}</b>`;
     p.style.left = `${(b.left - a.left + b.width / 2) / z}px`;
     p.style.top = `${(b.top - a.top + (f ? b.height / 2 : 0)) / z}px`;

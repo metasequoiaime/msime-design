@@ -729,7 +729,7 @@ button.ti:active { background: color-mix(in srgb, currentColor 16%, transparent)
 .kb[data-mode=float] .pre { left: 16px; border-radius: 12px 12px 0 0; }
 .scr:has(.kb[data-mode=float]) .kb-slot { height: 28px; }
 /* 按键预览 */
-.pop { position: absolute; z-index: 9; translate: -50% calc(-100% - 4px); min-width: 46px; height: 54px; padding: 0 8px; box-sizing: border-box; display: grid; place-items: center; border-radius: 15px; background: var(--surface-container-highest); color: var(--on-surface); font-size: 27px; box-shadow: 0 3px 12px rgb(0 0 0 / .24); pointer-events: none; }
+.pop { position: absolute; z-index: 9; translate: -50% calc(-100% - 4px); min-width: 50px; height: 54px; padding: 0 8px; box-sizing: border-box; display: grid; place-items: center; border-radius: 7px; background: var(--surface-container-highest); color: var(--on-surface); font-size: 30px; box-shadow: 0 3px 12px rgb(0 0 0 / .24); pointer-events: none; }
 .pop b { font-weight: 400; }
 .pop:has(em) { overflow: hidden; }
 .pop b, .pop em { grid-area: 1 / 1; font-style: normal; }

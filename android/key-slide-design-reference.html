@@ -26,8 +26,9 @@ button, input { font:inherit; color:inherit; }
 .clip { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none; }
 .glyph { position:absolute; left:0; top:0; width:0; height:0; will-change:transform,opacity; }
 .glyph span { position:absolute; transform:translate(-50%,-50%); white-space:pre; line-height:1; font-size:26px; }
-.bubble { position:absolute; z-index:3; height:56px; border-radius:8px; background:var(--bubble); box-shadow:0 2px 8px rgb(0 0 0/.28); display:none; overflow:hidden; pointer-events:none; }
-.bubble .glyph span { font-size:32px; }
+.bubble { position:absolute; z-index:3; height:54px; border-radius:7px; background:var(--bubble); box-shadow:0 2px 8px rgb(0 0 0/.28); display:none; overflow:hidden; pointer-events:none; }
+.bubble .glyph span { font-size:30px; }
+.bubble.off { opacity:0; transition:opacity calc(80ms / var(--speed, 1)) linear; }
 .finger { position:absolute; z-index:5; width:40px; height:40px; margin:-20px; border-radius:50%; background:rgb(74 92 146/.25); border:2px solid rgb(74 92 146/.55); pointer-events:none; opacity:0; transition:opacity .15s; }
 .dark .finger { background:rgb(180 197 255/.25); border-color:rgb(180 197 255/.6); }
 .side { width:min(400px,100%); display:grid; gap:24px; }
@@ -65,7 +66,7 @@ h1 { font-size:24px; margin:0; } h2 { font-size:14px; margin:0 0 10px; color:var
   <div><h2>过程分解</h2><div class="strip" id="strip"></div></div>
 </div>
 <script>
-const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70;
+const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70, LEAST = 120, FADE_OUT = 80;
 const DRIFT = .34, SHRINK = .4, FADE = 1.4, SMALL = 11 / 26;
 const $ = (id) => document.getElementById(id), kb = $("kb"), out = $("out"), bubble = $("bubble"), finger = $("finger");
 const rows = ["q1 w2 e3 r4 t5 y6 u7 i8 o9 p0", "a@ s# d$ f- g& h* j+ k（ l）", "z` x“ c、 v： b； n！ m？"].map((r) => r.split(" "));
@@ -133,26 +134,27 @@ let press = null;
 const chosen = (f) => $("feedback").querySelector(`[data-f=${f}]`).getAttribute("aria-pressed") === "true";
 const tagA = glyph(""), tagB = glyph("");
 bubble.append(tagA, tagB);
-let tagged = null, hiding = 0;
+let tagged = null, hiding = 0, shownAt = 0;
 function paintTag(k) {
   if (tagged !== k) return;
   const p = k.shown;
-  tagA.style.transform = `translate(27px,${28 + p * DRIFT * 56}px) scale(${1 - SHRINK * p})`;
+  tagA.style.transform = `translate(25px,${27 + p * DRIFT * 54}px) scale(${1 - SHRINK * p})`;
   tagA.style.opacity = Math.max(0, 1 - p * FADE);
-  tagB.style.transform = `translate(27px,${28 - DRIFT * 56 * (1 - p)}px) scale(${mix(.45, 1, p)})`;
+  tagB.style.transform = `translate(25px,${27 - DRIFT * 54 * (1 - p)}px) scale(${mix(.45, 1, p)})`;
   tagB.style.opacity = Math.min(1, Math.max(0, p));
 }
 function showTag(k) {
-  clearTimeout(hiding);
+  clearTimeout(hiding); bubble.classList.remove("off");
   if (tagged === k) return;
+  shownAt = performance.now();
   const a = k.el.getBoundingClientRect(), b = kb.getBoundingClientRect(), z = b.width / kb.offsetWidth;
   tagged = k; tagA.firstChild.textContent = k.letter; tagB.firstChild.textContent = k.symbol;
-  bubble.style.display = "block"; bubble.style.width = "54px";
-  bubble.style.left = Math.min(355, Math.max(2, (a.left - b.left) / z + k.el.offsetWidth / 2 - 27)) + "px";
-  bubble.style.top = (a.top - b.top) / z - 58 + "px";
+  bubble.style.display = "block"; bubble.style.width = "50px";
+  bubble.style.left = Math.min(359, Math.max(2, (a.left - b.left) / z + k.el.offsetWidth / 2 - 25)) + "px";
+  bubble.style.top = (a.top - b.top) / z - 56 + "px";
   paintTag(k);
 }
-function hideTag() { clearTimeout(hiding); tagged = null; bubble.style.display = "none"; }
+function hideTag() { clearTimeout(hiding); bubble.classList.remove("off"); tagged = null; bubble.style.display = "none"; }
 function down(k, x, y) {
   if (press) up();
   press = { k, x, y, swiped: false }; k.el.classList.add("down");
@@ -173,7 +175,7 @@ function move(x, y) {
 function up(cancelled) {
   if (!press) return;
   const { k, swiped } = press; press = null; k.el.classList.remove("down");
-  hiding = setTimeout(hideTag, LINGER / speed);
+  hiding = setTimeout(() => { bubble.style.setProperty("--speed", speed); bubble.classList.add("off"); hiding = setTimeout(hideTag, FADE_OUT / speed); }, Math.max(0, LEAST / speed - (performance.now() - shownAt)));
   if (swiped && !cancelled) { k.typed = true; k.target = 1; } else { k.typed = false; k.target = 0; k.w = RETURN; }
   wake(k);
   if (!cancelled) out.textContent = (out.textContent + (swiped ? k.symbol : k.letter)).slice(-60);

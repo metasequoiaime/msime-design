@@ -55,7 +55,7 @@ export class Glide {
     if (this.ended) return;
     this.ended = true;
     const { tag, ime } = this;
-    if (tag && ime.pop === tag) { ime.pop = null; setTimeout(() => tag.remove(), LINGER); }
+    if (tag && ime.pop === tag) { ime.fadePop(); ime.pop = null; }
     this.typed = typed;
     if (typed) this.target = 1;
     else { this.target = 0; this.w = RETURN; }
