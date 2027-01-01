@@ -447,13 +447,18 @@ export class Keyboard {
     if (k === "back") { this.rep = setInterval(() => this.press("back"), 70); return true; }
     return false;
   }
-  /** 长按地球键：键盘上的小菜单，选语言；「其他输入法」换成屏幕正中的卡片 */
+  /** 长按地球键：小菜单的左下角贴住地球键的右上角，右边放不下就换到左边；「其他输入法」换成屏幕正中的卡片 */
   langMenu() {
     this.closeMenu();
     const m = document.createElement("div");
     m.className = "lmenu";
     m.innerHTML = [["中文", "中文"], ["日文", "日文"], ["英文", "英文"], ["其他输入法", "sys"]].map(([n, v]) => `<button type="button" data-k="lang" data-ins="${v}">${n}</button>`).join("");
     this.el.append(m);
+    const a = this.el.getBoundingClientRect(), r = this.area.querySelector('[data-k="globe"]').getBoundingClientRect(), z = a.width / this.el.offsetWidth || 1;
+    const fits = (r.right - a.left) / z + m.offsetWidth <= this.el.offsetWidth;
+    m.classList.toggle("left", !fits);
+    m.style.left = `${((fits ? r.right : r.left) - a.left) / z}px`;
+    m.style.top = `${(r.top - a.top) / z}px`;
     this.menu = m;
   }
   /** 切换输入法：背后压暗，列出已启用的输入法，点一项或点外面收起 */
@@ -469,7 +474,7 @@ export class Keyboard {
       this.closeMenu();
       if (!b.classList.contains("on")) this.phone?.snack(b.dataset.ime ? `切换到 ${b.dataset.ime}` : "打开系统的输入法设置");
     });
-    (this.phone?.view || this.el).append(m);
+    (this.phone?.view.closest(".ph") || this.el).append(m);
     this.menu = m;
   }
   closeMenu() { this.menu?.remove(); this.menu = null; }
