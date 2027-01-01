@@ -6,16 +6,9 @@ const NOTCH = 13;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EASE = "cubic-bezier(.2,0,0,1)";
 
-/** 光标前的文字从后往前切成一份一份：汉字、标点、表情一个一份，英文和数字整词一份（连同词后的空格） */
+/** 光标前的文字从后往前切成一个一个字符，不按词合并；组合表情算一个 */
 export function units(text) {
-  const parts = text.match(/[\p{Script=Latin}\p{N}'’_-]+\s*|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*|[\s\S]/gu) || [];
-  let end = 0;
-  return parts.reverse().map((p) => {
-    const n = [...p].length;
-    const cost = /^[\p{Script=Latin}\p{N}]/u.test(p) && n > 1 ? Math.min(4, Math.max(2, Math.round(n / 2))) : 1;
-    end += cost;
-    return { n, at: end - cost * 0.4 };
-  });
+  return [...new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(text)].reverse().map((p, i) => ({ n: [...p.segment].length, at: i + 0.6 }));
 }
 
 /** 删除键旁的小窗：上滑清空在键上方，下滑撤回在键下方。手指过了门槛变色，变色时松手才算 */
