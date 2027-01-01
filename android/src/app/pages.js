@@ -212,7 +212,8 @@ export const PAGES = {
       sec("手势", [
         sw("sc.voice", "长按空格语音输入", true),
         sw("sc.spaceMove", "空格键滑动移动光标", true),
-        sw("sc.up", "滑动输入符号", true, "在字母键上滑，输入角标符号"),
+        sel("sc.slide", "字母键滑动符号", ["关闭", "向下滑动", "向上滑动"], "向下滑动"),
+        chips("sc.slideShow", "滑动输入符号时", ["弹出标签", "键面替换"], ["键面替换"]),
         sw("sc.del", "按住删除键左右滑动", true, "左滑删除，右滑还原，松手生效；关闭后按住连续删除"),
         sw("sc.enter", "长按回车换行", true),
         sw("input.dbl", "双击空格输入句号", true),

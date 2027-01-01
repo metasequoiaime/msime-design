@@ -14,6 +14,7 @@ const GLOSS = { 水杉: "metasequoia", 水: "water", 睡: "sleep", 谁: "who", �
 const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
 import { field, results, SCOPES } from "./find.js";
 import { Erase, Slide } from "./erase.js";
+import { Glide, slideWay } from "./glide.js";
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
 
@@ -518,6 +519,7 @@ export class Keyboard {
       clearTimeout(this.long);
       clearInterval(this.rep);
       c.n.classList.remove("down");
+      c.glide?.end(false);
       this.pop?.remove();
       this.pop = null;
       if (c.alts) { if (e.type === "pointercancel") return; const v = c.alts.list[c.alts.i]; if (c.alts.tool) return this.press("tool", v[0]); this.flush(); this.out(v); return; }
@@ -579,10 +581,10 @@ export class Keyboard {
         return cur.wipe.move(e.clientY);
       }
       if (k === "back" && S["sc.del"] && dx < -12) { if (this.erase(cur, cur.x)) cur.erase.move(e.clientX); return; }
-      if (hint && S["sc.up"]) { const on = dy < -18; if (on !== !!cur.hint) { cur.hint = on; if (this.pop) this.pop.firstChild.textContent = on ? hint : cur.n.querySelector(".c").textContent; } }
+      if (hint && slideWay()) { const g = (cur.glide ||= Glide.of(this, cur.n)); if (g.move(dx, dy)) clearTimeout(this.long); cur.hint = g.armed; }
     });
     // 上滑与滑动结束的收尾先于通用抬起处理
-    this.el.addEventListener("pointerup", () => { if (!cur) return; if (cur.slid) cur.used = true; if (cur.hint) { cur.used = true; this.flush(); this.out(cur.n.dataset.hint); } if (cur.n.dataset.k === "kuten" && cur.alt) { cur.used = true; this.flush(); this.out(cur.alt); } }, true);
+    this.el.addEventListener("pointerup", () => { if (!cur) return; if (cur.slid) cur.used = true; cur.glide?.end(cur.hint); if (cur.hint) { cur.used = true; this.flush(); this.out(cur.n.dataset.hint); } if (cur.n.dataset.k === "kuten" && cur.alt) { cur.used = true; this.flush(); this.out(cur.alt); } }, true);
     this.el.addEventListener("click", (e) => {
       const n = e.target.closest("[data-k]");
       if (!n || (n.classList.contains("k") && e.detail)) return;
@@ -597,11 +599,11 @@ export class Keyboard {
     cur.erase = er;
     return true;
   }
-  preview(n) {
+  preview(n, always = false) {
     this.pop?.remove();
     this.pop = null;
     const f = n.dataset.flick;
-    if (!f && (!S["kb.pop"] || n.matches(".fn,.acc,.ic,.space,.sm"))) return;
+    if (!f && (!(always || S["kb.pop"]) || n.matches(".fn,.acc,.ic,.space,.sm"))) return;
     const a = this.el.getBoundingClientRect(), b = n.getBoundingClientRect(), z = a.width / this.el.offsetWidth;
     const p = document.createElement("div");
     p.className = `pop${f ? " flick" : ""}`;

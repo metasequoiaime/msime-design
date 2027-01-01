@@ -731,6 +731,8 @@ button.ti:active { background: color-mix(in srgb, currentColor 16%, transparent)
 /* 按键预览 */
 .pop { position: absolute; z-index: 9; translate: -50% calc(-100% - 4px); min-width: 46px; height: 54px; padding: 0 8px; box-sizing: border-box; display: grid; place-items: center; border-radius: 15px; background: var(--surface-container-highest); color: var(--on-surface); font-size: 27px; box-shadow: 0 3px 12px rgb(0 0 0 / .24); pointer-events: none; }
 .pop b { font-weight: 400; }
+.pop:has(em) { overflow: hidden; }
+.pop b, .pop em { grid-area: 1 / 1; font-style: normal; }
 .pop.flick { width: 138px; height: 138px; border-radius: 50%; translate: -50% -50%; background: color-mix(in srgb, var(--surface-container-highest) 94%, transparent); }
 .pop i { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-style: normal; font-size: 21px; }
 .pop .p0 { left: 47px; top: 47px; } .pop .p1 { left: 2px; top: 47px; } .pop .p2 { left: 47px; top: 2px; } .pop .p3 { right: 2px; top: 47px; } .pop .p4 { left: 47px; bottom: 2px; }
