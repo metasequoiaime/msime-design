@@ -56,7 +56,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (action === "globe") {
-    showToast("切换中英文，长按弹出切换输入法");
+    showToast("切换中英文，长按选语言或其他输入法");
     flash(btn);
     return;
   }

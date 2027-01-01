@@ -17,7 +17,7 @@ export function key(k, face, { w = W, cls = "", hint = "", sub = "", label = "",
 const row = (x, cls = "") => `<div class="kr ${cls}">${x}</div>`;
 const back = (w = F) => key("back", icon("backspace"), { w, cls: "fn ic", label: "退格" });
 const enter = (w = F, st = {}) => (st.buf ? key("enter", "确定", { w, cls: "acc sm", label: "确定" }) : st.done ? key("enter", "完成", { w, cls: "acc sm", label: "完成" }) : key("enter", icon("keyboard_return"), { w, cls: "acc ic", label: "回车" }));
-const globe = (w = W) => key("globe", icon("language"), { w, cls: "fn ic", label: "切换中英文，长按弹出切换输入法" });
+const globe = (w = W) => key("globe", icon("language"), { w, cls: "fn ic", label: "切换中英文，长按选语言或其他输入法" });
 const comma = (c = "，") => key("emoji", `${icon("mood")}<b>${half(c)}</b>`, { cls: "emo", label: "逗号，长按选单手模式、表情、设置", ins: c });
 const spaceFace = (n) => (n && S["sc.voice"] ? icon("kb_mic") : "") + n;
 const spaceKey = (name, split) => {
@@ -26,7 +26,7 @@ const spaceKey = (name, split) => {
 };
 const bottom = (name, st, { split, cn = true, jp } = {}) => {
   const dot = jp && !S.enPunct ? "。" : mark(".", cn), com = jp && !S.enPunct ? "、" : mark(",", cn);
-  return row(key("sym", "?123", { w: F, cls: "fn sm", label: "数字与符号" }) + (jp ? key("ins", half(com), { cls: "dot", ins: com }) : comma(com)) + globe() + spaceKey(name, split) + key("dot", dot, { cls: `dot${dot === "." ? " en" : ""}`, ins: dot }) + enter(F, st));
+  return row(key("sym", "?123", { w: F, cls: "fn sm", label: "数字与符号" }) + globe() + (jp ? key("ins", half(com), { cls: "dot", ins: com }) : comma(com)) + spaceKey(name, split) + key("dot", dot, { cls: `dot${dot === "." ? " en" : ""}`, ins: dot }) + enter(F, st));
 };
 
 function letters(st, name, deco = () => ({}), { split, cn = true, semi, jp, py } = {}) {
@@ -44,7 +44,7 @@ function pad(left, mid, right, foot, cls = "") {
 }
 const rail = (items) => `<div class="rail">${items.map(([t, d, on]) => `<button type="button" tabindex="-1" class="rl${on ? " on" : ""}" ${d}>${t}</button>`).join("")}</div>`;
 const symRail = () => rail(S["kb.nine"].map((c) => [esc(c), `data-k="ins" data-ins="${esc(c)}"`]));
-const padFoot = (name) => `<div class="pad-f">${row(key("sym", "?123", { w: 62, cls: "fn sm", label: "数字与符号" }) + key("emoji", icon("mood"), { w: 46, cls: "fn ic", ins: "，", label: "表情" }) + key("space", spaceFace(name), { w: 150, cls: "space", ins: " ", label: "空格" }) + key("globe", icon("language"), { w: 46, cls: "ic", label: "切换语言，长按弹出切换输入法" }))}</div>`;
+const padFoot = (name) => `<div class="pad-f">${row(key("sym", "?123", { w: 62, cls: "fn sm", label: "数字与符号" }) + key("emoji", icon("mood"), { w: 46, cls: "fn ic", ins: "，", label: "表情" }) + key("space", spaceFace(name), { w: 150, cls: "space", ins: " ", label: "空格" }) + key("globe", icon("language"), { w: 46, cls: "ic", label: "切换语言，长按选语言或其他输入法" }))}</div>`;
 
 const nineKey = (n, t) => key(n, S["kb.case9"] === "小写" ? t.toLowerCase() : t, { w: 80, hint: n, cls: "t9" });
 
@@ -71,7 +71,7 @@ export const RENDER = {
   zy: (st) => {
     const com = mark(","), dot = mark(".");
     return ZHUYIN_ROWS.map((line) => row(line.map(([k, z]) => key(k, z, { cls: "zy", sub: `<span class="f">${k}</span>` })).join(""))).join("") +
-      row(key("globe", '中<small>En</small>', { w: 1.2, cls: "fn sm zh", label: "切换中英文，长按弹出切换输入法" }) + key("symfull", "符", { w: 1.1, cls: "fn sm" }) + key("emoji", `${icon("mood")}<b>${half(com)}</b>`, { w: 1, cls: "emo", ins: com, label: "逗号，长按选单手模式、表情、设置" }) + spaceKeyOf("注音", 2.6) + key("dot", dot, { w: 1, cls: `dot${dot === "." ? " en" : ""}`, ins: dot }) + enter(1.3, st) + back(1.4));
+      row(key("globe", '中<small>En</small>', { w: 1.2, cls: "fn sm zh", label: "切换中英文，长按选语言或其他输入法" }) + key("symfull", "符", { w: 1.1, cls: "fn sm" }) + key("emoji", `${icon("mood")}<b>${half(com)}</b>`, { w: 1, cls: "emo", ins: com, label: "逗号，长按选单手模式、表情、设置" }) + spaceKeyOf("注音", 2.6) + key("dot", dot, { w: 1, cls: `dot${dot === "." ? " en" : ""}`, ins: dot }) + enter(1.3, st) + back(1.4));
   },
   st: () => {
     const k = (n, g, name) => key(n, g, { w: 80, cls: "t9 stk", sub: `<span class="f">${name}</span>` });
@@ -81,7 +81,7 @@ export const RENDER = {
   hand: () => `<div class="hw"><canvas class="hw-c"></canvas><span class="hw-tip">在此书写</span><div class="hw-r">${key("back", "退格", { cls: "sm" })}${key("clear", "清空", { cls: "sm" })}${key("enter", "回车", { cls: "sm" })}</div></div>` + row(key("abc", "键盘", { w: 68, cls: "sm" }) + key("ins", "，", { w: 44, ins: "，" }) + key("space", "空格", { w: 142, cls: "space", ins: " " }) + ["。", "？", "！"].map((c) => key("ins", half(c), { w: 44, ins: c })).join("")),
   jp9: () => {
     const k = (i) => key(KANA_KEYS[i][0], KANA_KEYS[i][0], { w: 80, cls: "t9 kana", flick: KANA_KEYS[i][1] });
-    return pad(`<div class="pad-r">${key("sym", "?123", { cls: "fn sm" })}${key("emoji", icon("mood"), { cls: "fn ic", ins: "、", label: "表情" })}${key("left", icon("keyboard_arrow_left"), { cls: "fn ic", label: "光标左移" })}${key("globe", icon("language"), { cls: "fn ic", label: "切换语言，长按弹出切换输入法" })}</div>`,
+    return pad(`<div class="pad-r">${key("sym", "?123", { cls: "fn sm" })}${key("emoji", icon("mood"), { cls: "fn ic", ins: "、", label: "表情" })}${key("left", icon("keyboard_arrow_left"), { cls: "fn ic", label: "光标左移" })}${key("globe", icon("language"), { cls: "fn ic", label: "切换语言，长按选语言或其他输入法" })}</div>`,
       [k(0) + k(1) + k(2), k(3) + k(4) + k(5), k(6) + k(7) + k(8), key("daku", "゛゜小", { w: 80, cls: "sm" }) + k(9) + key("kuten", "、。?!", { w: 80, cls: "sm", flick: "、。？！…" })],
       key("back", icon("backspace"), { cls: "fn ic", label: "退格" }) + key("space", "空白", { cls: "fn sm", ins: "　" }) + key("enter", icon("keyboard_return"), { w: 1, cls: "acc ic tall", label: "回车" }), "", "p4");
   },

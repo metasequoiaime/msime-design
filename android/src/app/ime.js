@@ -375,7 +375,7 @@ export class Keyboard {
         else if (st.sub === "sym" && !st.symLock && !/[0-9]/.test(ins)) { st.sub = null; this.layoutChanged(); }
       },
       "quick-do": () => { this.closePanel(); phone?.snack(`参考稿没有接引擎：${ins} 开头即进入这个模式`); },
-      lang: () => { this.closeMenu(); if (ins === "sys") return phone?.snack("打开系统的输入法列表"); if (ins === "中文") return set("kb.layout", this.cn || "qp26"); if (!["en", "jp26"].includes(S["kb.layout"])) this.cn = S["kb.layout"]; set("kb.layout", ins === "英文" ? "en" : "jp26"); },
+      lang: () => { this.closeMenu(); if (ins === "sys") return this.imeCard(); if (ins === "中文") return set("kb.layout", this.cn || "qp26"); if (!["en", "jp26"].includes(S["kb.layout"])) this.cn = S["kb.layout"]; set("kb.layout", ins === "英文" ? "en" : "jp26"); },
       side: () => { const f = ins; const seg = st.segs[0]; const n = f.length; if (n < seg.k.length) st.buf = `${st.buf.slice(0, n)}'${st.buf.slice(n)}`; st.pick = f; this.recalc(); },
       cand: () => this.commit(+ins),
       expand: () => (st.panel === "cand" ? this.closePanel() : this.openPanel("cand")),
@@ -447,15 +447,28 @@ export class Keyboard {
     if (k === "back") { this.rep = setInterval(() => this.press("back"), 70); return true; }
     return false;
   }
-  /** 长按地球键：屏幕正中的卡片，背后压暗，点一项或点外面收起 */
+  /** 长按地球键：键盘上的小菜单，选语言；「其他输入法」换成屏幕正中的卡片 */
   langMenu() {
     this.closeMenu();
-    const now = { en: "英文", jp26: "日文", jp9: "日文" }[S["kb.layout"]] || "中文";
+    const m = document.createElement("div");
+    m.className = "lmenu";
+    m.innerHTML = [["中文", "中文"], ["日文", "日文"], ["英文", "英文"], ["其他输入法", "sys"]].map(([n, v]) => `<button type="button" data-k="lang" data-ins="${v}">${n}</button>`).join("");
+    this.el.append(m);
+    this.menu = m;
+  }
+  /** 切换输入法：背后压暗，列出已启用的输入法，点一项或点外面收起 */
+  imeCard() {
+    this.closeMenu();
     const m = document.createElement("div");
     m.className = "lpick";
-    m.innerHTML = `<div class="lmenu" role="dialog" aria-label="切换输入法"><h3>切换输入法</h3>${["中文", "日文", "英文"].map((v) => `<button type="button" data-k="lang" data-ins="${v}"${v === now ? ' class="on" aria-current="true"' : ""}><span>${v}</span>${v === now ? icon("check") : ""}</button>`).join("")}<p><button type="button" class="lo" data-k="lang" data-ins="sys">其他输入法</button></p></div>`;
+    m.innerHTML = `<div class="lcard" role="dialog" aria-label="切换输入法"><h3>切换输入法</h3>${[["水杉输入法", "杉"], ["Gboard", "G"]].map(([n, i], k) => `<button type="button" data-ime="${n}"${k ? "" : ' class="on" aria-current="true"'}><i>${i}</i><span>${n}</span>${k ? "" : icon("check")}</button>`).join("")}<p><button type="button" class="lo" data-ime="">管理输入法</button></p></div>`;
     m.addEventListener("pointerdown", (e) => { if (e.target === m) { e.preventDefault(); this.closeMenu(); } });
-    m.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b && !this.el.contains(m)) this.press("lang", b.dataset.ins); });
+    m.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ime]");
+      if (!b) return;
+      this.closeMenu();
+      if (!b.classList.contains("on")) this.phone?.snack(b.dataset.ime ? `切换到 ${b.dataset.ime}` : "打开系统的输入法设置");
+    });
     (this.phone?.view || this.el).append(m);
     this.menu = m;
   }
@@ -511,7 +524,7 @@ export class Keyboard {
       this.press(c.n.dataset.k, c.alt || c.n.dataset.ins || (c.n.dataset.flick ? c.n.dataset.flick[0] : ""));
     };
     this.el.addEventListener("pointerdown", (e) => {
-      if (this.menu && !e.target.closest(".lmenu")) this.closeMenu();
+      if (this.menu && !e.target.closest(".lmenu, .lcard")) this.closeMenu();
       const n = e.target.closest(".k");
       if (!n || e.button) return;
       e.preventDefault();

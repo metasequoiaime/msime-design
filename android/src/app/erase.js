@@ -26,7 +26,7 @@ export class Slide {
     const a = kb.el.getBoundingClientRect(), r = key.getBoundingClientRect(), z = (this.z = a.width / kb.el.offsetWidth || 1);
     const el = (this.el = document.createElement("div"));
     el.className = `wipe${dir > 0 ? " undo" : ""}`;
-    el.textContent = dir < 0 ? "↑ 上滑清空" : "↓ 下滑撤回";
+    el.textContent = dir < 0 ? "上滑清空" : "下滑撤回";
     kb.el.append(el);
     el.style.left = `${Math.min((r.left - a.left + r.width / 2) / z, kb.el.offsetWidth - el.offsetWidth / 2 - 4)}px`;
     el.style.top = `${(r.top - a.top) / z}px`;
