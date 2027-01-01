@@ -18,7 +18,7 @@ export function units(text) {
   });
 }
 
-/** 键正上方的小窗：上滑清空、下滑撤回。手指过了门槛变色，变色时松手才算 */
+/** 删除键旁的小窗：上滑清空在键上方，下滑撤回在键下方。手指过了门槛变色，变色时松手才算 */
 export class Slide {
   /** dir 为 -1 是上滑清空，1 是下滑撤回；held 是长按出现的，门槛低一档 */
   constructor(kb, key, y, dir, held) {
@@ -29,7 +29,7 @@ export class Slide {
     el.textContent = dir < 0 ? "上滑清空" : "下滑撤回";
     kb.el.append(el);
     el.style.left = `${Math.min((r.left - a.left + r.width / 2) / z, kb.el.offsetWidth - el.offsetWidth / 2 - 4)}px`;
-    el.style.top = `${(r.top - a.top) / z}px`;
+    el.style.top = `${((dir < 0 ? r.top : r.bottom) - a.top) / z}px`;
   }
   move(y) {
     const far = ((y - this.y) * this.dir) / this.z;
