@@ -3,7 +3,7 @@ import { icon } from "./icons.js";
 import { S, set, subscribe, layoutOf, esc, DEMO } from "./state.js";
 import { TOOLS } from "./pages.js";
 import { INK } from "./custom.js";
-import { segment, lookup, readings, guess, phrasePy, toTrad, decodeShuangpin, decodeZhuyin, ZHUYIN_ROWS, wubi, stroke, romaji, japanese, GROUP18, dakuten, english, rank } from "./dict.js";
+import { segment, lookup, readings, guess, phrasePy, toTrad, decodeShuangpin, decodeZhuyin, ZHUYIN_ROWS, wubi, stroke, romaji, japanese, GROUP18, dakuten, english, rank, nextWords } from "./dict.js";
 import { renderKeys, rowsOf } from "./layouts.js";
 import { PANELS, CLIPS, isOn } from "./panels.js";
 
@@ -155,6 +155,9 @@ export class Keyboard {
       const any = list.some(gloss); // 只要有一个带译文，其余也留出那一行，中文才对得齐
       this.top.className = `kb-top cands${(S["tr.on"] && S["tr.to"] === "英语") || this.layout === "wb" ? " noted" : ""}`;
       this.top.innerHTML = `<div class="cs">${comp && list.length ? list.map((c, i) => `<button type="button" class="ca${i ? "" : " hot"}" data-k="cand" data-ins="${i}"><span class="cw">${esc(c.w)}</span>${gloss(c) || any ? `<small class="gloss">${gloss(c) || "&nbsp;"}</small>` : ""}${i === 1 && this.demo ? BOT[S["cand.badge"]] : ""}${c.note || (this.layout === "wb" && c.note) ? `<small>${c.note}</small>` : ""}${S["ai.tag"] && c.tag ? `<small>${c.tag}</small>` : ""}</button>`).join("") : `<span class="none">无候选，按退格修改</span>`}</div><button type="button" class="ti ex${st.panel === "cand" ? " on" : ""}" data-k="expand" aria-label="${st.panel === "cand" ? "收起候选" : "展开候选"}">${icon("keyboard_arrow_down")}</button>`;
+    } else if (st.next) {
+      this.top.className = "kb-top cands";
+      this.top.innerHTML = `<div class="cs">${st.next.map((w, i) => `<button type="button" class="ca" data-k="next" data-ins="${i}"><span class="cw">${esc(w)}</span></button>`).join("")}</div><button type="button" class="ti ex" data-k="next" data-ins="-1" aria-label="关闭">${icon("close")}</button>`;
     } else {
       this.top.className = "kb-top";
       const items = S["tb.items"];
@@ -317,6 +320,7 @@ export class Keyboard {
     if (this.find) return this.findKey("ins", t);
     if (this.translating) { this.st.tr += t; this.drawTop(); } else this.host?.insert(t);
   }
+  suggest(w) { this.st.next = S["ai.next"] ? nextWords(w) : null; }
   commit(i = 0) {
     const { st } = this;
     const c = st.cands[i];
@@ -329,6 +333,7 @@ export class Keyboard {
       st.buf = st.buf.slice(cut).replace(/^'/, "");
     } else st.buf = "";
     st.pick = null;
+    if (!st.buf && !["en", "jp9", "jp26"].includes(L)) this.suggest(c.w);
     if (st.panel === "cand" && !st.buf) return this.closePanel(), this.recalc();
     this.recalc();
   }
@@ -348,7 +353,9 @@ export class Keyboard {
     if (this.find) return this.findKey(k, ins);
     const { st, host, phone } = this;
     const L = this.layout;
+    if (st.next && k !== "next") { st.next = null; this.drawTop(); }
     const go = {
+      next: () => { const w = st.next?.[+ins]; if (w) this.out(w); w ? this.suggest(w) : (st.next = null); this.drawTop(); },
       back: () => {
         if (L === "hand" && this.ink?.length) return this.clearInk(), this.recalc();
         if (st.buf) { st.buf = st.buf.slice(0, -1); st.pick = null; this.recalc(); if (!st.buf && st.panel === "cand") this.closePanel(); return; }

@@ -148,6 +148,7 @@ export const PAGES = {
       sec("候选优化", [
         sw("ai.ctx", "上文词库重排", false, "实验"),
         sw("ai.long", "长词前缀补全", true),
+        sw("ai.next", "联想下一个词", true, "上屏后在工具栏的位置列出接下来可能要打的词，只在手机上算"),
         sw("ai.dedup", "去重后补充次选", true),
         sw("ai.tag", "显示整句来源标签", false),
       ]),
