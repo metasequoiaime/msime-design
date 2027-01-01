@@ -170,7 +170,7 @@ button.row:active::after, .btn:active::after, .chip:active::after, .fab:active::
 .kcap p { margin: 14px 0 0; color: var(--on-surface-variant); font-size: 13px; }
 .kcap kbd { height: 34px; min-width: 40px; border-radius: 10px; font-size: 15px; color: var(--on-surface); }
 .kcap i { font-style: normal; color: var(--on-surface-variant); }
-.snack { position: absolute; z-index: 40; left: 16px; right: 16px; bottom: 34px; padding: 14px 18px; border-radius: 14px; background: var(--inverse-surface); color: var(--inverse-on-surface); font-size: 14px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); animation: up .26s var(--ease); }
+.snack { position: absolute; z-index: 40; left: 16px; right: 16px; bottom: 34px; padding: 14px 18px; border-radius: 20px; background: var(--surface-container-highest); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: 15.5px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); animation: up .26s var(--ease); }
 .in-chat .snack { bottom: 340px; }
 @keyframes up { from { transform: translateY(16px); opacity: 0; } }
 
