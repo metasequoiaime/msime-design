@@ -2,7 +2,6 @@
 import { S } from "./state.js";
 
 const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70;
-export const WAIT = 50, BEGIN = 4;
 const DRIFT = 0.34, SHRINK = 0.4, FADE = 1.4, TAG_FROM = 0.45;
 const live = new Map();
 const mix = (a, b, t) => a + (b - a) * t;
@@ -28,7 +27,6 @@ export class Glide {
   }
   move(dx, dy) {
     const along = dy * this.way;
-    if (S["sc.slideQuiet"] && along >= BEGIN) { this.ime.dropWaiting(); if (!shows("弹出标签")) { this.ime.pop?.remove(); this.ime.pop = null; } }
     if (this.armed && along >= BACK) return true;
     const p = Math.max(0, Math.min(1, (along - START) / (REACH - START), dx ? along / (Math.abs(dx) * STEEP) : 1));
     this.armed = p === 1;
