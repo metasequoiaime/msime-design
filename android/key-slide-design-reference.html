@@ -60,12 +60,13 @@ h1 { font-size:24px; margin:0; } h2 { font-size:14px; margin:0 0 10px; color:var
   <div><h2>滑动输入符号时（可多选，也可都不选）</h2><div class="seg" id="feedback">
     <button data-f="tag" aria-pressed="false">弹出标签</button><button data-f="face" aria-pressed="true">键面替换</button></div></div>
   <div>
+    <label class="sw"><span>滑动时不弹按键气泡<small>点按照常弹出，滑动从头到尾看不到字母气泡</small></span><input type="checkbox" id="quiet" checked></label>
     <label class="sw"><span>深色</span><input type="checkbox" id="dark"></label>
   </div>
   <div><h2>过程分解</h2><div class="strip" id="strip"></div></div>
 </div>
 <script>
-const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70;
+const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70, WAIT = 50, BEGIN = 4;
 const DRIFT = .34, SHRINK = .4, FADE = 1.4, SMALL = 11 / 26;
 const $ = (id) => document.getElementById(id), kb = $("kb"), out = $("out"), bubble = $("bubble"), finger = $("finger");
 const rows = ["q1 w2 e3 r4 t5 y6 u7 i8 o9 p0", "a@ s# d$ f- g& h* j+ k（ l）", "z` x“ c、 v： b； n！ m？"].map((r) => r.split(" "));
@@ -133,7 +134,7 @@ let press = null;
 const chosen = (f) => $("feedback").querySelector(`[data-f=${f}]`).getAttribute("aria-pressed") === "true";
 const tagA = glyph(""), tagB = glyph("");
 bubble.append(tagA, tagB);
-let tagged = null, hiding = 0;
+let tagged = null, hiding = 0, waiting = 0;
 function paintTag(k) {
   if (tagged !== k) return;
   const p = k.shown;
@@ -157,7 +158,9 @@ function down(k, x, y) {
   if (press) up();
   press = { k, x, y, swiped: false }; k.el.classList.add("down");
   hideTag();
-  if ($("pop").checked) showTag(k);
+  clearTimeout(waiting); waiting = 0;
+  if (!$("pop").checked) return;
+  if ($("quiet").checked) waiting = setTimeout(() => { waiting = 0; showTag(k); }, WAIT / speed); else showTag(k);
 }
 function move(x, y) {
   if (!press) return;
@@ -165,6 +168,7 @@ function move(x, y) {
   if (press.swiped && dy < BACK) press.swiped = false;
   if (press.swiped) return;
   const p = progress(dx, dy);
+  if ($("quiet").checked && dy >= BEGIN) { clearTimeout(waiting); waiting = 0; if (!chosen("tag")) hideTag(); }
   if (p > 0) { if (chosen("tag")) showTag(k); else hideTag(); }
   else if (!$("pop").checked) hideTag();
   press.swiped = p === 1;
@@ -173,6 +177,7 @@ function move(x, y) {
 function up(cancelled) {
   if (!press) return;
   const { k, swiped } = press; press = null; k.el.classList.remove("down");
+  if (waiting) { clearTimeout(waiting); waiting = 0; showTag(k); }
   hiding = setTimeout(hideTag, LINGER / speed);
   if (swiped && !cancelled) { k.typed = true; k.target = 1; } else { k.typed = false; k.target = 0; k.w = RETURN; }
   wake(k);

@@ -14,7 +14,7 @@ const GLOSS = { 水杉: "metasequoia", 水: "water", 睡: "sleep", 谁: "who", �
 const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
 import { field, results, SCOPES } from "./find.js";
 import { Erase, Slide } from "./erase.js";
-import { Glide, slideWay } from "./glide.js";
+import { Glide, slideWay, WAIT } from "./glide.js";
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
 
@@ -520,6 +520,7 @@ export class Keyboard {
       clearInterval(this.rep);
       c.n.classList.remove("down");
       c.glide?.end(false);
+      if (this.waiting) { this.dropWaiting(); this.preview(c.n); const tap = this.pop; this.pop = null; setTimeout(() => tap?.remove(), 70); }
       this.pop?.remove();
       this.pop = null;
       if (c.alts) { if (e.type === "pointercancel") return; const v = c.alts.list[c.alts.i]; if (c.alts.tool) return this.press("tool", v[0]); this.flush(); this.out(v); return; }
@@ -540,7 +541,8 @@ export class Keyboard {
       cur = { n, x: e.clientX, y: e.clientY, used: false, steps: 0 };
       n.classList.add("down");
       if (n.dataset.k === "back") try { this.el.setPointerCapture(e.pointerId); } catch { /* 合成事件没有可捕获的指针 */ }
-      this.preview(n);
+      this.dropWaiting();
+      if (S["kb.pop"] && S["sc.slideQuiet"] && slideWay() && n.dataset.hint) { this.pop?.remove(); this.pop = null; this.waiting = setTimeout(() => { this.waiting = 0; if (cur?.n === n) this.preview(n); }, WAIT); } else this.preview(n);
       if (S["kb.haptic"] && e.pointerType === "touch") navigator.vibrate?.(4 + S["kb.hapticN"] * 3);
       this.long = setTimeout(() => { if (!cur) return; if (n.dataset.k === "back" && S["sc.del"]) { if (cur.wipe) return; if (this.wiped) { cur.wipe = new Slide(this, n, cur.y, 1, true); return; } if (this.erase(cur, cur.at ?? cur.x)) { cur.wipe = new Slide(this, n, cur.y, -1, true); return; } } if (!cur.alt && !cur.steps && !cur.hint && this.choices(cur)) return; if (!cur.alt && !cur.steps && this.hold(n.dataset.k, n.dataset.hint)) { cur.used = true; n.classList.remove("down"); this.pop?.remove(); } }, n.dataset.k === "back" ? 320 : 420);
     });
@@ -599,6 +601,7 @@ export class Keyboard {
     cur.erase = er;
     return true;
   }
+  dropWaiting() { clearTimeout(this.waiting); this.waiting = 0; }
   preview(n, always = false) {
     this.pop?.remove();
     this.pop = null;
