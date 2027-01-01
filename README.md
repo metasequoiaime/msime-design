@@ -45,6 +45,7 @@ pnpm run build   # 重新生成各平台参考稿单文件（含 Windows / macOS
 | `android/all-design-reference.html` | Android 界面参考稿构建产物，可直接双击离线打开 |
 | [`android/keyboard/index.html`](android/keyboard/index.html)、`android/src/keyboard.*` | Android 26 键标注稿的 Vite 入口与源码 |
 | `android/keyboard-design-reference.html` | Android 键盘设计参考稿构建产物（深色 / 浅色可切换，411dp 宽 Gboard 规格） |
+| `android/key-slide-design-reference.html` | Android 按键轻扫动画的交互稿（手写单文件，无构建步骤）：可拖动、自动演示、慢放，「弹出标签」「键面替换」可多选 |
 | [`android/README.md`](android/README.md) | Android 键盘参考稿的说明与维护约定 |
 | [`windows/toolbar/index.html`](windows/toolbar/index.html) | Windows 悬浮工具栏默认设计稿源码（悬浮工具栏） |
 | `windows/floating-toolbar-design-reference.html` | Windows 悬浮工具栏默认设计稿构建产物 |

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按键轻扫 · 水杉输入法</title>
+<style>
+:root { --page:#f4f4f8; --ink:#1b1b21; --dim:#62636e; --line:#dcdce4; --card:#fff; --accent:#4a5c92;
+  --kb:#edecf4; --key:#fff; --fn:#cfd5ec; --down:#d9dae3; --shade:#c3c3cd; --sub:#5b5d69; --bubble:#fff; }
+:root.dark { --page:#121318; --ink:#e4e2ea; --dim:#a3a4b0; --line:#33343d; --card:#1c1d23; --accent:#b4c5ff;
+  --kb:#1b1b21; --key:#3a3b44; --fn:#2b3350; --down:#565862; --shade:#0c0c10; --sub:#b2b3bf; --bubble:#4a4b55; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--page); color:var(--ink); }
+body { font:15px/1.5 "Noto Sans SC","PingFang SC",system-ui,sans-serif; display:flex; flex-wrap:wrap; gap:40px; justify-content:center; align-items:flex-start; padding:36px 20px; }
+button, input { font:inherit; color:inherit; }
+.phone { width:411px; border-radius:28px; overflow:hidden; background:var(--card); border:1px solid var(--line); }
+.text { min-height:150px; padding:22px 20px; font-size:22px; line-height:1.5; word-break:break-all; display:flex; align-items:flex-end; }
+.text p { margin:0; } .text p:empty::before { content:"在字母键上按住往下拉"; color:var(--dim); font-size:16px; }
+.text p::after { content:""; display:inline-block; width:2px; height:1.1em; margin-left:2px; vertical-align:-.18em; background:var(--accent); animation:blink 1.06s steps(1) infinite; }
+@keyframes blink { 50% { opacity:0; } }
+.kb { position:relative; background:var(--kb); padding:10px 5px 22px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.row { display:flex; justify-content:center; gap:6px; margin-bottom:9px; }
+.key { position:relative; width:34.7px; height:52px; border-radius:6px; background:var(--key); box-shadow:0 1.7px 0 var(--shade); flex:none; cursor:pointer; }
+.key.down { background:var(--down); }
+.key.fn { background:var(--fn); display:grid; place-items:center; font-size:15px; }
+.clip { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none; }
+.glyph { position:absolute; left:0; top:0; width:0; height:0; will-change:transform,opacity; }
+.glyph span { position:absolute; transform:translate(-50%,-50%); white-space:pre; line-height:1; font-size:26px; }
+.bubble { position:absolute; z-index:3; height:56px; border-radius:8px; background:var(--bubble); box-shadow:0 2px 8px rgb(0 0 0/.28); display:none; overflow:hidden; pointer-events:none; }
+.bubble .glyph span { font-size:32px; }
+.finger { position:absolute; z-index:5; width:40px; height:40px; margin:-20px; border-radius:50%; background:rgb(74 92 146/.25); border:2px solid rgb(74 92 146/.55); pointer-events:none; opacity:0; transition:opacity .15s; }
+.dark .finger { background:rgb(180 197 255/.25); border-color:rgb(180 197 255/.6); }
+.side { width:min(400px,100%); display:grid; gap:24px; }
+h1 { font-size:24px; margin:0; } h2 { font-size:14px; margin:0 0 10px; color:var(--dim); font-weight:500; }
+.seg { display:flex; flex-wrap:wrap; gap:8px; }
+.seg button { border:1px solid var(--line); background:var(--card); border-radius:18px; padding:6px 15px; cursor:pointer; }
+.seg button[aria-pressed=true] { background:var(--accent); color:var(--page); border-color:transparent; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.sw { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+.sw small { display:block; color:var(--dim); font-size:13px; }
+.sw input { width:20px; height:20px; accent-color:var(--accent); flex:none; }
+.strip { display:flex; justify-content:space-between; background:var(--kb); padding:14px; border-radius:12px; }
+@media (max-width:440px) { body { padding:16px 0; gap:24px; } .phone { zoom:.9; } .side { padding:0 16px; } }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="text"><p id="out" aria-live="polite"></p></div>
+  <div class="kb" id="kb"><div class="bubble" id="bubble"></div><div class="finger" id="finger"></div></div>
+</div>
+<div class="side">
+  <h1>按键轻扫</h1>
+  <div><h2>自动演示</h2><div class="seg" id="demo">
+    <button data-d="slow">慢慢拉</button><button data-d="flick">快速甩</button><button data-d="back">拉下去再推回</button><button data-d="word">连续甩</button></div></div>
+  <div><h2>播放速度</h2><div class="seg" id="speed">
+    <button data-v="1" aria-pressed="true">正常</button><button data-v=".4" aria-pressed="false">慢 2.5 倍</button><button data-v=".15" aria-pressed="false">慢 7 倍</button></div></div>
+  <div>
+    <label class="sw"><span>按键气泡<small>按下时弹出字母</small></span><input type="checkbox" id="pop" checked></label>
+  </div>
+  <div><h2>滑动输入符号时（可多选，也可都不选）</h2><div class="seg" id="feedback">
+    <button data-f="tag" aria-pressed="false">弹出标签</button><button data-f="face" aria-pressed="true">键面替换</button></div></div>
+  <div>
+    <label class="sw"><span>深色</span><input type="checkbox" id="dark"></label>
+  </div>
+  <div><h2>过程分解</h2><div class="strip" id="strip"></div></div>
+</div>
+<script>
+const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70;
+const DRIFT = .34, SHRINK = .4, FADE = 1.4, SMALL = 11 / 26;
+const $ = (id) => document.getElementById(id), kb = $("kb"), out = $("out"), bubble = $("bubble"), finger = $("finger");
+const rows = ["q1 w2 e3 r4 t5 y6 u7 i8 o9 p0", "a@ s# d$ f- g& h* j+ k（ l）", "z` x“ c、 v： b； n！ m？"].map((r) => r.split(" "));
+const keys = new Map();
+let speed = 1;
+
+const ruler = document.createElement("canvas").getContext("2d");
+function inkOffset(text) {
+  ruler.font = `26px ${getComputedStyle(document.body).fontFamily}`;
+  const m = ruler.measureText(text);
+  return { x: m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 };
+}
+function glyph(text, inked) {
+  const g = document.createElement("div"), s = document.createElement("span");
+  g.className = "glyph"; s.textContent = text; g.append(s);
+  if (inked) { const o = inkOffset(text); s.style.marginLeft = o.x + "px"; s.style.marginTop = o.y + "px"; }
+  return g;
+}
+function letterKey(pair) {
+  const el = document.createElement("div"), clip = document.createElement("div");
+  el.className = "key"; clip.className = "clip"; el.append(clip);
+  const k = { el, letter: pair[0], symbol: pair.slice(1), shown: 0, v: 0, target: 0, w: FOLLOW, typed: false, leaves: Infinity };
+  k.a = glyph(k.letter); k.b = glyph(k.symbol, true); clip.append(k.a, k.b);
+  return k;
+}
+const mix = (a, b, t) => a + (b - a) * t;
+function paint(k) {
+  const p = k.face ?? k.shown, w = k.el.offsetWidth || 34.7, h = 52;
+  k.a.style.transform = `translate(${w / 2}px,${h / 2 + p * DRIFT * h}px) scale(${1 - SHRINK * p})`;
+  k.a.style.opacity = Math.max(0, 1 - p * FADE);
+  k.b.style.transform = `translate(${mix(w - 8.5, w / 2, p)}px,${mix(11, h / 2, p)}px) scale(${mix(SMALL, 1, p)})`;
+  k.b.style.color = `color-mix(in srgb, var(--ink) ${Math.min(1, Math.max(0, p)) * 100}%, var(--sub))`;
+}
+rows.forEach((r, i) => {
+  const row = document.createElement("div"); row.className = "row";
+  const fn = (t) => { const e = document.createElement("div"); e.className = "key fn"; e.style.width = "55px"; e.textContent = t; e.dataset.fn = t; return e; };
+  if (i === 2) row.append(fn("⇧"));
+  r.forEach((p) => { const k = letterKey(p); keys.set(k.el, k); row.append(k.el); paint(k); });
+  if (i === 2) row.append(fn("⌫"));
+  kb.append(row);
+});
+for (const p of [0, .25, .5, .75, 1]) { const k = letterKey("q1"); k.shown = p; $("strip").append(k.el); paint(k); }
+
+const progress = (dx, dy) => Math.max(0, Math.min(1, (dy - START) / (REACH - START), dx ? dy / (Math.abs(dx) * STEEP) : 1));
+const moving = new Set();
+let last = 0;
+function wake(k) { moving.add(k); if (!last) { last = performance.now(); requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(64, Math.max(0, now - last)) * speed / 1000; last = now;
+  for (const k of moving) {
+    const off = k.shown - k.target, pull = k.v + off * k.w, decay = Math.exp(-k.w * dt);
+    k.shown = k.target + (off + pull * dt) * decay; k.v = (k.v - pull * k.w * dt) * decay;
+    if (Math.abs(k.shown - k.target) < .004 && Math.abs(k.v) < .05) { k.shown = k.target; k.v = 0; }
+    if (k.typed) {
+      if (k.leaves === Infinity && k.shown >= .98) k.leaves = now + LINGER / speed;
+      if (now >= k.leaves) { k.typed = false; k.target = 0; k.w = RETURN; }
+    }
+    k.face = chosen("face") ? k.shown : 0;
+    paint(k); paintTag(k);
+    if (!k.typed && k.shown === k.target && !k.v) moving.delete(k);
+  }
+  if (moving.size) requestAnimationFrame(tick); else last = 0;
+}
+let press = null;
+const chosen = (f) => $("feedback").querySelector(`[data-f=${f}]`).getAttribute("aria-pressed") === "true";
+const tagA = glyph(""), tagB = glyph("");
+bubble.append(tagA, tagB);
+let tagged = null, hiding = 0;
+function paintTag(k) {
+  if (tagged !== k) return;
+  const p = k.shown;
+  tagA.style.transform = `translate(27px,${28 + p * DRIFT * 56}px) scale(${1 - SHRINK * p})`;
+  tagA.style.opacity = Math.max(0, 1 - p * FADE);
+  tagB.style.transform = `translate(27px,${28 - DRIFT * 56 * (1 - p)}px) scale(${mix(.45, 1, p)})`;
+  tagB.style.opacity = Math.min(1, Math.max(0, p));
+}
+function showTag(k) {
+  clearTimeout(hiding);
+  if (tagged === k) return;
+  const a = k.el.getBoundingClientRect(), b = kb.getBoundingClientRect(), z = b.width / kb.offsetWidth;
+  tagged = k; tagA.firstChild.textContent = k.letter; tagB.firstChild.textContent = k.symbol;
+  bubble.style.display = "block"; bubble.style.width = "54px";
+  bubble.style.left = Math.min(355, Math.max(2, (a.left - b.left) / z + k.el.offsetWidth / 2 - 27)) + "px";
+  bubble.style.top = (a.top - b.top) / z - 58 + "px";
+  paintTag(k);
+}
+function hideTag() { clearTimeout(hiding); tagged = null; bubble.style.display = "none"; }
+function down(k, x, y) {
+  if (press) up();
+  press = { k, x, y, swiped: false }; k.el.classList.add("down");
+  hideTag();
+  if ($("pop").checked) showTag(k);
+}
+function move(x, y) {
+  if (!press) return;
+  const dx = x - press.x, dy = y - press.y, k = press.k;
+  if (press.swiped && dy < BACK) press.swiped = false;
+  if (press.swiped) return;
+  const p = progress(dx, dy);
+  if (p > 0) { if (chosen("tag")) showTag(k); else hideTag(); }
+  else if (!$("pop").checked) hideTag();
+  press.swiped = p === 1;
+  k.target = p; k.w = FOLLOW; k.typed = false; k.leaves = Infinity; wake(k);
+}
+function up(cancelled) {
+  if (!press) return;
+  const { k, swiped } = press; press = null; k.el.classList.remove("down");
+  hiding = setTimeout(hideTag, LINGER / speed);
+  if (swiped && !cancelled) { k.typed = true; k.target = 1; } else { k.typed = false; k.target = 0; k.w = RETURN; }
+  wake(k);
+  if (!cancelled) out.textContent = (out.textContent + (swiped ? k.symbol : k.letter)).slice(-60);
+}
+kb.addEventListener("pointerdown", (e) => {
+  stop(); e.preventDefault();
+  const el = e.target.closest(".key"); if (!el) return;
+  if (el.dataset.fn === "⌫") out.textContent = out.textContent.slice(0, -1);
+  const k = keys.get(el); if (!k) return;
+  kb.setPointerCapture(e.pointerId); down(k, e.clientX, e.clientY);
+});
+kb.addEventListener("pointermove", (e) => { if (!running) for (const m of e.getCoalescedEvents?.().slice(-1) ?? [e]) move(m.clientX, m.clientY); });
+kb.addEventListener("pointerup", () => { if (!running) up(); });
+kb.addEventListener("pointercancel", () => { if (!running) up(true); });
+
+let running = 0;
+function stop() { if (running) { running = 0; finger.style.opacity = 0; up(true); } }
+const ease = (t) => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
+async function gesture(letter, path, id) {
+  const k = [...keys.values()].find((v) => v.letter === letter), a = k.el.getBoundingClientRect(), b = kb.getBoundingClientRect(), z = b.width / kb.offsetWidth;
+  const x = a.left + a.width / 2, y = a.top + 14;
+  const at = (d) => { finger.style.left = (x - b.left) / z + "px"; finger.style.top = (y - b.top) / z + d + "px"; };
+  const frame = () => new Promise(requestAnimationFrame);
+  at(0); finger.style.opacity = 1; down(k, x, y);
+  let from = 0;
+  for (const [to, ms] of path) {
+    const t0 = performance.now();
+    for (;;) {
+      const now = await frame(); if (running !== id) return false;
+      const t = Math.min(1, Math.max(0, now - t0) * speed / ms), d = from + (to - from) * ease(t);
+      at(d); move(x, y + d); if (t === 1) break;
+    }
+    from = to;
+  }
+  finger.style.opacity = 0; up(); return true;
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms / speed));
+const plans = {
+  slow: [["e", [[0, 200], [40, 800], [40, 350]], 700]],
+  flick: [["e", [[42, 70]], 700], ["h", [[42, 70]], 700]],
+  back: [["t", [[0, 150], [40, 550], [40, 250], [2, 550], [2, 200]], 700]],
+  word: [["t", [[42, 65]], 90], ["y", [[42, 65]], 90], ["u", [[42, 65]], 90], ["s", [[42, 65]], 90], ["k", [[42, 65]], 90], ["m", [[42, 65]], 400]],
+};
+$("demo").addEventListener("click", async (e) => {
+  const plan = plans[e.target.dataset.d]; if (!plan) return;
+  stop(); const id = running = Math.random();
+  for (const [letter, path, gap] of plan) { if (!await gesture(letter, path, id)) return; await wait(gap); if (running !== id) return; }
+  running = 0;
+});
+$("speed").addEventListener("click", (e) => {
+  if (!e.target.dataset.v) return; speed = +e.target.dataset.v;
+  for (const b of $("speed").children) b.setAttribute("aria-pressed", b === e.target);
+});
+$("feedback").addEventListener("click", (e) => {
+  const on = e.target.getAttribute("aria-pressed"); if (on) e.target.setAttribute("aria-pressed", on === "false");
+});
+$("dark").addEventListener("change", (e) => document.documentElement.classList.toggle("dark", e.target.checked));
+if (matchMedia("(prefers-color-scheme: dark)").matches) { $("dark").checked = true; document.documentElement.classList.add("dark"); }
+</script>
+</body>
+</html>
