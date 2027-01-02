@@ -299,6 +299,7 @@ export const PAGES = {
         sw("kb.num", "数字行", false),
         sw("kb.sphint", "双拼键位提示", false),
         sw("kb.hint", "角标提示", true),
+        sw("kb.shiftHint", "Shift 键显示分词符号", true, "关掉后照样能滑动分词", on("kb.hint")),
         sw("kb.glide", "滑行输入", false),
         seg("kb.pad", "数字键盘顺序", ["123 在上", "789 在上"]),
       ]),

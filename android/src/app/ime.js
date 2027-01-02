@@ -192,7 +192,7 @@ export class Keyboard {
     }
     const inline = this.layout === "en" ? st.buf : this.shownPreedit(S["cand.inline"], S["cand.inlineFull"]);
     if (this.trOn) { this.pre.hidden = true; this.drawExt(); }
-    this.host?.inline?.(this.trOn ? this.res : inline);
+    this.host?.inline?.(this.trOn ? this.res : inline, this.trOn || !inline || st.at === null ? null : this.caretIn(inline));
   }
   candList() { const { st } = this; return st.cands.map((c, i) => ({ ...c, i })).filter((c) => (st.filter === "单字" ? [...c.w].length === 1 : true)); }
   candPage() { const p = this.st.page || 0; return this.candList().slice(p * 20, p * 20 + 20); }

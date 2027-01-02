@@ -12,7 +12,7 @@ export const chatScreen = () => `<header class="bar chat-h"><button type="button
 
 class Host {
   constructor(phone, scr) {
-    Object.assign(this, { phone, scr, t: "", p: 0, a: null, pre: "", past: [], next: [], selecting: false, cut: 0, gone: "" });
+    Object.assign(this, { phone, scr, t: "", p: 0, a: null, pre: "", preAt: null, past: [], next: [], selecting: false, cut: 0, gone: "" });
     this.inp = scr.querySelector(".inp");
     this.draw();
   }
@@ -22,9 +22,10 @@ class Host {
     const s = [...this.t];
     const r = this.range;
     const x = (a, b) => esc(s.slice(a, b).join(""));
-    const pre = this.pre ? `<u>${esc(this.pre)}</u>` : "";
+    const mid = this.pre && this.preAt !== null, here = `<i class="caret${this.cut ? " still" : ""}"></i>`;
+    const pre = mid ? `<u>${esc(this.pre.slice(0, this.preAt))}</u>${here}<u>${esc(this.pre.slice(this.preAt))}</u>` : this.pre ? `<u>${esc(this.pre)}</u>` : "";
     const at = this.p - this.cut;
-    this.inp.innerHTML = s.length === this.cut && !pre ? `<i class="caret"></i><span class="ph0">消息</span>` : r ? `${x(0, r[0])}<mark>${x(...r)}</mark>${x(r[1])}` : `${x(0, at)}${pre}<i class="caret${this.cut ? " still" : ""}"></i>${x(this.p)}`;
+    this.inp.innerHTML = s.length === this.cut && !pre ? `<i class="caret"></i><span class="ph0">消息</span>` : r ? `${x(0, r[0])}<mark>${x(...r)}</mark>${x(r[1])}` : `${x(0, at)}${pre}${mid ? "" : here}${x(this.p)}`;
     this.scr.querySelector(".send").classList.toggle("on", s.length > 0);
     const c = this.inp.querySelector(".caret");
     if (c) this.inp.scrollTop = c.offsetTop - 30;
@@ -64,7 +65,7 @@ class Host {
   copy() { const r = this.range; return r ? [...this.t].slice(...r).join("") : ""; }
   undo() { const x = this.past.pop(); if (x) { this.next.push([this.t, this.p]); [this.t, this.p] = x; this.a = null; this.draw(); } }
   redo() { const x = this.next.pop(); if (x) { this.past.push([this.t, this.p]); [this.t, this.p] = x; this.draw(); } }
-  inline(t) { if (t === this.pre) return; this.pre = t; this.draw(); }
+  inline(t, at = null) { if (t === this.pre && at === this.preAt) return; this.pre = t; this.preAt = at; this.draw(); }
   enter() { this.send(); }
   add(html, cls = "") { const m = this.scr.querySelector(".msgs"); m.insertAdjacentHTML("beforeend", `<p class="msg me ${cls}">${html}</p>`); m.scrollTop = 1e6; }
   send() { const t = this.t.trim(); if (!t) return; this.add(esc(t)); this.t = ""; this.p = 0; this.a = null; this.past = []; this.draw(); }
