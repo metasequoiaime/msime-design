@@ -373,7 +373,7 @@ export class Keyboard {
             symfull: () => this.openPanel("symfull"),
       abc: () => { if (st.panel === "emoji") st.sub = null;
         if (st.panel || this.el.querySelector(".sizer")) return this.closePanel(); st.sub = null; this.layoutChanged(); },
-      globe: () => { if (st.sub) { st.sub = null; return this.layoutChanged(); } if (S["kb.layout"] === "en") set("kb.layout", this.cn || "qp26"); else { this.cn = S["kb.layout"]; set("kb.layout", "en"); } host?.badge?.(S["kb.layout"] === "en" ? "EN" : "中"); },
+      globe: () => { if (st.sub) { st.sub = null; return this.layoutChanged(); } if (S["kb.layout"] === "en") set("kb.layout", this.cn || "qp26"); else { this.cn = S["kb.layout"]; st.plain = true; set("kb.layout", "en"); } host?.badge?.(S["kb.layout"] === "en" ? "EN" : "中"); },
       emoji: () => { this.flush(); this.out(ins); },
       dot: () => { this.flush(); this.out(ins); },
       ins: () => {
@@ -383,7 +383,7 @@ export class Keyboard {
         else if (st.sub === "sym" && !st.symLock && !/[0-9]/.test(ins)) { st.sub = null; this.layoutChanged(); }
       },
       "quick-do": () => { this.closePanel(); phone?.snack(`参考稿没有接引擎：${ins} 开头即进入这个模式`); },
-      lang: () => { this.closeMenu(); if (ins === "sys") return this.imeCard(); if (ins === "中文") return set("kb.layout", this.cn || "qp26"); if (!["en", "jp26"].includes(S["kb.layout"])) this.cn = S["kb.layout"]; set("kb.layout", ins === "英文" ? "en" : "jp26"); },
+      lang: () => { this.closeMenu(); if (ins === "sys") return this.imeCard(); if (ins === "中文") return set("kb.layout", this.cn || "qp26"); if (!["en", "jp26"].includes(S["kb.layout"])) this.cn = S["kb.layout"]; st.plain = false; set("kb.layout", ins === "英文" ? "en" : "jp26"); },
       side: () => { const f = ins; const seg = st.segs[0]; const n = f.length; if (n < seg.k.length) st.buf = `${st.buf.slice(0, n)}'${st.buf.slice(n)}`; st.pick = f; this.recalc(); },
       cand: () => this.commit(+ins),
       expand: () => (st.panel === "cand" ? this.closePanel() : this.openPanel("cand")),
@@ -438,6 +438,7 @@ export class Keyboard {
       const c = st.shift ? k.toUpperCase() : k;
       if (st.shift) { st.shift = 0; this.drawArea(); }
       if (/[a-z]/i.test(k) && L !== "en" && c !== k) { this.flush(); return this.out(c); }
+      if (L === "en" && st.plain && S["sc.plainEn"]) return this.out(c);
       return /[a-z']/i.test(k) ? this.type(c) : this.out(k);
     }
     if (L === "zy" && !ZKEY[k]) return;
@@ -490,7 +491,7 @@ export class Keyboard {
   choices(cur) {
     const { n } = cur, { k, hint } = n.dataset;
     if (k === "emoji") return this.toolPop(cur), true;
-    if (!hint || k.length !== 1) return false;
+    if (!hint || k.length !== 1 || k === "'") return false;
     const list = /[a-z]/.test(k) ? [hint, k.toUpperCase()] : [hint];
     this.pop?.remove();
     const a = this.el.getBoundingClientRect(), b = n.getBoundingClientRect(), z = a.width / this.el.offsetWidth, w = 42 * list.length + 8;
@@ -591,7 +592,7 @@ export class Keyboard {
       if (hint && slideWay()) { const g = (cur.glide ||= Glide.of(this, cur.n)); if (g.move(dx, dy)) clearTimeout(this.long); cur.hint = g.armed; }
     });
     // 上滑与滑动结束的收尾先于通用抬起处理
-    this.el.addEventListener("pointerup", () => { if (!cur) return; if (cur.slid) cur.used = true; cur.glide?.end(cur.hint); if (cur.hint) { cur.used = true; this.flush(); this.out(cur.n.dataset.hint); } if (cur.n.dataset.k === "kuten" && cur.alt) { cur.used = true; this.flush(); this.out(cur.alt); } }, true);
+    this.el.addEventListener("pointerup", () => { if (!cur) return; if (cur.slid) cur.used = true; cur.glide?.end(cur.hint); if (cur.hint) { cur.used = true; if (["shift", "'"].includes(cur.n.dataset.k) && st.buf) this.press("'"); else { this.flush(); this.out(cur.n.dataset.hint); } } if (cur.n.dataset.k === "kuten" && cur.alt) { cur.used = true; this.flush(); this.out(cur.alt); } }, true);
     this.el.addEventListener("click", (e) => {
       const n = e.target.closest("[data-k]");
       if (!n || (n.classList.contains("k") && e.detail)) return;

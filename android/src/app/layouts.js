@@ -31,10 +31,11 @@ const bottom = (name, st, { split, cn = true, jp } = {}) => {
 
 function letters(st, name, deco = () => ({}), { split, cn = true, semi, jp, py } = {}) {
   const up = st.shift || S["kb.case"] === "大写" ? (c) => c.toUpperCase() : (c) => c;
-  const cut = (s) => [...s].map((c, i, a) => (split && i === Math.ceil(a.length / 2) ? '<i class="gap"></i>' : "") + key(c, up(c), { hint: HINT[c] && mark(HINT[c], cn), ...deco(c) })).join("");
+  const cut = (s) => [...s].map((c, i, a) => (split && i === Math.ceil(a.length / 2) ? '<i class="gap"></i>' : "") + key(c, up(c), { hint: !cn && c === "c" ? "/" : HINT[c] && mark(HINT[c], cn), ...deco(c) })).join("");
   const num = S["kb.num"] ? row([..."1234567890"].map((c) => key(c, c, { ins: c, cls: "num" })).join(""), "nums") : "";
   const tenth = semi ? key(";", ";", deco(";")) : jp ? key("-", "ー") : "";
-  const first = py && st.buf ? key("'", "分词", { w: F, cls: "fn sm" }) : key("shift", icon("shift"), { w: F, cls: `fn ic${st.shift ? " on" : ""}`, label: "Shift" });
+  const quote = jp ? "" : "'";
+  const first = py && st.buf ? key("'", "分词", { w: F, hint: quote, cls: "fn sm" }) : key("shift", icon("shift"), { w: F, hint: quote, cls: `fn ic${st.shift ? " on" : ""}`, label: "Shift，滑动分词" });
   return num + row(cut("qwertyuiop")) + row(cut("asdfghjkl") + tenth, tenth ? "" : "r2") + row(first + cut("zxcvbnm") + back()) + bottom(name, st, { split, cn, jp });
 }
 
