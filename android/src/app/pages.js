@@ -55,7 +55,7 @@ export const GROUPS = [
 export const PAGES = {
   input: {
     title: "输入", icon: "keyboard",
-    sub: "输入方案、模糊音、标点",
+    sub: "全拼、双拼、五笔、模糊音、标点",
     sections: [
       sec("", [seg("input.lang", "输入语言", ["中文", "日文"]), custom("schemes", is("input.lang", "中文"))]),
       sec("五笔", [
