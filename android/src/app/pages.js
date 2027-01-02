@@ -139,7 +139,7 @@ export const PAGES = {
   },
   ai: {
     title: "整句与联想", icon: "wand_stars",
-    sub: "整句模型、联想下一个词、云候选",
+    sub: "整句、下一个词、云候选、AI 联想",
     sections: [
       sec("整句", [
         custom("engines"),
@@ -181,7 +181,7 @@ export const PAGES = {
   },
   translation: {
     title: "翻译与英文候选", icon: "translate",
-    sub: "边打边译、候选译文与音标",
+    sub: "边打边译、候选译文、翻译服务",
     sections: [
       sec("翻译框", [
         sw("trb.on", "边打边译", false, "点工具栏的「翻译」，打的字译好写进输入框"),
@@ -424,7 +424,7 @@ export const PAGES = {
   // 与桌面端一致：手动上传快照、按设备恢复，没有自动同步
   sync: {
     title: "数据同步", icon: "sync",
-    sub: "用自己的网盘备份和恢复",
+    sub: "用 WebDAV 或 S3 备份和恢复",
     sections: [
       sec("", [custom("upload")], syncing),
       sec("", [custom("cloud")], syncing),
@@ -457,7 +457,7 @@ export const PAGES = {
       sec("基本功能", [
         nav("输入方案", "input", { desc: "全拼、双拼、五笔等" }),
         nav("辅助码", "helpcode", { desc: "用形码筛选候选" }),
-        nav("整句与联想", "ai", { desc: "整句模型、联想下一个词、云候选" }),
+        nav("整句与联想", "ai", { desc: "整句、下一个词、云候选、AI 联想" }),
         nav("翻译与英文候选", "translation", { desc: "给候选词附上译文" }),
       ]),
       sec("文档", [act("使用文档", { icon: "open_in_new", snack: "已在浏览器打开" }), act("常见问题（FAQ）", { icon: "open_in_new", snack: "已在浏览器打开" }), act("重新查看引导", { icon: "waving_hand", go: "welcome" })]),
