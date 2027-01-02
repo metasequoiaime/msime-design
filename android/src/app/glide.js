@@ -1,7 +1,7 @@
 /* 字母键轻扫输入符号：进度跟着手指走，键面与气泡各自可开可关，参数与安卓端一致。 */
 import { S } from "./state.js";
 
-const START = 10, REACH = 28, BACK = 20, STEEP = 2, FOLLOW = 60, RETURN = 30, LINGER = 70;
+const START = 10, LETTER = { reach: 28, back: 20, steep: 2 }, SHIFT = { reach: 18, back: 13, steep: 1 }, FOLLOW = 60, RETURN = 30, LINGER = 70;
 const DRIFT = 0.34, SHRINK = 0.4, FADE = 1.4, TAG_FROM = 0.45;
 const live = new Map();
 const mix = (a, b, t) => a + (b - a) * t;
@@ -24,11 +24,16 @@ export class Glide {
     this.n = n;
     this.way = slideWay();
     this.tag = null;
+    this.along = 0;
+    this.shift = ["shift", "'"].includes(n.dataset.k);
+    this.go = this.shift ? SHIFT : LETTER;
   }
+  /** Shift 键滑出去了却没滑到位：松手什么也不做 */
+  get halfway() { return this.shift && !this.armed && this.along >= SHIFT.back; }
   move(dx, dy) {
-    const along = dy * this.way;
-    if (this.armed && along >= BACK) return true;
-    const p = Math.max(0, Math.min(1, (along - START) / (REACH - START), dx ? along / (Math.abs(dx) * STEEP) : 1));
+    const along = (this.along = dy * this.way);
+    if (this.armed && along >= this.go.back) return true;
+    const p = Math.max(0, Math.min(1, (along - START) / (this.go.reach - START), dx ? along / (Math.abs(dx) * this.go.steep) : 1));
     this.armed = p === 1;
     if (!p && !this.shown && !this.target) return false;
     this.target = p;

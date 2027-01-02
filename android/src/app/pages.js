@@ -212,7 +212,7 @@ export const PAGES = {
     sections: [
       sec("手势", [
         sw("sc.voice", "长按空格语音输入", true),
-        sw("sc.spaceMove", "空格键滑动移动光标", true),
+        sw("sc.spaceMove", "空格滑动移动光标", true, "移动输入框里的光标，组字时移动拼写里的光标"),
         sw("sc.plainEn", "地球键切到英文后直接上屏", false, "不出候选；要英文联想，长按地球键选「英文」"),
         sel("sc.slide", "字母键滑动符号", ["关闭", "向下滑动", "向上滑动"], "向下滑动"),
         chips("sc.slideShow", "滑动输入符号时", ["弹出标签", "键面替换"], ["键面替换"]),
@@ -274,6 +274,7 @@ export const PAGES = {
       ]),
       sec("预编辑", [
         seg("cand.pre", "候选栏预编辑", ["原始按键", "拼音分词", "不显示"], "拼音分词"),
+        sw("cand.caret", "组字时显示光标", true, "候选栏的拼写里画出光标。关着时只在光标离开末尾后才画"),
         sw("cand.preFull", "候选栏双拼显示全拼", true, "双拼时候选栏的预编辑换成全拼", is("input.scheme", "双拼")),
         seg("cand.inline", "输入框预编辑", ["原始按键", "拼音分词", "不显示"], "拼音分词"),
         sw("cand.inlineFull", "输入框双拼显示全拼", false, "双拼时输入框里的预编辑换成全拼", is("input.scheme", "双拼")),

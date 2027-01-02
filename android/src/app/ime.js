@@ -15,6 +15,7 @@ const ZKEY = Object.fromEntries(ZHUYIN_ROWS.flat());
 import { field, results, SCOPES } from "./find.js";
 import { Erase, Slide } from "./erase.js";
 import { Glide, slideWay } from "./glide.js";
+import { Pad } from "./pad.js";
 const KEEP_KEYS = new Set(["cand"]); // 占用键区、保留候选栏的面板
 const LIT = { 1: "一", 2: "丨", 3: "丿", 4: "丶", 5: "乛", "*": "＊" };
 
@@ -39,7 +40,7 @@ export class Keyboard {
     Object.assign(this, { el, host, phone, still, fixed: layout, mode, demo });
     this.clips = CLIPS.map((c) => ({ ...c }));
     this.recent = [];
-    this.st = { buf: "", shift: 0, cands: [], pick: null, panel: null, sub: sub || null, tr: "" };
+    this.st = { buf: "", at: null, shift: 0, cands: [], pick: null, panel: null, sub: sub || null, tr: "" };
     el.classList.add("kb");
     el.innerHTML = `<div class="kb-ext" hidden></div><div class="kb-main"><div class="pre" hidden></div><div class="kb-top"></div><div class="kb-area"></div><div class="kb-panel" hidden></div></div><div class="gut" hidden></div><div class="kb-foot"><i></i></div>`;
     for (const n of ["ext", "top", "area", "panel"]) this[n] = el.querySelector(`.kb-${n}`);
@@ -136,13 +137,39 @@ export class Keyboard {
     this.el.style.setProperty("--rows", rowsOf(this.layout));
     if (this.layout === "hand") this.mountInk();
   }
+  /** 组字光标画在显示串的哪里：逐键对应；双拼显示全拼时，音节中间落在声母后面 */
+  caretIn(shown) {
+    const { st } = this;
+    if (st.at === null) return shown.length;
+    const bare = (t) => t.replaceAll("'", "").toLowerCase();
+    const walk = (keys, text) => { let i = 0; for (const c of keys) { if (c === "'") { if (text[i] === "'") i++; continue; } while (text[i] === "'") i++; if (i < text.length) i++; } return i; };
+    const head = st.buf.slice(0, st.at);
+    if (bare(st.buf) === bare(shown)) return walk(head, shown);
+    const split = (st.typed || st.buf).split("'"), full = shown.split("'");
+    let left = bare(head).length, pos = 0;
+    for (let i = 0; i < split.length && i < full.length; i++) {
+      if (left <= split[i].length) return pos + (left === split[i].length ? full[i].length : left ? (/^[zcs]h/.test(full[i]) ? 2 : 1) : 0);
+      left -= split[i].length;
+      pos += full[i].length + 1;
+    }
+    return shown.length;
+  }
+  /** 组字光标左右移 d 个键，碰到头尾就停 */
+  seek(d) {
+    const { st } = this;
+    const to = Math.max(0, Math.min(st.buf.length, (st.at ?? st.buf.length) + d));
+    st.at = to === st.buf.length ? null : to;
+    this.drawTop();
+  }
   drawTop() {
     if (this.find) return this.drawFind();
     const { st } = this;
     const comp = this.composing && (st.cands.length || st.preedit);
     const above = this.composing && st.preedit ? this.shownPreedit(S["cand.pre"], S["cand.preFull"]) : "";
     this.pre.hidden = !above;
-    this.pre.textContent = above;
+    const at = above ? this.caretIn(above) : 0;
+    if (above && (S["cand.caret"] || st.at !== null)) this.pre.innerHTML = `${esc(above.slice(0, at))}<i class="caret"></i>${esc(above.slice(at))}`;
+    else this.pre.textContent = above;
     if (st.panel === "cand") {
       const all = this.candList(), pages = Math.max(1, Math.ceil(all.length / 20));
       st.page = Math.min(st.page || 0, pages - 1);
@@ -332,12 +359,14 @@ export class Keyboard {
       const cut = st.len && (L === "zy" || L.startsWith("sp-")) ? st.len.slice(0, c.n).reduce((a, b) => a + b, 0) : st.segs[c.n].at;
       st.buf = st.buf.slice(cut).replace(/^'/, "");
     } else st.buf = "";
+    st.at = null;
     st.pick = null;
     if (!st.buf && !["en", "jp9", "jp26"].includes(L)) this.suggest(c.w);
     if (st.panel === "cand" && !st.buf) return this.closePanel(), this.recalc();
     this.recalc();
   }
   recalc() {
+    if (!this.st.buf) this.st.at = null;
     const had = !!this.st.sides;
     this.compute();
     this.drawTop();
@@ -346,7 +375,14 @@ export class Keyboard {
     if (this.st.panel === "cand" || (this.layout === "qp9" && (had || this.st.sides))) this.drawArea();
     if (this.st.panel && !KEEP_KEYS.has(this.st.panel)) this.top.hidden = true;
   }
-  type(c) { this.st.buf += c; this.st.pick = null; this.recalc(); }
+  type(c) {
+    const { st } = this;
+    const at = st.at ?? st.buf.length;
+    st.buf = st.buf.slice(0, at) + c + st.buf.slice(at);
+    if (st.at !== null) st.at += c.length;
+    st.pick = null;
+    this.recalc();
+  }
   flush() { if (this.composing) { if (this.layout === "en") { this.out(this.st.buf); this.st.buf = ""; } else { let g = 12; while (this.st.buf && this.st.cands.length && g--) this.commit(0); this.st.buf = ""; } this.recalc(); } }
 
   press(k, ins = "") {
@@ -358,14 +394,15 @@ export class Keyboard {
       next: () => { const w = st.next?.[+ins]; if (w) this.out(w); w ? this.suggest(w) : (st.next = null); this.drawTop(); },
       back: () => {
         if (L === "hand" && this.ink?.length) return this.clearInk(), this.recalc();
-        if (st.buf) { st.buf = st.buf.slice(0, -1); st.pick = null; this.recalc(); if (!st.buf && st.panel === "cand") this.closePanel(); return; }
+        if (st.buf) { const at = st.at ?? st.buf.length; if (!at) return; st.buf = st.buf.slice(0, at - 1) + st.buf.slice(at); if (st.at !== null) st.at = at - 1; st.pick = null; this.recalc(); if (!st.buf && st.panel === "cand") this.closePanel(); return; }
         if (this.translating && st.tr) { st.tr = [...st.tr].slice(0, -1).join(""); return this.drawTop(); }
         host?.back();
       },
       clear: () => { if (L === "hand") { this.clearInk(); return this.recalc(); } st.buf = ""; this.recalc(); },
       undo: () => { if (L === "hand" && !st.panel) { this.ink.pop(); this.drawInk(); this.recognize(); } else host?.undo(); },
       redo: () => host?.redo(),
-      shift: () => { st.shift = st.shift ? 0 : 1; this.drawArea(); },
+      // 单击只大写下一个字母，再按一下取消；400 毫秒内连按两下才锁定
+      shift: () => { const now = Date.now(); const twice = now - (this.cap0 || 0) <= 400; this.cap0 = twice || st.shift === 2 ? 0 : now; st.shift = twice ? 2 : st.shift ? 0 : 1; this.drawArea(); },
       space: () => { if (st.buf || (L === "hand" && st.cands.length)) { if (st.cands.length) this.commit(0); } else { const now = Date.now(); if (S["input.dbl"] && now - (this.sp0 || 0) < 320 && host?.prev?.() === " ") { host.back(); this.out(L === "en" ? "." : "。"); this.sp0 = 0; } else { this.out(ins || " "); this.sp0 = now; } } },
       enter: () => { if (st.buf) { this.out(["jp9", "zy", "st"].includes(L) ? st.preedit : L === "qp9" || L === "qp14" || L === "qp18" ? st.preedit.replace(/'/g, "") : L === "jp26" ? st.preedit : st.buf); st.buf = ""; return this.recalc(); } if (this.translating && st.tr) return this.press("trput"); host?.enter(); },
       sym: () => { this.flush(); st.symEn = L === "en"; st.sub = "sym"; st.symLock = false; this.compute(); this.draw(); },
@@ -436,7 +473,8 @@ export class Keyboard {
     if (L === "jp9") { st.buf += ins || k; return this.recalc(); }
     if (L === "en" || L === "jp26" || this.st.shift) {
       const c = st.shift ? k.toUpperCase() : k;
-      if (st.shift) { st.shift = 0; this.drawArea(); }
+      this.cap0 = 0;
+      if (st.shift === 1) { st.shift = 0; this.drawArea(); }
       if (/[a-z]/i.test(k) && L !== "en" && c !== k) { this.flush(); return this.out(c); }
       if (L === "en" && st.plain && S["sc.plainEn"]) return this.out(c);
       return /[a-z']/i.test(k) ? this.type(c) : this.out(k);
@@ -534,6 +572,7 @@ export class Keyboard {
       c.wipe?.end(e.type !== "pointercancel");
       if (c.erase) return c.erase.end(e.type !== "pointercancel");
       if (c.wipe) return;
+      c.pad?.end();
       if (e.type === "pointercancel" || c.used) return;
       this.wiped = null;
       this.press(c.n.dataset.k, c.alt || c.n.dataset.ins || (c.n.dataset.flick ? c.n.dataset.flick[0] : ""));
@@ -547,7 +586,7 @@ export class Keyboard {
       if (cur) this.up({ type: "pointerup" });
       cur = { n, x: e.clientX, y: e.clientY, used: false, steps: 0 };
       n.classList.add("down");
-      if (n.dataset.k === "back") try { this.el.setPointerCapture(e.pointerId); } catch { /* 合成事件没有可捕获的指针 */ }
+      if (["back", "space"].includes(n.dataset.k)) try { this.el.setPointerCapture(e.pointerId); } catch { /* 合成事件没有可捕获的指针 */ }
       this.preview(n);
       if (S["kb.haptic"] && e.pointerType === "touch") navigator.vibrate?.(4 + S["kb.hapticN"] * 3);
       this.long = setTimeout(() => { if (!cur) return; if (n.dataset.k === "back" && S["sc.del"]) { if (cur.wipe) return; if (this.wiped) { cur.wipe = new Slide(this, n, cur.y, 1, true); return; } if (this.erase(cur, cur.at ?? cur.x)) { cur.wipe = new Slide(this, n, cur.y, -1, true); return; } } if (!cur.alt && !cur.steps && !cur.hint && this.choices(cur)) return; if (!cur.alt && !cur.steps && this.hold(n.dataset.k, n.dataset.hint)) { cur.used = true; n.classList.remove("down"); this.pop?.remove(); } }, n.dataset.k === "back" ? 320 : 420);
@@ -566,7 +605,7 @@ export class Keyboard {
         if (k === "kuten" && i) cur.alt = flick[i];
         return;
       }
-      if (k === "space" && S["sc.spaceMove"] && (Math.abs(dx) > 14 || cur.steps)) { const s = Math.trunc(dx / 9); if (s !== cur.steps) { this.host?.move(s - cur.steps); cur.steps = s || 0.1; } clearTimeout(this.long); cur.slid = true; return; }
+      if (k === "space" && S["sc.spaceMove"] && !this.find) { if (!cur.pad && (Math.abs(dx) > 16 || Math.abs(dy) > 24)) { clearTimeout(this.long); cur.pad = new Pad(this, e, Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx) * (Math.abs(dx) - 16), 0] : [0, Math.sign(dy) * (Math.abs(dy) - 24)]); cur.slid = true; } else cur.pad?.move(e); return; }
       if (cur.alts) { const t = cur.alts; t.i = Math.max(0, Math.min(t.list.length - 1, Math.floor((e.clientX - t.x) / (42 * t.z)))); this.pop?.querySelectorAll("i").forEach((x, j) => x.classList.toggle("on", j === t.i)); return; }
       if (cur.wipe) {
         // 往左和往上先滑哪边就算哪边
@@ -592,7 +631,7 @@ export class Keyboard {
       if (hint && slideWay()) { const g = (cur.glide ||= Glide.of(this, cur.n)); if (g.move(dx, dy)) clearTimeout(this.long); cur.hint = g.armed; }
     });
     // 上滑与滑动结束的收尾先于通用抬起处理
-    this.el.addEventListener("pointerup", () => { if (!cur) return; if (cur.slid) cur.used = true; cur.glide?.end(cur.hint); if (cur.hint) { cur.used = true; if (["shift", "'"].includes(cur.n.dataset.k) && st.buf) this.press("'"); else { this.flush(); this.out(cur.n.dataset.hint); } } if (cur.n.dataset.k === "kuten" && cur.alt) { cur.used = true; this.flush(); this.out(cur.alt); } }, true);
+    this.el.addEventListener("pointerup", () => { if (!cur) return; cur.pad?.end(); if (cur.slid || cur.glide?.halfway) cur.used = true; cur.glide?.end(cur.hint); if (cur.hint) { cur.used = true; if (["shift", "'"].includes(cur.n.dataset.k) && st.buf) this.press("'"); else { this.flush(); this.out(cur.n.dataset.hint); } } if (cur.n.dataset.k === "kuten" && cur.alt) { cur.used = true; this.flush(); this.out(cur.alt); } }, true);
     this.el.addEventListener("click", (e) => {
       const n = e.target.closest("[data-k]");
       if (!n || (n.classList.contains("k") && e.detail)) return;

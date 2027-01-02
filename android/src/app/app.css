@@ -438,6 +438,10 @@ button.ti:active { background: color-mix(in srgb, currentColor 16%, transparent)
 .k.fn .cap-k { background: var(--kb-fn); }
 .k.acc .cap-k { background: var(--kb-fn); }
 .k.down .cap-k { background: var(--kb-key-pressed); }
+.cap-k > * { transition: opacity .2s; }
+.pad-on .cap-k > * { opacity: 0; transition-duration: .12s; }
+.pre .caret { display: inline-block; width: 1.5px; height: 18px; margin: 0 -.75px; vertical-align: -4px; background: currentColor; }
+.k.lock .cap-k::after { content: ""; position: absolute; left: calc(50% - 5px); bottom: 9px; width: 10px; height: 1.8px; border-radius: 1px; background: currentColor; }
 .k.fn.down .cap-k { background: var(--kb-fn-pressed); }
 .k.acc.down .cap-k { background: var(--kb-fn-pressed); }
 .k.fn.on .cap-k { background: var(--kb-accent); color: var(--kb-on-accent); }

@@ -38,6 +38,27 @@ class Host {
   erase(n) { this.cut = 0; if (n) { this.a = this.p - n; this.back(); } else this.draw(); }
   prev() { return [...this.t][this.p - 1]; }
   move(d) { if (!this.selecting) this.a = null; this.p = Math.max(0, Math.min([...this.t].length, this.p + d)); this.draw(); }
+  /** 光标上下换一行，落到横向最近的字；已在首行或末行时到头 */
+  line(d) {
+    const from = this.inp.querySelector(".caret").getBoundingClientRect();
+    const mid = from.top + from.height / 2;
+    const walker = document.createTreeWalker(this.inp, NodeFilter.SHOW_TEXT);
+    const spots = [];
+    let i = 0;
+    for (let n; (n = walker.nextNode());) for (let o = 0; o < n.data.length; i++) {
+      const len = n.data.codePointAt(o) > 0xffff ? 2 : 1;
+      const r = document.createRange();
+      r.setStart(n, o);
+      r.setEnd(n, (o += len));
+      const b = r.getBoundingClientRect();
+      const y = b.top + b.height / 2;
+      if ((y - mid) * d > from.height / 2) spots.push([y, b.left, i], [y, b.right, i + 1]);
+    }
+    if (!this.t) return;
+    const near = Math.min(...spots.map((s) => Math.abs(s[0] - mid)));
+    const row = spots.filter((s) => Math.abs(s[0] - mid) < near + from.height / 2).sort((a, b) => Math.abs(a[1] - from.left) - Math.abs(b[1] - from.left));
+    this.move((row[0]?.[2] ?? (d < 0 ? 0 : [...this.t].length)) - this.p);
+  }
   toggleSel() { this.selecting = !this.selecting; this.a = this.selecting ? this.p : null; this.draw(); }
   all() { this.a = 0; this.p = [...this.t].length; this.selecting = this.p > 0; this.draw(); }
   copy() { const r = this.range; return r ? [...this.t].slice(...r).join("") : ""; }
