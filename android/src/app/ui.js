@@ -122,7 +122,7 @@ export class Phone {
       <div class="find"><label class="searchbar">${icon("search")}<input class="find-i" type="text" placeholder="搜索设置" aria-label="搜索设置" value="${esc(this.q)}" autocomplete="off" spellcheck="false"><button type="button" class="ib" data-clear aria-label="清除" ${this.q ? "" : "hidden"}>${icon("close")}</button></label></div>
       <div class="find-r" ${this.q ? "" : "hidden"}>${this.results(this.q)}</div>
       <div class="nav-l" ${this.q ? "hidden" : ""}>
-      ${GROUPS.map(([g, ids]) => `<h2 class="cap">${g}</h2><div class="grp">${ids.map((id) => { const p = PAGES[id]; return `<div class="w"><button type="button" class="row nav" data-go="p/${id}"><span class="tile">${icon(p.icon)}</span><span class="row-x"><span class="row-t">${p.title}</span><span class="row-d" data-sub="${id}">${esc(p.sub(S, helpers))}</span></span></button></div>`; }).join("")}</div>`).join("")}</div>
+      ${GROUPS.map(([g, ids]) => `<h2 class="cap">${g}</h2><div class="grp">${ids.map((id) => { const p = PAGES[id]; return `<div class="w"><button type="button" class="row nav" data-go="p/${id}"><span class="tile">${icon(p.icon)}</span><span class="row-x"><span class="row-t">${p.title}</span><span class="row-d">${p.sub}</span></span></button></div>`; }).join("")}</div>`).join("")}</div>
     </div>${this.dual ? "" : `<button type="button" class="fab" data-chat="" ${this.q ? "hidden" : ""}>${icon("keyboard")}<span>试一试</span></button>`}`;
   }
 
@@ -192,7 +192,6 @@ export class Phone {
     const { scr } = this;
     if (!scr) return;
     if (k === "*") { if (this.route !== "chat") this.show(this.route, {}, 0); return; }
-    for (const n of scr.querySelectorAll("[data-sub]")) n.textContent = PAGES[n.dataset.sub].sub(S, helpers);
     if (this.route === "welcome" && k === "kb.layout") this.show("welcome", {}, 0);
     if (!this.route.startsWith("p/")) return;
     for (const n of scr.querySelectorAll(`[data-toggle="${k}"]`)) n.setAttribute(n.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed", !!S[k]);

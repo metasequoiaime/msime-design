@@ -55,7 +55,7 @@ export const GROUPS = [
 export const PAGES = {
   input: {
     title: "输入", icon: "keyboard",
-    sub: (s) => `${s["input.lang"] === "中文" ? s["input.scheme"] : "日文"} · 调频${s["input.freq"]}`,
+    sub: "输入方案、模糊音、标点",
     sections: [
       sec("", [seg("input.lang", "输入语言", ["中文", "日文"]), custom("schemes", is("input.lang", "中文"))]),
       sec("五笔", [
@@ -116,7 +116,7 @@ export const PAGES = {
   },
   helpcode: {
     title: "辅助码", icon: "tag",
-    sub: (s) => [s["help.tail"] !== "关" || s["help.mid"] !== "关" ? "双拼" : "", s["help.qp"] && "全拼"].filter(Boolean).join("、") || "已关闭",
+    sub: "用字形码筛选同音字",
     sections: [
       sec("双拼", [
         seg("help.tail", "末尾辅助码", TAIL, "引导键式", { desc: (s) => ({ "引导键式": "打完整串拼音，按引导键，再敲一到两位辅助码", "直接紧跟式": "打完整串拼音，接着敲一位；要敲两位，其中一位用大写" })[s["help.tail"]] || "" }),
@@ -138,8 +138,8 @@ export const PAGES = {
     ],
   },
   ai: {
-    title: "整句与云候选", icon: "wand_stars",
-    sub: (s) => [s["ai.tri"] && "Trigram", (s["ai.nn"] || s["ai.nnFast"]) && "神经网络", s["ai.cloud"] && "云候选", s["ai.on"] && "AI 联想"].filter(Boolean).join(" · "),
+    title: "整句与联想", icon: "wand_stars",
+    sub: "整句模型、联想下一个词、云候选",
     sections: [
       sec("整句", [
         custom("engines"),
@@ -181,7 +181,7 @@ export const PAGES = {
   },
   translation: {
     title: "翻译与英文候选", icon: "translate",
-    sub: (s) => (s["tr.on"] ? `中文 → ${s["tr.to"]}` : "已关闭"),
+    sub: "边打边译、候选译文与音标",
     sections: [
       sec("翻译框", [
         sw("trb.on", "边打边译", false, "点工具栏的「翻译」，打的字译好写进输入框"),
@@ -208,7 +208,7 @@ export const PAGES = {
   },
   shortcut: {
     title: "快捷键", icon: "keyboard_command_key",
-    sub: () => "手势与外接键盘",
+    sub: "键盘手势、外接键盘",
     sections: [
       sec("手势", [
         sw("sc.voice", "长按空格语音输入", true),
@@ -241,7 +241,7 @@ export const PAGES = {
   },
   dict: {
     title: "词库", icon: "menu_book",
-    sub: () => "全拼 412,806 条 · 用户词 2,174 条",
+    sub: "查词、加词、导入导出",
     fab: { icon: "add", label: "新增词条", sheet: "newword" },
     sections: [
       sec("", [custom("dictsearch")]),
@@ -259,7 +259,7 @@ export const PAGES = {
   },
   appearance: {
     title: "外观", icon: "palette",
-    sub: (s) => `${s["ui.mode"]} · 每页 ${s["cand.n"]} 个候选`,
+    sub: "深浅色、布局、大小、字体、振动",
     hero: "keyboard",
     sections: [
       sec("主题", [seg("ui.mode", "明暗", ["跟随系统", "浅色", "深色"]), nav("皮肤", "skin", { skin: true })]),
@@ -314,7 +314,7 @@ export const PAGES = {
   },
   skin: {
     title: "皮肤", icon: "checkroom",
-    sub: (s, h) => h.skinName(),
+    sub: "键盘配色、键帽、应用图标",
     hero: "keyboard",
     sections: [
       sec("", [custom("skins")]),
@@ -328,7 +328,7 @@ export const PAGES = {
   },
   toolbar: {
     title: "工具栏", icon: "bottom_navigation",
-    sub: (s) => `已放置 ${s["tb.items"].length} 个工具`,
+    sub: "选择和排列键盘上方的按钮",
     sections: [
       sec("", [custom("toolbar")]),
       sec("", [sl("tb.icon", "图标尺寸", 16, 28, 2, 22, " dp")]),
@@ -341,7 +341,7 @@ export const PAGES = {
   },
   voice: {
     title: "语音输入", icon: "mic",
-    sub: (s) => (s["vo.on"] ? `${s["vo.asr"]} · ${s["vo.lang"]}` : "已关闭"),
+    sub: "识别服务、文本润色、录音",
     fab: { icon: "mic", label: "试一下", chat: "voice" },
     sections: [
       sec("", [sw("vo.on", "语音输入", true), sw("sc.voice", "长按空格语音输入", true), sel("vo.lang", "识别语言", ["简体中文", "English", "自动"], "简体中文")]),
@@ -379,7 +379,7 @@ export const PAGES = {
   },
   handwriting: {
     title: "手写识别板", icon: "draw",
-    sub: (s) => `${s["hw.mode"]} · ${s["hw.wait"]} 毫秒`,
+    sub: "书写方式、选字方式、笔迹",
     hero: "hwpreview",
     fab: { icon: "draw", label: "试一下", chat: "hand" },
     sections: [
@@ -394,7 +394,7 @@ export const PAGES = {
   },
   tools: {
     title: "实用功能", icon: "construction",
-    sub: () => "剪贴板、候选混输、快捷输入",
+    sub: "剪贴板、中英混打、快捷输入",
     sections: [
       sec("剪贴板", [
         sw("tl.clip", "剪贴板管理", true, "只记录文本，关闭后立即清空"),
@@ -418,13 +418,13 @@ export const PAGES = {
   },
   stats: {
     title: "统计", icon: "monitoring", parentLabel: "数据",
-    sub: () => "今日 6,614 字",
+    sub: "输入字数、速度、活跃日历",
     sections: [sec("", [custom("stats")]), sec("记录", [sw("st.on", "启用输入统计", true, "只记录字数与时长，不记录内容"), sel("st.keep", "自动清理", ["永久保留", "保留最近 30 天", "保留最近 90 天", "保留最近 180 天", "保留最近 365 天"]), act("清空统计", { end: true, confirm: ["清空统计？", "所有历史数据都会删除，无法恢复。", "清空", "统计已清空"] })])],
   },
   // 与桌面端一致：手动上传快照、按设备恢复，没有自动同步
   sync: {
     title: "数据同步", icon: "sync",
-    sub: (s) => (s["sy.way"] === "不启用" ? "未启用" : `${s["sy.way"]} · 上次上传 ${s["sy.last"]}`),
+    sub: "用自己的网盘备份和恢复",
     sections: [
       sec("", [custom("upload")], syncing),
       sec("", [custom("cloud")], syncing),
@@ -451,13 +451,13 @@ export const PAGES = {
   },
   help: {
     title: "帮助", icon: "help",
-    sub: () => "快速上手与使用文档",
+    sub: "快速上手、使用文档、常见问题",
     sections: [
       sec("快速上手", [custom("guide")]),
       sec("基本功能", [
         nav("输入方案", "input", { desc: "全拼、双拼、五笔等" }),
         nav("辅助码", "helpcode", { desc: "用形码筛选候选" }),
-        nav("整句与云候选", "ai", { desc: "整句模型、云候选和 AI 联想" }),
+        nav("整句与联想", "ai", { desc: "整句模型、联想下一个词、云候选" }),
         nav("翻译与英文候选", "translation", { desc: "给候选词附上译文" }),
       ]),
       sec("文档", [act("使用文档", { icon: "open_in_new", snack: "已在浏览器打开" }), act("常见问题（FAQ）", { icon: "open_in_new", snack: "已在浏览器打开" }), act("重新查看引导", { icon: "waving_hand", go: "welcome" })]),
@@ -465,7 +465,7 @@ export const PAGES = {
   },
   about: {
     title: "关于", icon: "info",
-    sub: () => "版本 2.0.0",
+    sub: "版本更新、开源许可、隐私",
     sections: [
       sec("", [custom("about")]),
       sec("", [act("检查更新", { icon: "update_check", snack: "已是最新版本" }), sw("ab.auto", "自动下载更新", true)]),
@@ -474,14 +474,14 @@ export const PAGES = {
   },
   feedback: {
     title: "反馈", icon: "rate_review",
-    sub: () => "GitHub、QQ 群、Telegram",
+    sub: "GitHub、QQ 群、Telegram",
     sections: [
       sec("", [custom("feedback")]),
     ],
   },
   advanced: {
     title: "高级", icon: "tune",
-    sub: () => "网络代理、用户数据与日志",
+    sub: "网络代理、数据导入导出、日志",
     sections: [
       sec("默认输入法", [
         act("设为默认", { icon: "check_circle", value: "已是默认", snack: "水杉已是默认输入法" }),
